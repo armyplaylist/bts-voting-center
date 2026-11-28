@@ -5524,7 +5524,7 @@ function renderArmyFriends(){
   const card=document.createElement("article");card.className="army-friend-card";
   let avatar=null;
   if(item.avatar_url){
-   avatar=document.createElement("img");avatar.className="army-friend-avatar";avatar.src=item.avatar_url;avatar.alt="Foto de perfil de "+(item.display_name||"ARMY");avatar.loading="lazy";avatar.decoding="async";
+   avatar=document.createElement("img");avatar.className="army-friend-avatar";avatar.width=44;avatar.height=44;avatar.src=item.avatar_url;avatar.alt="Foto de perfil de "+(item.display_name||"ARMY");avatar.loading="lazy";avatar.decoding="async";
    avatar.addEventListener("error",()=>avatar.remove(),{once:true});
   }
   const main=document.createElement("div");main.className="army-friend-main";
@@ -6300,5 +6300,5 @@ a:hover, a:active,
 }
 </style>
 
-</body>
+  <style id="army-friends-avatar-scroll-refine">\n/* Reserva espacio para cada avatar y aísla el gesto de scroll de la lista. */\n#army #armyFriendsList {\n  overscroll-behavior-y: contain;\n  touch-action: pan-y;\n}\n#army #armyFriendsList .army-friend-avatar {\n  display: block;\n  width: 44px;\n  height: 44px;\n  min-width: 44px;\n  min-height: 44px;\n  flex: 0 0 44px;\n  object-fit: cover;\n}\n#army #armyFriendsList > .army-friend-card {\n  box-shadow: none !important;\n  -webkit-backdrop-filter: none !important;\n  backdrop-filter: none !important;\n}\n</style>\n</body>
 </html>
