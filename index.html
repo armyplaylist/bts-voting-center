@@ -3882,19 +3882,7 @@ let savedTheme=null;try{savedTheme=localStorage.getItem('bts-voting-theme');}cat
 applyTheme(savedTheme==='dark');
 themeToggle?.addEventListener('click',()=>{const dark=!document.body.classList.contains('dark-mode');applyTheme(dark);try{localStorage.setItem('bts-voting-theme',dark?'dark':'light');}catch(e){}});
 
-// Destello breve en cada botón al hacer click o tocar.
-document.addEventListener('click',event=>{
- const target=event.target.closest('button,.btn,.kst-button,.reset-toggle');
- if(!target||target.disabled)return;
- const rect=target.getBoundingClientRect();
- const spark=document.createElement('span');
- spark.className='click-spark';
- spark.style.setProperty('--spark-x',(event.clientX?event.clientX-rect.left:rect.width/2)+'px');
- spark.style.setProperty('--spark-y',(event.clientY?event.clientY-rect.top:rect.height/2)+'px');
- target.appendChild(spark);
- spark.addEventListener('animationend',()=>spark.remove(),{once:true});
- setTimeout(()=>spark.remove(),750);
-});
+// Se desactivó el destello de los botones para una interacción más limpia y fluida.
 const timeFormatSelect=document.getElementById('timeFormatSelect');
 const fmt=(date,tz,opts={})=>new Intl.DateTimeFormat('es-MX',{timeZone:tz,...opts,hour12:timeFormatSelect.value==='12'}).format(date);
 const pad=n=>String(n).padStart(2,'0');
@@ -6283,6 +6271,32 @@ body.dark-mode #army img.army-friend-avatar{background:#51405f;border-color:#685
     transition: none !important;
     animation: none !important;
   }
+}
+</style>
+
+
+<style id="global-no-motion">
+/* Interfaz sin animaciones, transiciones ni destellos en toda la página. */
+html, body { scroll-behavior: auto !important; }
+*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.click-spark,
+.click-spark::before,
+.click-spark::after { display: none !important; animation: none !important; opacity: 0 !important; }
+button:hover, button:active,
+.btn:hover, .btn:active,
+.kst-button:hover, .kst-button:active,
+.reset-toggle:hover, .reset-toggle:active,
+a:hover, a:active,
+.member:hover, .member.active,
+.vote-card:hover, .birthday-card:hover,
+.start-action:hover, .hub-card:hover,
+.source-grid a:hover, .complete-toggle:hover {
+  transform: none !important;
+  filter: none !important;
 }
 </style>
 
