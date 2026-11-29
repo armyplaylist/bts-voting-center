@@ -3429,13 +3429,13 @@ body.dark-mode #duckad-itoty-2026 .itoty-countdown small{color:#e4c9f3}
 <script id="itoty-live-countdown-script">
 (function(){
  const target=new Date('2026-12-14T23:59:59+09:00').getTime();
- const ids=['itoty-days','itoty-hours','itoty-minutes','itoty-seconds'];
+ const ids=['itoty-days','itoty-hours','itoty-minutes'];
  const pad=n=>String(n).padStart(2,'0');
  function tick(){
   const box=document.getElementById('itoty-countdown');if(!box)return;
   const diff=target-Date.now();
   if(diff<=0){ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='00';});const status=document.getElementById('itoty-countdown-status');if(status)status.textContent='La votación ha finalizado.';return;}
-  const values=[Math.floor(diff/86400000),Math.floor(diff%86400000/3600000),Math.floor(diff%3600000/60000),Math.floor(diff%60000/1000)];
+  const values=[Math.floor(diff/86400000),Math.floor(diff%86400000/3600000),Math.floor(diff%3600000/60000)];
   values.forEach((value,index)=>{const el=document.getElementById(ids[index]);if(el)el.textContent=index===0?String(value):pad(value);});
  }
  tick();if(window.__btsRegisterSecondTick)window.__btsRegisterSecondTick(tick);else window.setInterval(tick,1000);
@@ -3475,7 +3475,7 @@ body.dark-mode #channel-r-awards-2026 .channelr-date-countdown{background:#30263
   const days=Math.floor(remaining/86400000);remaining%=86400000;
   const hours=Math.floor(remaining/3600000);remaining%=3600000;
   const minutes=Math.floor(remaining/60000);const seconds=Math.floor((remaining%60000)/1000);
-  const units=[['DÍAS',days],['HORAS',hours],['MIN',minutes],['SEG',seconds]];
+  const units=[['DÍAS',days],['HORAS',hours],['MINUTOS',minutes]];
   value.innerHTML=units.map(([label,n])=>'<span class="channelr-countdown-unit"><b>'+String(n).padStart(2,'0')+'</b><small>'+label+'</small></span>').join('');
  }
  tick();if(window.__btsRegisterSecondTick)window.__btsRegisterSecondTick(tick);else{window.addEventListener('load',tick);setInterval(tick,1000);}
@@ -3622,7 +3622,7 @@ body.army-profile-view #army.army-panel{margin:24px auto 48px;max-width:980px;mi
    <p class="meta">DUCKAD · 2026 BEST BOY GROUP OF THE YEAR</p>
    <p class="description">Vota por BTS en la categoría Best Boy Group of the Year. La votación es global y el 100% de los votos de fans determina a los ganadores.</p>
    <div class="local-vote-time"><strong>CIERRE OFICIAL · 14 DE DICIEMBRE DE 2026</strong><br>11:59:59 p. m. (KST)</div>
-   <div class="itoty-countdown-wrap"><div class="itoty-countdown-label">⏳ CUENTA REGRESIVA · CIERRE DE VOTACIÓN</div><div class="itoty-countdown" id="itoty-countdown" role="timer" aria-live="off"><span><strong id="itoty-days">--</strong><small>DÍAS</small></span><span><strong id="itoty-hours">--</strong><small>HORAS</small></span><span><strong id="itoty-minutes">--</strong><small>MIN</small></span><span><strong id="itoty-seconds">--</strong><small>SEG</small></span></div><p id="itoty-countdown-status">Tiempo restante para apoyar a BTS.</p></div>
+   <div class="itoty-countdown-wrap"><div class="itoty-countdown-label">⏳ CUENTA REGRESIVA · CIERRE DE VOTACIÓN</div><div class="itoty-countdown" id="itoty-countdown" role="timer" aria-live="off"><span><strong id="itoty-days">--</strong><small>DÍAS</small></span><span><strong id="itoty-hours">--</strong><small>HORAS</small></span><span><strong id="itoty-minutes">--</strong><small>MINUTOS</small></span></div><p id="itoty-countdown-status">Tiempo restante para apoyar a BTS.</p></div>
    <div class="rule-box"><h4>🏆 PREMIOS</h4><p>El grupo ganador recibirá un trofeo oficial y un anuncio en Times Square, Nueva York. Los tres fans que más votos hayan emitido por cada ganador tendrán sus nicknames grabados en el trofeo.</p></div>
    <div class="rule-box itoty-guide"><h4>GUÍA RÁPIDA PARA VOTAR</h4><ol><li>Abre DUCKAD e inicia sesión o crea una cuenta.</li><li>Entra a la campaña <strong>THE IDOL TROPHY OF THE YEAR 2026</strong>.</li><li>Selecciona la categoría <strong>2026 Best Boy Group of the Year</strong>.</li><li>Busca y selecciona <strong>BTS</strong>.</li><li>Completa las votaciones disponibles en la app y revisa el ranking para confirmar que tu apoyo se refleje.</li></ol><p>También puedes consultar el ranking global desde el botón de abajo.</p></div>
    <div class="rule-box itoty-guide"><h4>🎟️ CÓMO CONSEGUIR VTS EN DUCKAD</h4><ol><li>Abre la pestaña <strong>TICKET</strong> y completa el registro de asistencia diario desde el banner correspondiente.</li><li>Revisa las secciones de <strong>Get VTS</strong> y reclama las recompensas disponibles; algunas son por orden de llegada.</li><li>Entra a <strong>News</strong>, abre artículos y sigue las instrucciones hasta completar la recompensa.</li><li>Participa en anuncios, videos, banners, encuestas y misiones que aparezcan en la pestaña TICKET.</li><li>Comprueba que los VTS se hayan añadido a tu saldo antes de votar.</li></ol><p>Los VTS tienen una vigencia de <strong>90 días</strong>. Comprar tickets es opcional; puedes reunirlos mediante las actividades gratuitas disponibles. Las recompensas y cantidades pueden variar.</p><p><a href="https://www.duckad2020.com/home/index.php" target="_blank" rel="noopener noreferrer">Consultar la guía oficial de DUCKAD ↗</a></p></div>
@@ -6327,4 +6327,21 @@ a:hover, a:active,
 .bts-clock-label,#army .bts-clock-label,#birthday-voting .birthday-countdown-timer .bts-clock-label,.vote-card .itoty-countdown small{display:inline!important;margin:0!important;font-size:clamp(.55rem,2.2vw,.68rem)!important;line-height:1.15!important;font-weight:700!important;letter-spacing:0!important;text-align:left!important}
 .bts-clock-grid,.bts-clock-number,.bts-clock-label{color:#7048ad!important}
 @media(max-width:360px){.bts-clock-grid,#army .bts-clock-grid{gap:1px!important}.bts-clock-unit,#army .bts-clock-unit{gap:2px!important}.bts-clock-number,#army .bts-clock-number{font-size:.82rem!important}.bts-clock-label,#army .bts-clock-label{font-size:.51rem!important}}
+</style>
+
+<style id="countdown-radio-style-unified">
+/* Mismo contador horizontal y sin recuadros en Radio, DUCKAD y cumpleaños. */
+#channel-r-awards-2026 .channelr-date-countdown,#duckad-itoty-2026 .itoty-countdown-wrap{display:block!important;width:100%!important;box-sizing:border-box!important;padding:0!important;margin:8px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important;color:#684b91!important}
+#channel-r-awards-2026 .channelr-date-countdown>strong,#duckad-itoty-2026 .itoty-countdown-label{display:block!important;margin:0 0 5px!important;font-size:.68rem!important;letter-spacing:.03em!important;font-weight:800!important;color:#7651a3!important}
+#channel-r-awards-2026 .channelr-countdown-value,#duckad-itoty-2026 .itoty-countdown,.bts-clock-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center!important;gap:4px!important;width:100%!important;max-width:100%!important}
+#channel-r-awards-2026 .channelr-countdown-unit,#duckad-itoty-2026 .itoty-countdown>span,.bts-clock-unit{display:flex!important;flex-direction:row!important;align-items:baseline!important;justify-content:center!important;gap:4px!important;min-width:0!important;min-height:0!important;padding:2px 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;white-space:nowrap!important;color:#7048ad!important}
+#channel-r-awards-2026 .channelr-countdown-unit b,#duckad-itoty-2026 .itoty-countdown strong,.bts-clock-number{display:inline!important;font-size:clamp(.88rem,3.5vw,1.12rem)!important;line-height:1.15!important;font-weight:800!important;font-variant-numeric:tabular-nums!important;color:#7048ad!important}
+#channel-r-awards-2026 .channelr-countdown-unit small,#duckad-itoty-2026 .itoty-countdown small,.bts-clock-label{display:inline!important;margin:0!important;font-size:clamp(.55rem,2.2vw,.68rem)!important;line-height:1.15!important;font-weight:700!important;letter-spacing:0!important;text-align:left!important;color:#806b99!important}
+#duckad-itoty-2026 #itoty-countdown-status{margin:5px 0 0!important;font-size:.7rem!important;color:#806b99!important}
+#channel-r-awards-2026 .channelr-date-countdown>small{display:block!important;margin-top:5px!important;font-size:.68rem!important;font-weight:600!important;color:#806b99!important}
+body.dark-mode #channel-r-awards-2026 .channelr-date-countdown,body.dark-mode #duckad-itoty-2026 .itoty-countdown-wrap{background:transparent!important;border:0!important;color:#e4d7f1!important}
+body.dark-mode #channel-r-awards-2026 .channelr-countdown-unit,body.dark-mode #duckad-itoty-2026 .itoty-countdown>span,body.dark-mode .bts-clock-unit{background:transparent!important;color:#d2b8ff!important}
+body.dark-mode #channel-r-awards-2026 .channelr-countdown-unit b,body.dark-mode #duckad-itoty-2026 .itoty-countdown strong,body.dark-mode .bts-clock-number{color:#d2b8ff!important}
+body.dark-mode #channel-r-awards-2026 .channelr-countdown-unit small,body.dark-mode #duckad-itoty-2026 .itoty-countdown small,body.dark-mode .bts-clock-label{color:#c2b3d0!important}
+@media(max-width:360px){#channel-r-awards-2026 .channelr-countdown-value,#duckad-itoty-2026 .itoty-countdown,.bts-clock-grid{gap:1px!important}#channel-r-awards-2026 .channelr-countdown-unit,#duckad-itoty-2026 .itoty-countdown>span,.bts-clock-unit{gap:2px!important}#channel-r-awards-2026 .channelr-countdown-unit b,#duckad-itoty-2026 .itoty-countdown strong,.bts-clock-number{font-size:.82rem!important}#channel-r-awards-2026 .channelr-countdown-unit small,#duckad-itoty-2026 .itoty-countdown small,.bts-clock-label{font-size:.51rem!important}}
 </style>
