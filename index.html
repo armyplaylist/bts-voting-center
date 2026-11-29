@@ -1543,7 +1543,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
       if (status) status.textContent = "No se pudo cargar Mi Perfil. Recarga la página e inténtalo de nuevo.";
     });
   };
-  if (location.hash === "#army") {
+  if (location.hash === "#army" || location.pathname.replace(/\/$/, "") === "/mi-perfil") {
     loadProfile();
   } else if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((entries) => {
@@ -1565,7 +1565,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 <script id="army-profile-view-navigation">
 (function(){
  function syncArmyProfileView(){
-  const show=window.location.hash==="#army";
+  const show=window.location.hash==="#army"||window.location.pathname.replace(/\/$/,"")==="/mi-perfil";
   document.body.classList.toggle("army-profile-view",show);
   const profile=document.getElementById("army");
   if(show&&profile){requestAnimationFrame(()=>profile.scrollIntoView({behavior:"auto",block:"start"}));}
@@ -1645,6 +1645,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
   sections.forEach((section) => {
     section.hidden = section.id !== sectionId;
   });
+  document.body.classList.toggle("army-profile-view", sectionId === "army");
   const nav = document.querySelector('nav[aria-label="Navegación principal"]');
   if (nav) {
     nav.querySelectorAll("a").forEach((link) => {
