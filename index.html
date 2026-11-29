@@ -1455,7 +1455,8 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
         loadProfile();
       }
     }, { rootMargin: "500px 0px" });
-    observer.observe(profile);\n    window.addEventListener("bts-tab-change", (event) => { if (event.detail?.tab === "mi-perfil") loadProfile(); });
+    observer.observe(profile);
+    window.addEventListener("bts-tab-change", (event) => { if (event.detail?.tab === "mi-perfil") loadProfile(); });
   } else {
     window.addEventListener("hashchange", () => {
       if (location.hash === "#army" || location.hash === "#mi-perfil") loadProfile();
