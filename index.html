@@ -6503,5 +6503,24 @@ body.dark-mode .rank p,body.dark-mode .upcoming-item p{
 })();
 </script>
 
+
+<style id="bts-solid-surfaces-final">
+/* Desactiva cualquier desenfoque residual, incluso en controles y relojes. */
+*,*::before,*::after{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.hero .stat{background:#3b2a4b!important;border-color:#665276!important;color:#fff!important}
+.hero .hero-controls .language-control{background:#3b2a4b!important;border-color:#806a91!important}
+.bts-clock-unit{
+  background:#6b4e89!important;
+  border-color:#9a80b1!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.06)!important;
+}
+body.dark-mode .hero .stat{background:#3b2a4b!important}
+body.dark-mode .hero .hero-controls .language-control{background:#3b2a4b!important}
+body.dark-mode .bts-clock-unit{background:#51405f!important;border-color:#79648c!important}
+</style>
+
 </body>
 </html>
