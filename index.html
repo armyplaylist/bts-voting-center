@@ -5522,11 +5522,6 @@ function renderArmyFriends(){
  if(!filtered.length){const empty=document.createElement("p");empty.className="army-muted";empty.textContent="Todavía no hay perfiles publicados. Puedes ser la primera persona en aparecer.";list.replaceChildren(empty);return;}
  for(const item of filtered){
   const card=document.createElement("article");card.className="army-friend-card";
-  let avatar=null;
-  if(item.avatar_url){
-   avatar=document.createElement("img");avatar.className="army-friend-avatar";avatar.width=44;avatar.height=44;avatar.src=item.avatar_url;avatar.alt="Foto de perfil de "+(item.display_name||"ARMY");avatar.loading="lazy";avatar.decoding="async";
-   avatar.addEventListener("error",()=>avatar.remove(),{once:true});
-  }
   const main=document.createElement("div");main.className="army-friend-main";
   const name=document.createElement("strong");name.textContent=(item.country_code?armyFlag(item.country_code)+" ":"")+"@"+(item.display_name||"ARMY");
   const detail=document.createElement("small");detail.textContent="Choeaedol: @"+item.choeaedol_username+" · "+(item.choeaedol_period==="first"?"Primeras 12 horas":item.choeaedol_period==="second"?"Después de las 12 horas":"Horario sin indicar")+(item.note?" · "+item.note:"");
@@ -5536,7 +5531,6 @@ function renderArmyFriends(){
   function makeCopyButton(value,label,aria){const button=document.createElement("button");button.type="button";button.className="army-friend-copy";button.textContent=label;button.setAttribute("aria-label",aria);button.addEventListener("click",async()=>{const original=label;try{await navigator.clipboard.writeText(value);button.textContent="¡Copiado!";}catch(error){const temporary=document.createElement("textarea");temporary.value=value;temporary.style.position="fixed";temporary.style.opacity="0";document.body.append(temporary);temporary.select();try{document.execCommand("copy");button.textContent="¡Copiado!";}catch(e){button.textContent="No se pudo copiar";}temporary.remove();}setTimeout(()=>{button.textContent=original;},1600);});return button;}
   copyActions.append(makeCopyButton(item.choeaedol_username,"Copiar usuario","Copiar usuario de Choeaedol @"+item.choeaedol_username));
   if(item.reference_code)copyActions.append(makeCopyButton(item.reference_code,"Copiar código","Copiar código de referencia"));
-  if(avatar)card.append(avatar);
   card.append(main,copyActions);fragment.append(card);
  }
  list.replaceChildren(fragment);
