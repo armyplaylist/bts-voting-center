@@ -1618,6 +1618,48 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 <style id="global-no-motion">html,body{scroll-behavior:auto !important} *,*::before,*::after{scroll-behavior:auto !important} .click-spark,.click-spark::before,.click-spark::after{display:none !important;opacity:0 !important} button:hover,button:active,.btn:hover,.btn:active,.kst-button:hover,.kst-button:active,.reset-toggle:hover,.reset-toggle:active,a:hover,a:active,.member:hover,.member.active,.vote-card:hover,.birthday-card:hover,.start-action:hover,.hub-card:hover,.source-grid a:hover,.complete-toggle:hover{transform:none !important;filter:none !important}</style>
 
 
+
+<style id="section-route-style">
+  main.wrap > section.panel[hidden] { display: none !important; }
+  nav[aria-label="Navegación principal"] a[aria-current="page"] { color: #7650b5; font-weight: 900; }
+</style>
+<script id="section-route-controller">
+(function () {
+  "use strict";
+  const routes = {
+    "/": "country-time",
+    "/oficiales": "official-voting",
+    "/no-oficiales": "unofficial-voting",
+    "/cumpleanos": "birthday-voting",
+    "/recoleccion": "choeaedol",
+    "/mi-perfil": "army",
+    "/proximas": "upcoming",
+    "/finalizadas": "completed",
+    "/guia": "guide",
+    "/fuentes": "sources",
+    "/votaciones": "country-time"
+  };
+  const path = location.pathname.replace(/\\/+$/, "") || "/";
+  const sectionId = routes[path] || "country-time";
+  const sections = document.querySelectorAll("main.wrap > section.panel");
+  sections.forEach((section) => {
+    section.hidden = section.id !== sectionId;
+  });
+  const nav = document.querySelector('nav[aria-label="Navegación principal"]');
+  if (nav) {
+    nav.querySelectorAll("a").forEach((link) => {
+      const linkPath = link.getAttribute("href");
+      if (linkPath === path || (path === "/" && linkPath === "/")) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+  document.documentElement.dataset.activeSection = sectionId;
+})();
+</script>
+
 </body>
 </html>
 
