@@ -3622,7 +3622,7 @@ body.army-profile-view #army.army-panel{margin:24px auto 48px;max-width:980px;mi
    <p class="meta">DUCKAD · 2026 BEST BOY GROUP OF THE YEAR</p>
    <p class="description">Vota por BTS en la categoría Best Boy Group of the Year. La votación es global y el 100% de los votos de fans determina a los ganadores.</p>
    <div class="local-vote-time"><strong>CIERRE OFICIAL · 14 DE DICIEMBRE DE 2026</strong><br>11:59:59 p. m. (KST)</div>
-   <div class="itoty-countdown-wrap"><div class="itoty-countdown-label">⏳ CUENTA REGRESIVA · CIERRE DE VOTACIÓN</div><div class="itoty-countdown" id="itoty-countdown" role="timer" aria-live="off"><span><strong id="itoty-days">--</strong><small>DÍAS</small></span><span><strong id="itoty-hours">--</strong><small>HORAS</small></span><span><strong id="itoty-minutes">--</strong><small>MIN</small></span><span><strong id="itoty-seconds">--</strong><small>SEG</small></span></div><p id="itoty-countdown-status">Tiempo restante para apoyar a BTS.</p></div>
+   <div class="itoty-countdown-wrap"><div class="itoty-countdown-label">⏳ CUENTA REGRESIVA · CIERRE DE VOTACIÓN</div><div class="itoty-countdown" id="itoty-countdown" role="timer" aria-live="off"><span><strong id="itoty-days">--</strong><small>DÍAS</small></span><span><strong id="itoty-hours">--</strong><small>HORAS</small></span><span><strong id="itoty-minutes">--</strong><small>MIN</small></span></div><p id="itoty-countdown-status">Tiempo restante para apoyar a BTS.</p></div>
    <div class="rule-box"><h4>🏆 PREMIOS</h4><p>El grupo ganador recibirá un trofeo oficial y un anuncio en Times Square, Nueva York. Los tres fans que más votos hayan emitido por cada ganador tendrán sus nicknames grabados en el trofeo.</p></div>
    <div class="rule-box itoty-guide"><h4>GUÍA RÁPIDA PARA VOTAR</h4><ol><li>Abre DUCKAD e inicia sesión o crea una cuenta.</li><li>Entra a la campaña <strong>THE IDOL TROPHY OF THE YEAR 2026</strong>.</li><li>Selecciona la categoría <strong>2026 Best Boy Group of the Year</strong>.</li><li>Busca y selecciona <strong>BTS</strong>.</li><li>Completa las votaciones disponibles en la app y revisa el ranking para confirmar que tu apoyo se refleje.</li></ol><p>También puedes consultar el ranking global desde el botón de abajo.</p></div>
    <div class="rule-box itoty-guide"><h4>🎟️ CÓMO CONSEGUIR VTS EN DUCKAD</h4><ol><li>Abre la pestaña <strong>TICKET</strong> y completa el registro de asistencia diario desde el banner correspondiente.</li><li>Revisa las secciones de <strong>Get VTS</strong> y reclama las recompensas disponibles; algunas son por orden de llegada.</li><li>Entra a <strong>News</strong>, abre artículos y sigue las instrucciones hasta completar la recompensa.</li><li>Participa en anuncios, videos, banners, encuestas y misiones que aparezcan en la pestaña TICKET.</li><li>Comprueba que los VTS se hayan añadido a tu saldo antes de votar.</li></ol><p>Los VTS tienen una vigencia de <strong>90 días</strong>. Comprar tickets es opcional; puedes reunirlos mediante las actividades gratuitas disponibles. Las recompensas y cantidades pueden variar.</p><p><a href="https://www.duckad2020.com/home/index.php" target="_blank" rel="noopener noreferrer">Consultar la guía oficial de DUCKAD ↗</a></p></div>
@@ -4171,7 +4171,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
    let target=new Date(year+'-'+pad(birthday.month)+'-'+pad(birthday.day)+'T00:00:00+09:00');
    if(target<=now)target=new Date((year+1)+'-'+pad(birthday.month)+'-'+pad(birthday.day)+'T00:00:00+09:00');
    const diff=target-now,days=Math.floor(diff/86400000),hours=Math.floor(diff%86400000/3600000),mins=Math.floor(diff%3600000/60000),secs=Math.floor(diff%60000/1000);
-   const w=window.__btsCountdownI18n.words();el.innerHTML='<strong>'+days+'</strong> '+w.days+' · '+pad(hours)+' '+w.hours+' · '+pad(mins)+' '+w.minutes+' · '+pad(secs)+' '+w.seconds+'<span class="birthday-countdown-local">'+w.birthdayLocal+' '+formatLocal(target,zone)+'</span>';
+   const w=window.__btsCountdownI18n.words();el.innerHTML='<strong>'+days+'</strong> '+w.days+' · '+pad(hours)+' '+w.hours+' · '+pad(mins)+' '+w.minutes+'<span class="birthday-countdown-local">'+w.birthdayLocal+' '+formatLocal(target,zone)+'</span>';
   });
  }
  tickBirthdayCountdowns();window.addEventListener('bts-language-change',tickBirthdayCountdowns);window.__btsRegisterSecondTick(tickBirthdayCountdowns);
@@ -4573,17 +4573,17 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 (function(){
  const selectors='.vote-countdown,.bday-countdown,.birthday-countdown-timer,[data-birthday],#gdaCollectionTimer,.gda-countdown-time,.mama-countdown-value,.mama-mini-countdown,[data-reset-countdown],.reset-countdown';
  const unitPattern='días?|dias?|days?|d|horas?|hours?|h|minutos?|minutes?|mins?|min|m|segundos?|seconds?|secs?|sec|s|일|시간|분|초|日|時間|分|秒|д|ч|мин|с|ชม\\.|นาที|วิ';
- const labels={es:['DÍAS','HORAS','MINUTOS','SEGUNDOS'],en:['DAYS','HOURS','MINUTES','SECONDS'],pt:['DIAS','HORAS','MINUTOS','SEGUNDOS'],ko:['일','시간','분','초'],ja:['日','時間','分','秒'],ru:['ДНИ','ЧАСЫ','МИНУТЫ','СЕКУНДЫ'],th:['วัน','ชั่วโมง','นาที','วินาที']};
+ const labels={es:['DÍAS','HORAS','MINUTOS'],en:['DAYS','HOURS','MINUTES'],pt:['DIAS','HORAS','MINUTOS'],ko:['일','시간','분'],ja:['日','時間','分'],ru:['ДНИ','ЧАСЫ','МИНУТЫ'],th:['วัน','ชั่วโมง','นาที']};
  function decorate(el){
   if(!el||el.classList.contains('is-ended'))return;
   const raw=el.textContent||'';
   if(!raw.trim()||el.dataset.btsClockRaw===raw)return;
   const re=new RegExp('\\d+\\s*(?:'+unitPattern+')','gi');
-  const matches=[...raw.matchAll(re)].slice(0,4);
-  if(matches.length!==4)return;
+  const matches=[...raw.matchAll(re)].slice(0,3);
+  if(matches.length!==3)return;
   const lang=(window.__btsCountdownI18n&&window.__btsCountdownI18n.current&&window.__btsCountdownI18n.current())||'es';
   const names=labels[lang]||labels.es;
-  const first=matches[0].index,last=matches[3].index+matches[3][0].length;
+  const first=matches[0].index,last=matches[2].index+matches[2][0].length;
   const prefix=raw.slice(0,first).trim(),suffix=raw.slice(last).trim();
   const nums=matches.map(m=>{const found=m[0].match(/\d+/);return found?found[0]:'00';});
   el.dataset.btsClockRaw=raw;
@@ -5708,11 +5708,11 @@ async function loadHistory(){
 }
 function updateArmyDailyResetCountdown(){
  const output=$("armyDailyResetCountdown");if(!output)return;
- const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
  const get=type=>Number(parts.find(part=>part.type===type)?.value||0);
- const remaining=Math.max(0,86400-(get("hour")*3600+get("minute")*60+get("second")+((Date.now()%1000)/1000)));
- const total=Math.ceil(remaining),hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),seconds=total%60;
- output.textContent=[hours,minutes,seconds].map(value=>String(value).padStart(2,"0")).join(":");
+ const remaining=Math.max(0,86400-(get("hour")*3600+get("minute")*60));
+ const total=Math.ceil(remaining/60),hours=Math.floor(total/60),minutes=total%60;
+ output.textContent=[hours,minutes].map(value=>String(value).padStart(2,"0")).join(":");
 }
 let lastArmyKstDate=kstDate();
 window.__btsRegisterSecondTick?.(()=>{
