@@ -32,10 +32,9 @@
 <title>BTS VOTING CENTER 💜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4edff;--ink:#39264f;--muted:#86759b;--purple:#7048ad;--purple2:#9b79d0;--red:#b9233c;--red2:#e14b5e;--glass:#ffffffbd;--line:#ffffffed;--shadow:0 14px 35px #432b6420}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:Nunito,system-ui,sans-serif;background:radial-gradient(circle at 8% 5%,#d7bdffb8,transparent 25rem),radial-gradient(circle at 95% 24%,#f0b8c5a6,transparent 24rem),radial-gradient(circle at 50% 100%,#e2d4ff,transparent 32rem),var(--bg);min-height:100vh}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;background:radial-gradient(circle at 8% 5%,#d7bdffb8,transparent 25rem),radial-gradient(circle at 95% 24%,#f0b8c5a6,transparent 24rem),radial-gradient(circle at 50% 100%,#e2d4ff,transparent 32rem),var(--bg);min-height:100vh}
 a{color:inherit}.wrap{width:min(1120px,calc(100% - 28px));margin:auto;padding:20px 0 56px}
 .hero{position:relative;overflow:hidden;text-align:center;padding:34px 20px 28px;border-radius:32px;background:linear-gradient(145deg,#281641,#3b205e 58%,#552044);color:white;box-shadow:0 20px 45px #321b4b38}
 .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none}.hero:before{width:220px;height:220px;right:-65px;top:-100px;background:#d54b6540}.hero:after{width:190px;height:190px;left:-75px;bottom:-110px;background:#a986e650}
@@ -49,12 +48,12 @@ nav a{text-decoration:none;padding:9px 13px;border-radius:12px;font-size:.8rem;f
 .panel{margin:18px 0;padding:clamp(17px,3.5vw,26px);border:1px solid var(--line);border-radius:27px;background:var(--glass);backdrop-filter:blur(13px);box-shadow:var(--shadow)}
 .section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}.section-head h2{margin:0;font-size:1.35rem;font-weight:900}.section-head p{margin:4px 0 0;color:var(--muted);font-size:.83rem;font-weight:700}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 10px;background:#eee5fb;color:#684b91;font-size:.7rem;font-weight:900;letter-spacing:.04em}.pill.live{background:#fbe0e5;color:#a51e38}.pill.soon{background:#eee7ff;color:#69469a}
-.filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 15px}.filter{border:1px solid #d9c8ef;border-radius:99px;padding:8px 13px;background:#fff9;color:#715a8e;font:900 .78rem Nunito;cursor:pointer}.filter.active{background:var(--purple);border-color:var(--purple);color:white;box-shadow:0 4px 10px #7048ad35}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 15px}.filter{border:1px solid #d9c8ef;border-radius:99px;padding:8px 13px;background:#fff9;color:#715a8e;font:900 .78rem "DM Sans";cursor:pointer}.filter.active{background:var(--purple);border-color:var(--purple);color:white;box-shadow:0 4px 10px #7048ad35}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.vote-card{position:relative;overflow:hidden;padding:18px;border-radius:22px;background:linear-gradient(145deg,#fff,#f5efff);border:1px solid #fff;box-shadow:0 8px 22px #54377b12;display:flex;flex-direction:column;gap:10px}.vote-card:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(var(--red),#ef8994)}.vote-card h3{margin:0;font-size:1.08rem;font-weight:900}.vote-card .meta{color:var(--muted);font-size:.79rem;font-weight:800}.vote-card .description{margin:0;color:#6e5d81;font-size:.88rem;font-weight:700;line-height:1.5}.card-top{display:flex;justify-content:space-between;align-items:start;gap:10px}.deadline{display:flex;align-items:center;gap:7px;padding:9px 11px;border-radius:13px;background:#fbe9ed;color:#92243a;font-size:.78rem;font-weight:900}.countdown{margin-top:1px;color:#5b3b80;font-size:.83rem;font-weight:900}.countdown strong{font-size:1.15rem;color:var(--red)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:3px}.btn{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;border:0;border-radius:12px;padding:10px 14px;background:var(--purple);color:white;font:900 .82rem Nunito;box-shadow:0 4px 0 #4e317e;cursor:pointer}.btn:hover{background:#855fc0}.btn.secondary{background:#f5e9ed;color:#92243a;box-shadow:0 4px 0 #e4c0ca}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:3px}.btn{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;border:0;border-radius:12px;padding:10px 14px;background:var(--purple);color:white;font:900 .82rem "DM Sans";box-shadow:0 4px 0 #4e317e;cursor:pointer}.btn:hover{background:#855fc0}.btn.secondary{background:#f5e9ed;color:#92243a;box-shadow:0 4px 0 #e4c0ca}
 .empty{grid-column:1/-1;padding:22px;border-radius:18px;background:#fff9;text-align:center;color:var(--muted);font-weight:800}
 .ranking-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.rank{padding:16px;border:1px solid white;border-radius:19px;background:linear-gradient(145deg,#fff,#f2eaff);box-shadow:0 7px 18px #54377b12}.rank .place{font-size:1.8rem;font-weight:900;color:var(--red)}.rank h3{margin:4px 0;font-size:.95rem}.rank p{margin:4px 0;color:var(--muted);font-size:.77rem;font-weight:800;line-height:1.4}.rank a{display:inline-block;margin-top:7px;color:#694a93;font-size:.77rem;font-weight:900}
-.member-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}.member{padding:12px 5px;border:1px solid #e3d5f3;border-radius:16px;background:linear-gradient(145deg,#fff,#efe5ff);color:#624482;font:900 .83rem Nunito;cursor:pointer}.member:hover,.member.active{background:linear-gradient(145deg,#a988d4,#7148a8);color:white;border-color:#7148a8}.note{margin:13px 0 0;padding:12px 14px;border-radius:14px;background:#fff9;color:#7b6b8d;font-size:.78rem;font-weight:700;line-height:1.5}
+.member-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}.member{padding:12px 5px;border:1px solid #e3d5f3;border-radius:16px;background:linear-gradient(145deg,#fff,#efe5ff);color:#624482;font:900 .83rem "DM Sans";cursor:pointer}.member:hover,.member.active{background:linear-gradient(145deg,#a988d4,#7148a8);color:white;border-color:#7148a8}.note{margin:13px 0 0;padding:12px 14px;border-radius:14px;background:#fff9;color:#7b6b8d;font-size:.78rem;font-weight:700;line-height:1.5}
 .upcoming{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upcoming-item{padding:16px;border-radius:18px;background:linear-gradient(120deg,#fff,#f1e9ff);border:1px solid white}.upcoming-item h3{margin:0 0 5px;font-size:.98rem}.upcoming-item p{margin:0;color:var(--muted);font-size:.8rem;font-weight:800}
 .footer{text-align:center;color:#8e7da2;font-size:.77rem;font-weight:700;margin-top:24px}.footer a{color:#7048ad}
 @media(max-width:720px){.cards{grid-template-columns:1fr}.ranking-grid{grid-template-columns:1fr 1fr}.member-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.upcoming{grid-template-columns:1fr}}
@@ -84,7 +83,7 @@ body:not(.dark-mode) .mama-certificate-link .priority-tag{background:#f0e8f8!imp
 .clock-box h3{margin:0 0 8px;font-size:.95rem}
 .clock-time{font-size:1.55rem;font-weight:900;color:#6d49a0;letter-spacing:-.03em}
 .clock-detail{margin-top:4px;color:var(--muted);font-size:.78rem;font-weight:800;line-height:1.45}
-.time-select{width:100%;max-width:100%;padding:12px;border:1px solid #d9c8ef;border-radius:13px;background:#fff;color:var(--ink);font:800 .9rem Nunito}
+.time-select{width:100%;max-width:100%;padding:12px;border:1px solid #d9c8ef;border-radius:13px;background:#fff;color:var(--ink);font:800 .9rem "DM Sans"}
 .time-list{display:grid;gap:9px;margin-top:12px}
 .time-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:14px;background:#fff9}
 .time-row strong{display:block;font-size:.84rem}.time-row small{display:block;margin-top:3px;color:var(--muted);font-size:.73rem;font-weight:700}
@@ -987,7 +986,7 @@ nav a:hover,nav a.active{background:#e5d8f7!important;color:#563b78!important}
 
 
 /* DARK MODE */
-.theme-toggle{display:inline-flex;margin:18px auto 0;padding:10px 16px;border:1px solid #cbb5e8;border-radius:999px;background:#f4edff;color:#594273;font:900 .8rem Nunito,system-ui,sans-serif;cursor:pointer}
+.theme-toggle{display:inline-flex;margin:18px auto 0;padding:10px 16px;border:1px solid #cbb5e8;border-radius:999px;background:#f4edff;color:#594273;font:900 .8rem "DM Sans",system-ui,sans-serif;cursor:pointer}
 body.dark-mode{--bg:#171321;--ink:#eee6fa;--muted:#b8a9ca;--purple:#b99add;--purple2:#d0b9ef;--glass:#292238ed;--line:#493b5c;--shadow:0 14px 35px #08061066;color:#eee6fa;background:radial-gradient(circle at 8% 5%,#38284f,transparent 25rem),linear-gradient(145deg,#171321,#211a30 55%,#191525)}
 body.dark-mode .hero{background:linear-gradient(145deg,#21182f,#302044 58%,#42243d);color:#f5edff;box-shadow:none}
 body.dark-mode .hero h1,body.dark-mode .hero h1 span{color:#f0e5ff}body.dark-mode .hero p{color:#d4c5e5}
@@ -1059,7 +1058,7 @@ body.dark-mode #themeToggle{background:#000!important;color:#fff!important;borde
 .complete-toggle{
  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
  margin:2px 0 3px;padding:11px 13px;border:1px solid #d9cbe7;border-radius:10px;
- background:#f5effa;color:#5c3b7d;font:800 .72rem Nunito,system-ui,sans-serif;
+ background:#f5effa;color:#5c3b7d;font:800 .72rem "DM Sans",system-ui,sans-serif;
  letter-spacing:.055em;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;
 }
 .complete-toggle:hover{transform:translateY(-1px);border-color:#9f82bf}
@@ -3557,8 +3556,8 @@ body.army-profile-view #army.army-panel{margin:24px auto 48px;max-width:980px;mi
  </div>
  <div class="army-dashboard" id="armyDashboard" hidden>
   <div class="army-ig-profile">
-  <div class="army-ig-cover" id="armyCoverFrame"><img id="armyCoverImage" alt="Encabezado del perfil" hidden></div>
-  <div class="army-ig-avatar-row"><div class="army-ig-avatar"><span id="armyAvatarFallback">A</span><img id="armyAvatarImage" alt="Foto de perfil" hidden></div></div>
+  <div class="army-ig-cover" id="armyCoverFrame"><img decoding="async" loading="lazy" id="armyCoverImage" alt="Encabezado del perfil" hidden></div>
+  <div class="army-ig-avatar-row"><div class="army-ig-avatar"><span id="armyAvatarFallback">A</span><img decoding="async" loading="lazy" id="armyAvatarImage" alt="Foto de perfil" hidden></div></div>
  </div>
  <div class="army-profile-head"><div class="army-profile-identity"><span class="army-eyebrow">PERFIL ARMY</span><h3 id="armyProfileName">—</h3><p id="armyMemberSince">Miembro de ARMY</p><p class="army-country-current" id="armyCountryCurrent">País sin seleccionar.</p></div><div class="army-profile-actions" role="group" aria-label="Navegación del perfil"><button type="button" class="btn secondary" id="armyHomeToggle">Inicio</button><button type="button" class="btn secondary" id="armyEditProfileToggle" aria-expanded="false">Editar perfil</button><button type="button" class="btn secondary" id="armyHistoryToggle" aria-expanded="false">Historial</button><button type="button" class="btn secondary" id="armyLogoutButton">Cerrar sesión</button><button type="button" class="btn secondary army-friends-trigger" id="armyFriendsToggle" aria-expanded="false">Encontrar amigos para intercambiar ♥️</button></div></div>
    <section class="army-friends-panel" id="armyFriendsPanel" hidden aria-labelledby="armyFriendsTitle"><div class="army-friends-heading"><div><h3 id="armyFriendsTitle">Choeaedol Friends</h3><p>Encuentra ARMY para coordinar intercambios de 3 votos.</p></div></div><form id="armyFriendsForm" class="army-friends-form"><label for="armyFriendsChoeaedol">Usuario de Choeaedol</label><input id="armyFriendsChoeaedol" maxlength="40" required placeholder="Tu usuario en Choeaedol"><label for="armyFriendsPeriod">Selecciona en qué horario envías tus corazones ♥️</label><select id="armyFriendsPeriod" class="army-friends-search" required><option value="">Selecciona el horario</option><option value="first">Primeras 12 horas (00:00–11:59 KST)</option><option value="second">Después de las 12 horas (12:00–23:59 KST)</option></select><label for="armyFriendsReference">Código de referencia <span>(opcional)</span></label><input id="armyFriendsReference" maxlength="80" placeholder="Para quienes lo necesiten"><label for="armyFriendsNote">Nota <span>(opcional)</span></label><input id="armyFriendsNote" maxlength="220" placeholder="Ej. Disponible para intercambio diario"><div class="army-friends-form-actions"><button class="btn" type="submit" id="armyFriendsSave">Publicar mi perfil</button><button class="btn secondary" type="button" id="armyFriendsDeactivate" hidden>Eliminar mi perfil</button></div><p class="army-message" id="armyFriendsMessage" role="status" aria-live="polite"></p></form><div class="army-friends-list-head"><strong>ARMY disponibles</strong><button type="button" class="btn secondary" id="armyFriendsRefresh">Actualizar</button></div><label class="army-friends-search-label" for="armyFriendsTimeFilter">Específica qué horario quieres recibir tus corazones ♥️</label><select id="armyFriendsTimeFilter" class="army-friends-search"><option value="">Todo el día</option><option value="first">Primeras 12 horas (00:00–11:59 KST)</option><option value="second">Después de las primeras 12 horas (12:00–23:59 KST)</option></select><div id="armyFriendsList" class="army-friends-list" aria-live="polite"><p class="army-muted">Abre esta sección para cargar la lista.</p></div><p class="army-friends-footnote">Los perfiles publicados indican disponibilidad para intercambiar; confirma directamente con cada persona que se completen los 3 votos.</p></section>
@@ -3656,8 +3655,8 @@ body.army-profile-view #army.army-panel{margin:24px auto 48px;max-width:980px;mi
  <div class="section-head"><div><h2>BIRTHDAY VOTING · JIN &amp; V</h2></div><span class="pill live">DICIEMBRE 2026</span></div>
   <div class="birthday-countdown-heading">PRÓXIMOS CUMPLEAÑOS</div>
   <div class="birthday-countdowns" aria-label="Cuenta regresiva para los cumpleaños de Jin y V">
-   <article class="birthday-countdown-card birthday-jin"><img class="birthday-member-photo" src="https://wimg.sedaily.com/news/cms/2026/03/21/news-p.v1.20260321.ad7b200f8b23423ca506ee6be51247b5_P1.jpg" alt="Jin en retrato promocional de 2026" loading="lazy"><div class="birthday-countdown-content"><div class="birthday-countdown-member">JIN</div><div class="birthday-countdown-date">4 DICIEMBRE</div><div class="birthday-countdown-timer" data-birthday="jin"></div></div></article>
-   <article class="birthday-countdown-card birthday-v"><img class="birthday-member-photo" src="https://wimg.sedaily.com/news/cms/2026/04/09/news-p.v1.20260320.171adb5ff9ab45e19a7ea832a3b8cdfd_P1.jpg" alt="V en retrato promocional de 2026" loading="lazy"><div class="birthday-countdown-content"><div class="birthday-countdown-member">V</div><div class="birthday-countdown-date">30 DICIEMBRE</div><div class="birthday-countdown-timer" data-birthday="v"></div></div></article>
+   <article class="birthday-countdown-card birthday-jin"><img decoding="async" class="birthday-member-photo" src="https://wimg.sedaily.com/news/cms/2026/03/21/news-p.v1.20260321.ad7b200f8b23423ca506ee6be51247b5_P1.jpg" alt="Jin en retrato promocional de 2026" loading="lazy"><div class="birthday-countdown-content"><div class="birthday-countdown-member">JIN</div><div class="birthday-countdown-date">4 DICIEMBRE</div><div class="birthday-countdown-timer" data-birthday="jin"></div></div></article>
+   <article class="birthday-countdown-card birthday-v"><img decoding="async" class="birthday-member-photo" src="https://wimg.sedaily.com/news/cms/2026/04/09/news-p.v1.20260320.171adb5ff9ab45e19a7ea832a3b8cdfd_P1.jpg" alt="V en retrato promocional de 2026" loading="lazy"><div class="birthday-countdown-content"><div class="birthday-countdown-member">V</div><div class="birthday-countdown-date">30 DICIEMBRE</div><div class="birthday-countdown-timer" data-birthday="v"></div></div></article>
   </div>
   <div class="birthday-toolbar">
   <div><h2 class="birthday-section-heading">Votaciones de cumpleaños</h2></div>
@@ -6314,6 +6313,195 @@ a:hover, a:active,
 }
 </style>
 
+
+
+<style id="bts-performance-responsive-v2">
+/* Carga progresiva: el navegador omite el renderizado de paneles lejanos. */
+#country-time,#choeaedol,#army,#official-voting,#unofficial-voting,
+#birthday-voting,#upcoming,#guide,#sources,#completed,
+#army .army-world-map,
+.vote-card,.birthday-card,.rank,.clock-box,.upcoming-item,.rule-box {
+  content-visibility:auto;
+  contain-intrinsic-size:auto 760px;
+}
+#army .army-world-map{contain-intrinsic-size:auto 520px}
+.vote-card,.birthday-card,.rank,.clock-box,.upcoming-item,.rule-box{
+  contain-intrinsic-size:auto 250px;
+}
+
+/* Imágenes: reservar espacio, decodificar fuera del hilo de interacción. */
+img{max-width:100%;height:auto}
+.birthday-member-photo{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.vote-logo-inline{max-width:100%;height:auto;object-fit:contain}
+#army img.army-friend-avatar{width:44px;height:44px;aspect-ratio:1/1}
+
+/* Superficies sólidas: no usar capas de vidrio ni filtros de fondo. */
+:root{--shadow:0 4px 12px rgba(0,0,0,.06)}
+html{scroll-padding-top:14px}
+body{
+  background:#f7f4f8!important;
+  background-image:linear-gradient(180deg,#faf7fb 0%,#f4f0f6 100%)!important;
+  font-family:"DM Sans",system-ui,sans-serif;
+}
+nav,.panel,.army-auth,.army-dashboard,.army-history-panel,.army-friends-panel,
+.army-intro,.army-country-form,.army-history-item,.army-weekly-chart,
+.army-friend-card,.rule-box,.note,.clock-box,.time-row,.upcoming-item,
+.vote-card,.birthday-card,.rank,.vote-countdown,.vote-countdown-no-deadline{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+nav{background:#fffaf2!important;box-shadow:0 4px 12px rgba(0,0,0,.06)!important}
+.panel{background:#fffaf2!important;box-shadow:0 4px 12px rgba(0,0,0,.06)!important}
+.vote-card,.birthday-card,.rank,.clock-box,.upcoming-item{
+  background:#fffaf2!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.06)!important;
+}
+.army-auth,.army-dashboard,.army-history-panel,.army-friends-panel,
+.army-country-form,.army-history-item,.army-weekly-chart,.army-friend-card,
+.rule-box,.note,.time-row,.vote-countdown,.vote-countdown-no-deadline{
+  background-color:#fffaf2!important;
+}
+#army .army-intro{background:#f7f0fa!important}
+#army .army-friends-coverflow-arrow{background:#fffaf2!important}
+
+/* Contraste y controles táctiles consistentes. */
+button,.btn,a.filter,nav a,.time-select,select,input,textarea{
+  font-family:"DM Sans",system-ui,sans-serif;
+}
+button,.btn,.filter,nav a,.army-friends-coverflow-arrow{
+  min-height:44px;
+}
+input,select,textarea{max-width:100%;font-size:16px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid #8c69b3!important;
+  outline-offset:3px!important;
+}
+.btn,.filter,nav a{touch-action:manipulation}
+.section-head h2,.vote-card h3,.rank h3{overflow-wrap:anywhere}
+
+/* Movimiento breve y discreto; no se animan sombras ni filtros al pasar el cursor. */
+.btn,.filter,nav a,.army-friends-coverflow-arrow{
+  transition:transform .18s ease,background-color .18s ease,color .18s ease!important;
+}
+.btn:hover,.filter:hover,.army-friends-coverflow-arrow:hover{
+  transform:translateY(-1px)!important;
+}
+.vote-card,.birthday-card,.rank,.clock-box,.upcoming-item,.member{
+  transition:transform .18s ease!important;
+}
+.vote-card:hover,.birthday-card:hover,.rank:hover,.clock-box:hover,.upcoming-item:hover,.member:hover{
+  transform:translateY(-2px)!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.06)!important;
+  filter:none!important;
+}
+
+/* Tabletas y pantallas medianas. */
+@media (min-width:641px) and (max-width:1024px){
+  .wrap{width:min(960px,calc(100% - 36px))}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ranking-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .panel{padding:clamp(18px,2.8vw,26px)}
+  .hero{padding:32px clamp(22px,4vw,42px)}
+}
+
+/* Celulares: una columna, sin desbordamientos ni controles pequeños. */
+@media (max-width:640px){
+  .wrap{width:calc(100% - 20px);padding:12px 0 36px}
+  .hero{padding:25px 16px;border-radius:12px}
+  h1{font-size:clamp(2.1rem,11vw,3.4rem)}
+  .hero p{font-size:.92rem;line-height:1.5}
+  nav{gap:5px;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;padding:5px;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav a{flex:0 0 auto;padding:10px 11px;white-space:nowrap}
+  .panel{margin:13px 0;padding:14px;border-radius:12px}
+  .cards,.upcoming{grid-template-columns:minmax(0,1fr)}
+  .ranking-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .section-head{align-items:flex-start}
+  .section-head h2{font-size:1.08rem}
+  .vote-card,.birthday-card,.rank,.clock-box,.upcoming-item{min-width:0}
+  .actions{width:100%}
+  .actions .btn{flex:1 1 auto;min-width:0}
+  #army .army-profile-actions{max-width:100%;overflow-x:auto}
+  #army #armyFriendsStage{max-width:100%}
+  .btn{padding:11px 12px}
+}
+@media (max-width:360px){
+  .ranking-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{justify-content:flex-start}
+  .stat{padding:7px 9px}
+  .section-head{gap:8px}
+}
+
+/* Modo oscuro: mantener superficies opacas y contraste suficiente. */
+body.dark-mode{
+  background:#17141c!important;
+  background-image:linear-gradient(180deg,#1c1822 0%,#17141c 100%)!important;
+}
+body.dark-mode nav{background:#292330!important;border-color:#51445d!important}
+body.dark-mode .panel{background:#25202b!important;border-color:#51445d!important}
+body.dark-mode .vote-card,body.dark-mode .birthday-card,body.dark-mode .rank,
+body.dark-mode .clock-box,body.dark-mode .upcoming-item{
+  background:#2b2532!important;border-color:#51445d!important;
+}
+body.dark-mode .army-auth,body.dark-mode .army-dashboard,
+body.dark-mode .army-history-panel,body.dark-mode .army-friends-panel,
+body.dark-mode .army-country-form,body.dark-mode .army-history-item,
+body.dark-mode .army-weekly-chart,body.dark-mode .army-friend-card,
+body.dark-mode .rule-box,body.dark-mode .note,body.dark-mode .time-row,
+body.dark-mode .vote-countdown,body.dark-mode .vote-countdown-no-deadline{
+  background:#2b2532!important;border-color:#51445d!important;
+}
+body.dark-mode #army .army-intro{background:#302739!important}
+body.dark-mode #army .army-friends-coverflow-arrow{background:#393044!important}
+body.dark-mode .vote-card .description,body.dark-mode .vote-card .meta,
+body.dark-mode .vote-card .field-value,body.dark-mode .section-head p,
+body.dark-mode .rank p,body.dark-mode .upcoming-item p{
+  color:#d2c8d9!important;
+}
+
+@media (prefers-reduced-motion:reduce){
+  .btn,.filter,nav a,.army-friends-coverflow-arrow,
+  .vote-card,.birthday-card,.rank,.clock-box,.upcoming-item,.member{
+    transition:none!important;
+  }
+  .btn:hover,.filter:hover,.army-friends-coverflow-arrow:hover,
+  .vote-card:hover,.birthday-card:hover,.rank:hover,.clock-box:hover,
+  .upcoming-item:hover,.member:hover{transform:none!important}
+}
+</style>
+
+
+<script id="bts-lazy-sections-v2">
+(function(){
+  function prepareLazyMedia(){
+    document.querySelectorAll('img').forEach(function(img){
+      if(!img.hasAttribute('loading')) img.setAttribute('loading','lazy');
+      if(!img.hasAttribute('decoding')) img.setAttribute('decoding','async');
+    });
+  }
+  function observeSections(){
+    var sections=document.querySelectorAll('#country-time,#choeaedol,#army,#official-voting,#unofficial-voting,#birthday-voting,#upcoming,#guide,#sources,#completed,#army .army-world-map');
+    if(!('IntersectionObserver' in window)){
+      sections.forEach(function(section){section.classList.add('is-near-viewport');});
+      return;
+    }
+    var observer=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-near-viewport');
+          observer.unobserve(entry.target);
+        }
+      });
+    },{rootMargin:'320px 0px',threshold:0});
+    sections.forEach(function(section){observer.observe(section);});
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',function(){prepareLazyMedia();observeSections();},{once:true});
+  }else{
+    prepareLazyMedia();observeSections();
+  }
+})();
+</script>
 
 </body>
 </html>
