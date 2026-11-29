@@ -1639,7 +1639,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
     "/fuentes": "sources",
     "/votaciones": "country-time"
   };
-  const path = location.pathname.replace(/\\/+$/, "") || "/";
+  const path = location.pathname.endsWith("/") && location.pathname !== "/" ? location.pathname.slice(0, -1) : location.pathname;
   const sectionId = routes[path] || "country-time";
   const sections = document.querySelectorAll("main.wrap > section.panel");
   sections.forEach((section) => {
