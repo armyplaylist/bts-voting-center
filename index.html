@@ -5523,8 +5523,8 @@ function appendArmyFriendsPage(){
  for(;armyFriendsRendered<end;armyFriendsRendered++){
   const item=armyFriendsFiltered[armyFriendsRendered],card=document.createElement("article");card.className="army-friend-card";
   const main=document.createElement("div");main.className="army-friend-main";
-  const name=document.createElement("strong");name.textContent=(item.country_code?armyFlag(item.country_code)+" ":"")+"@"+(item.display_name||"ARMY");
-  const detail=document.createElement("small");detail.textContent="Choeaedol: @"+item.choeaedol_username+" · "+(item.choeaedol_period==="first"?"Primeras 12 horas":item.choeaedol_period==="second"?"Después de las 12 horas":"Horario sin indicar")+(item.note?" · "+item.note:"");
+  const name=document.createElement("strong");name.textContent=(item.country_code?armyFlag(item.country_code)+" ":"")+"@"+(item.choeaedol_username||"");
+  const detail=document.createElement("small");detail.textContent=(item.choeaedol_period==="first"?"Primeras 12 horas":item.choeaedol_period==="second"?"Después de las 12 horas":"Horario sin indicar")+(item.note?" · "+item.note:"");
   main.append(name,detail);
   if(item.reference_code){const ref=document.createElement("div");ref.className="army-friend-reference";ref.textContent="Código de referencia: "+item.reference_code;main.append(ref);}
   const copyActions=document.createElement("div");copyActions.className="army-friend-copy-actions";
@@ -5544,7 +5544,7 @@ function renderArmyFriends(){
  const list=$("armyFriendsList");if(!list)return;
  armyFriendsObserver?.disconnect();armyFriendsObserver=null;armyFriendsRendered=0;
  const selectedCountry=friendsCountryFilter.value,selectedTime=friendsTimeFilter.value,query=(friendsTextSearch?.value||"").trim().toLocaleLowerCase();
- armyFriendsFiltered=friendListings.filter(item=>(!selectedCountry||item.country_code===selectedCountry)&&(!selectedTime||item.choeaedol_period===selectedTime)&&(!query||[item.display_name,item.choeaedol_username,item.reference_code,item.note].some(value=>String(value||"").toLocaleLowerCase().includes(query))));
+ armyFriendsFiltered=friendListings.filter(item=>(!selectedCountry||item.country_code===selectedCountry)&&(!selectedTime||item.choeaedol_period===selectedTime)&&(!query||[item.choeaedol_username,item.reference_code,item.note].some(value=>String(value||"").toLocaleLowerCase().includes(query))));
  list.replaceChildren();
  if(!armyFriendsFiltered.length){const empty=document.createElement("p");empty.className="army-muted";empty.textContent=friendListings.length?"No hay perfiles que coincidan con tu búsqueda.":"Todavía no hay perfiles publicados. Puedes ser la primera persona en aparecer.";list.append(empty);return;}
  appendArmyFriendsPage();
