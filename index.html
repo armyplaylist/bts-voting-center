@@ -26,7 +26,7 @@
 </script>
 <script>
 /* Un único reloj compartido actualiza todas las cuentas regresivas cada segundo. */
-(function(){const callbacks=new Set();let timer=null;window.__btsRegisterSecondTick=function(callback){if(typeof callback!=='function')return;callbacks.add(callback);if(timer!==null)return;timer=window.setInterval(function(){callbacks.forEach(function(run){try{run();}catch(error){console.error('Countdown update failed:',error);}});},1000);};})();
+(function(){const callbacks=new Set();let timer=null;function runActive(){if(document.hidden)return;const active=window.__btsActiveTab||'inicio';callbacks.forEach(function(entry){if(entry.tabs&&!entry.tabs.includes(active))return;try{entry.run();}catch(error){console.error('Countdown update failed:',error);}});}window.__btsRegisterSecondTick=function(callback,tabs){if(typeof callback!=='function')return;callbacks.add({run:callback,tabs:Array.isArray(tabs)?tabs:null});if(timer!==null)return;timer=window.setInterval(runActive,1000);};window.__btsRunActiveSecondTicks=runActive;})();
 </script>
 <link rel="canonical" href="https://bts-voting-center.vercel.app/">
 <title>BTS VOTING CENTER 💜</title>
@@ -87,7 +87,7 @@
   const values=[Math.floor(diff/86400000),Math.floor(diff%86400000/3600000),Math.floor(diff%3600000/60000)];
   values.forEach((value,index)=>{const el=document.getElementById(ids[index]);if(el)el.textContent=index===0?String(value):pad(value);});
  }
- tick();if(window.__btsRegisterSecondTick)window.__btsRegisterSecondTick(tick);else window.setInterval(tick,1000);
+ tick();window.__btsRegisterSecondTick(tick,['oficiales']);
 })();
 </script>
 
@@ -110,11 +110,10 @@
   const units=[['DÍAS',days],['HORAS',hours],['MINUTOS',minutes]];
   value.innerHTML=units.map(([label,n])=>'<span class="channelr-countdown-unit"><b>'+String(n).padStart(2,'0')+'</b><small>'+label+'</small></span>').join('');
  }
- tick();if(window.__btsRegisterSecondTick)window.__btsRegisterSecondTick(tick);else{window.addEventListener('load',tick);setInterval(tick,1000);}
+ tick();window.__btsRegisterSecondTick(tick,['no-oficiales']);
 })();
 </script>
 
-<style id="army-profile-only-view">#army.army-panel{display:none!important} body.army-profile-view #army.army-panel{display:block!important} body.army-profile-view main.wrap>section:not(#army){display:none!important} body.army-profile-view #army.army-panel{margin:24px auto 48px;max-width:980px;min-height:60vh}</style>
 <style id="unboxed-three-unit-countdowns">.bts-clock-grid,#army .bts-clock-grid,.vote-card .itoty-countdown,#birthday-voting .birthday-countdown-timer .bts-clock-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center!important;gap:4px!important;width:100%!important;max-width:100%!important} .bts-clock-unit,#army .bts-clock-unit,#birthday-voting .birthday-countdown-timer .bts-clock-unit,.vote-card .itoty-countdown>span{display:flex!important;flex-direction:row!important;align-items:baseline!important;justify-content:center!important;gap:4px!important;min-width:0!important;min-height:0!important;padding:2px 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;white-space:nowrap!important} .bts-clock-number,#army .bts-clock-number,#birthday-voting .birthday-countdown-timer .bts-clock-number,.vote-card .itoty-countdown strong{display:inline!important;font-size:clamp(.88rem,3.5vw,1.12rem)!important;line-height:1.15!important;font-weight:800!important;font-variant-numeric:tabular-nums!important} .bts-clock-label,#army .bts-clock-label,#birthday-voting .birthday-countdown-timer .bts-clock-label,.vote-card .itoty-countdown small{display:inline!important;margin:0!important;font-size:clamp(.55rem,2.2vw,.68rem)!important;line-height:1.15!important;font-weight:700!important;letter-spacing:0!important;text-align:left!important} .bts-clock-grid,.bts-clock-number,.bts-clock-label{color:#7048ad!important} @media(max-width:360px){.bts-clock-grid,#army .bts-clock-grid{gap:1px!important}.bts-clock-unit,#army .bts-clock-unit{gap:2px!important}.bts-clock-number,#army .bts-clock-number{font-size:.82rem!important}.bts-clock-label,#army .bts-clock-label{font-size:.51rem!important}}</style>
 
 <style id="countdown-radio-style-unified">#channel-r-awards-2026 .channelr-date-countdown,#duckad-itoty-2026 .itoty-countdown-wrap{display:block!important;width:100%!important;box-sizing:border-box!important;padding:0!important;margin:8px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important;color:#684b91!important} #channel-r-awards-2026 .channelr-date-countdown>strong,#duckad-itoty-2026 .itoty-countdown-label{display:block!important;margin:0 0 5px!important;font-size:.68rem!important;letter-spacing:.03em!important;font-weight:800!important;color:#7651a3!important} #channel-r-awards-2026 .channelr-countdown-value,#duckad-itoty-2026 .itoty-countdown,.bts-clock-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center!important;gap:4px!important;width:100%!important;max-width:100%!important} #channel-r-awards-2026 .channelr-countdown-unit,#duckad-itoty-2026 .itoty-countdown>span,.bts-clock-unit{display:flex!important;flex-direction:row!important;align-items:baseline!important;justify-content:center!important;gap:4px!important;min-width:0!important;min-height:0!important;padding:2px 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;white-space:nowrap!important;color:#7048ad!important} #channel-r-awards-2026 .channelr-countdown-unit b,#duckad-itoty-2026 .itoty-countdown strong,.bts-clock-number{display:inline!important;font-size:clamp(.88rem,3.5vw,1.12rem)!important;line-height:1.15!important;font-weight:800!important;font-variant-numeric:tabular-nums!important;color:#7048ad!important} #channel-r-awards-2026 .channelr-countdown-unit small,#duckad-itoty-2026 .itoty-countdown small,.bts-clock-label{display:inline!important;margin:0!important;font-size:clamp(.55rem,2.2vw,.68rem)!important;line-height:1.15!important;font-weight:700!important;letter-spacing:0!important;text-align:left!important;color:#806b99!important} #duckad-itoty-2026 #itoty-countdown-status{margin:5px 0 0!important;font-size:.7rem!important;color:#806b99!important} #channel-r-awards-2026 .channelr-date-countdown>small{display:block!important;margin-top:5px!important;font-size:.68rem!important;font-weight:600!important;color:#806b99!important} body.dark-mode #channel-r-awards-2026 .channelr-date-countdown,body.dark-mode #duckad-itoty-2026 .itoty-countdown-wrap{background:transparent!important;border:0!important;color:#e4d7f1!important} body.dark-mode #channel-r-awards-2026 .channelr-countdown-unit,body.dark-mode #duckad-itoty-2026 .itoty-countdown>span,body.dark-mode .bts-clock-unit{background:transparent!important;color:#d2b8ff!important} body.dark-mode #channel-r-awards-2026 .channelr-countdown-unit b,body.dark-mode #duckad-itoty-2026 .itoty-countdown strong,body.dark-mode .bts-clock-number{color:#d2b8ff!important} body.dark-mode #channel-r-awards-2026 .channelr-countdown-unit small,body.dark-mode #duckad-itoty-2026 .itoty-countdown small,body.dark-mode .bts-clock-label{color:#c2b3d0!important} @media(max-width:360px){#channel-r-awards-2026 .channelr-countdown-value,#duckad-itoty-2026 .itoty-countdown,.bts-clock-grid{gap:1px!important}#channel-r-awards-2026 .channelr-countdown-unit,#duckad-itoty-2026 .itoty-countdown>span,.bts-clock-unit{gap:2px!important}#channel-r-awards-2026 .channelr-countdown-unit b,#duckad-itoty-2026 .itoty-countdown strong,.bts-clock-number{font-size:.82rem!important}#channel-r-awards-2026 .channelr-countdown-unit small,#duckad-itoty-2026 .itoty-countdown small,.bts-clock-label{font-size:.51rem!important}}</style>
@@ -131,8 +130,7 @@
  <h1>BTS <span>VOTING CENTER</span></h1>
  <p>Sumérgete en las votaciones, sigue cada fecha límite y nada junto a ARMY para apoyar a BTS.</p>
  <div class="hero-controls">
-  <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 MODO OSCURO</button>
-  <label class="language-control" aria-label="Seleccionar idioma"><span aria-hidden="true">🌐</span><span class="language-label">IDIOMA</span><select id="languageSelect" aria-label="Idioma de la página"><option value="es">Español</option><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="pt">Português (Brasil)</option><option value="th">ไทย</option><option value="ru">Русский</option></select></label>
+<label class="language-control" aria-label="Seleccionar idioma"><span aria-hidden="true">🌐</span><span class="language-label">IDIOMA</span><select id="languageSelect" aria-label="Idioma de la página"><option value="es">Español</option><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="pt">Português (Brasil)</option><option value="th">ไทย</option><option value="ru">Русский</option></select></label>
  </div>
 
 
@@ -142,7 +140,7 @@
  </div>
 </header>
 
-<nav aria-label="Navegación principal"><a href="#country-time">Inicio</a><a href="#official-voting">Oficiales</a><a href="#unofficial-voting">No oficiales</a><a href="#birthday-voting">Cumpleaños</a><a href="#choeaedol">Recolección</a><a href="#army">Mi perfil</a><a href="#upcoming">Próximas</a><a href="#completed">Finalizadas</a><a href="#guide">Guía</a><a href="#sources">Fuentes</a></nav>
+<nav class="tab-navigation" aria-label="Navegación principal" role="tablist"><a role="tab" id="tab-inicio" href="#inicio" data-tab="inicio">Inicio</a><a role="tab" id="tab-oficiales" href="#oficiales" data-tab="oficiales">Oficiales</a><a role="tab" id="tab-no-oficiales" href="#no-oficiales" data-tab="no-oficiales">No oficiales</a><a role="tab" id="tab-cumpleanos" href="#cumpleanos" data-tab="cumpleanos">Cumpleaños</a><a role="tab" id="tab-recoleccion" href="#recoleccion" data-tab="recoleccion">Recolección</a><a role="tab" id="tab-mi-perfil" href="#mi-perfil" data-tab="mi-perfil">Mi perfil</a><a role="tab" id="tab-proximas" href="#proximas" data-tab="proximas">Próximas</a></nav><div id="tabPanels" class="tab-panels"></div>
 
 
 <section class="panel country-panel" id="country-time" aria-labelledby="country-time-heading"><div class="section-head"><div><h2 id="country-time-heading"><span class="timezone-globe" aria-hidden="true"><svg viewBox="0 0 40 40" role="img"><circle cx="20" cy="20" r="17" fill="#f0eaff" stroke="#7650b5" stroke-width="1.8"/><path d="M7.8 14.2 11 10.5l5.2-2.1 2.2 2.1-1.4 3.1-3.4 1.2-1.2 3.4-3.2-.5zM18.2 17.1l3-2.2 3.7.8 2.2 3.2-1.7 2.4.5 3.5-2.4 3.8-2.7-1.2-.7-4.2-2.5-2.2zM27.4 8.8l3.8 1.5 2 3.1-2.4 2.3-3.5-1.4-1.1-3zM8.2 25.3l3.4 1.1 1.3 3.4-2.1 2.1-2.2-2.8z" fill="#865bc4"/><path d="M3 20h34M20 3c5 4.8 7.3 10.4 7.3 17S25 32.2 20 37M20 3c-5 4.8-7.3 10.4-7.3 17S15 32.2 20 37" fill="none" stroke="#b39ad9" stroke-width="1" opacity=".9"/></svg></span> SELECCIONA TU PAÍS O ZONA HORARIA</h2><p>Elige tu país y, si tiene varias zonas horarias, tu ciudad o región. Convertiremos los horarios al inicio de cada votación.</p></div><span class="pill">TU HORA LOCAL</span></div><label for="timezoneSelect" style="display:block;margin-bottom:7px;font-size:.82rem;font-weight:900">País o zona horaria</label><select class="time-select" id="timezoneSelect" aria-label="Zona horaria o país">
@@ -350,7 +348,7 @@
  <div class="section-head"><div><h2 id="upcoming-heading">UPCOMING VOTING</h2><p>Próximos eventos anunciados; se añadirán fechas exactas cuando el organizador las publique.</p></div><span class="pill soon">PRÓXIMAMENTE</span></div>
  <div class="upcoming">
   
- <article class="vote-card" data-kind="group" data-palette="gda"><div class="card-top"><h3 class="vote-title"><img class="vote-logo-inline logo-gda" src="https://rricoid-assets.obs.ap-southeast-4.myhuaweicloud.com/berita/Bogor/o/1764058879741-GDA_Logo/j1keexh7xwvb2xi.png" alt="Logotipo de Golden Disc Awards" loading="lazy" decoding="async" width="34" height="34">41st Golden Disc Awards <span>(GDA 2027)</span></h3><span class="pill">BTS · GRUPAL</span></div>
+ <article class="vote-card" data-kind="group" data-palette="gda"><div class="card-top"><h3 class="vote-title">41st Golden Disc Awards <span>(GDA 2027)</span></h3><span class="pill">BTS · GRUPAL</span></div>
  <div class="ranking-line"><b>🏆 RANKING</b><span>Aún no hay ranking · votación de popularidad pendiente</span></div><div class="local-vote-time" data-vote-time="gda"><strong>Caducidad Daily Hearts:</strong> 23:30 KST. <strong>Votación prevista:</strong> 8 dic 2026–3 ene 2027 KST; cierre exacto pendiente.</div>
  <div class="countdown vote-countdown" data-countdown="gda">Calculando cuenta regresiva…</div>
  <h4>Categorías y nominaciones de BTS</h4><p class="field-value">Golden Disc CHOEAEDOL Popularity Award · Nominaciones de BTS: pendientes de anuncio a principios de diciembre.</p>
@@ -391,96 +389,7 @@
  </div>
 </section>
 
-<section class="panel" id="completed" aria-labelledby="completed-heading">
- <div class="section-head"><div><h2 id="completed-heading">COMPLETED VOTING</h2><p>Resultados finales de las votaciones cerradas.</p></div><span class="pill">HISTORIAL</span></div>
- <div class="cards">
-<article class="vote-card" data-kind="group" data-palette="mma"><div class="card-top"><h3 class="vote-title"><img class="vote-logo-inline logo-mma" src="https://t1.kakaocdn.net/kakaoent_com/admin/editor/edb7a1b5019700001.png" alt="Logotipo de Melon Music Awards" loading="lazy" decoding="async" width="34" height="34">Melon Music Awards <span>(MMA) 2026</span></h3><span class="pill">BTS · GRUPAL</span></div>
- <span class="pill" aria-label="Votación finalizada">✓ VOTACIÓN TERMINADA</span><div class="ranking-line"><b>🏆 RESULTADO</b><span>Resultado oficial pendiente de publicación</span></div><div class="local-vote-time"><strong>Estado:</strong> Finalizada · 13 de noviembre de 2026 · 23:59 KST.</div>
- <h4>Categorías y nominaciones de BTS</h4><p class="field-value">Global TOP10 · BTS</p>
- <h4>Modalidad de participación</h4><p class="field-value">Abre Berriz, únete a K-Pop Square, entra a MMA2026 Global TOP10, selecciona BTS y confirma tu voto.</p>
- <h4>Plataforma de la votación</h4><div class="actions"><a class="btn secondary" href="https://berriz.in/vote/mma2026" target="_blank" rel="noopener">CONSULTAR BERRIZ ↗</a></div>
-<details class="vote-importance"><summary>🗳️ Por qué importa</summary><div class="vote-importance-body"><p><strong>Melon Music Awards 2026.</strong> Global TOP10 permitió que el apoyo internacional a BTS se reflejara en Global TOP10. La votación representó el 20% del resultado, junto con los datos del Global-K Chart y la evaluación del panel.</p></div></details></article>
 
-<article class="vote-card" data-kind="group" data-palette="aria"><div class="card-top"><h3 class="vote-title"><img class="vote-logo-inline logo-aria" src="https://images.squarespace-cdn.com/content/v1/6522859ed74b6e6f6d350faf/1ea4ee1b-9617-4d21-8235-be6acab6d157/aria.png" alt="Logotipo de ARIA Awards" loading="lazy" decoding="async" width="34" height="34">ARIA Awards <span>2026</span></h3><span class="pill">BTS · GRUPAL</span></div>
- <span class="pill" aria-label="Votación finalizada">✓ VOTACIÓN TERMINADA</span><div class="ranking-line"><b>🏆 RESULTADO FINAL</b><span>¡BTS GANÓ! · Most Popular International Artist</span></div><div class="local-vote-time"><strong>Estado:</strong> Finalizada · 9 de noviembre de 2026 · 23:59 AEDT.</div>
- 
- <h4>Categorías y nominaciones de BTS</h4><p class="field-value">Most Popular International Artist · BTS — ARIRANG</p>
- <h4>Cómo votar</h4>
- <div class="rule-box"><h4>🇦🇺 Web de ARIA y Spotify · Solo Australia</h4><p>Las votaciones en la web de ARIA y en Spotify están reservadas exclusivamente para residentes de Australia. Para votar en Spotify necesitas una cuenta registrada en Australia y estar conectado desde Australia.</p><p>En ambas plataformas puedes emitir un voto diario para esta categoría.</p></div>
- <div class="rule-box x-rule"><h4>🌍 Fans internacionales · X</h4><p>ARMY de otros países pueden participar en <b>Most Popular International Artist</b> publicando el hashtag oficial <b>#ARIASBTS</b> desde una cuenta pública de X. Los reposts de publicaciones válidas también cuentan y los votos por X son ilimitados durante el periodo de votación.</p></div>
- <h4>Enlaces oficiales para participar</h4><div class="actions"><a class="btn" href="https://www.aria.com.au/vote" target="_blank" rel="noopener">CONSULTAR WEB · 🇦🇺</a><a class="btn" href="https://open.spotify.com/playlist/37i9dQZF1DXceytiB30Clz" target="_blank" rel="noopener">CONSULTAR SPOTIFY · 🇦🇺</a><a class="btn secondary" data-x-copy="aria" href="https://twitter.com/intent/tweet?text=I%27m%20supporting%20BTS%20at%20the%20ARIA%20Awards!%20%23ARIASBTS" target="_blank" rel="noopener">CONSULTAR CAMPAÑA · 🌍</a><a class="btn secondary" href="https://www.aria.com.au/public-voting-terms-and-conditions" target="_blank" rel="noopener">REGLAS OFICIALES</a></div>
-<details class="vote-importance"><summary>🗳️ Por qué importa</summary><div class="vote-importance-body"><p><strong>ARIA Awards 2026.</strong> BTS ganó <em>Most Popular International Artist</em>. ¡Gracias a ARMY por el apoyo y la participación!</p></div></details></article>
-
-<article class="vote-card" data-kind="group" data-palette="mama"><div class="card-top"><h3 class="vote-title"><img class="vote-logo-inline logo-mama" src="https://static.mnetjp.com/res/news/1767193200/nmim696f451ab10c4.jpg" alt="Logotipo de MAMA Awards" loading="lazy" decoding="async" width="34" height="34">Mnet Asian Music Awards <span>(MAMA) 2026</span></h3><span class="pill">BTS · GRUPAL</span></div>
- <span class="pill" aria-label="Votación finalizada">✓ VOTACIÓN FINALIZADA</span>
- <div class="ranking-line"><b>🏆 RESULTADO FINAL</b><span>BTS no obtuvo el Daesang · VISA Fans’ Choice of the Year</span></div>
- <p class="field-value"><strong>Resultado:</strong> BTS no ganó el Daesang <strong>VISA Fans’ Choice of the Year</strong> en MAMA 2026. La votación en vivo terminó.</p>
- <div class="local-vote-time"><strong>Estado:</strong> Finalizada · 20 de noviembre de 2026 · ceremonia MAMA 2026.</div>
- <p class="field-value">Se conserva también el registro de la ronda diaria Fans’ Choice, que finalizó el 8 de noviembre de 2026 · 23:59 KST. El seguimiento comunitario de esa ronda indicaba #1 masculino en ronda 2.</p>
- <div class="actions"><a class="btn secondary" href="https://www.mnetplus.world/event/en/2026-mama" target="_blank" rel="noopener noreferrer">CONSULTAR MAMA 2026 ↗</a></div>
-</article>
-<article class="vote-card" data-kind="birthday" data-palette="podoal"><div class="card-top"><h3 class="vote-title">Podoal · December Birthday</h3><span class="pill">JIN + V · COMPARTIDA</span></div>
- <span class="pill" aria-label="Votación finalizada">✓ VOTACIÓN TERMINADA</span>
- <div class="ranking-line"><b>🏆 RESULTADO FINAL</b><span>V #1 · Jin #2</span></div>
- <p class="field-value"><strong>Resultados:</strong> V terminó en primer lugar y Jin en segundo lugar.</p>
- <div class="local-vote-time"><strong>Estado:</strong> Finalizada · 5 de noviembre de 2026 · 16:59 KST.</div>
- <div class="actions"><a class="btn secondary" href="https://global.podoal.io/app/fandings/670" target="_blank" rel="noopener">CONSULTAR PODOAL ↗</a></div>
-<details class="vote-importance"><summary>🗳️ Por qué importa</summary><div class="vote-importance-body"><p><strong>Podoal · cumpleaños de diciembre.</strong> La campaña convirtió el apoyo a Jin y V en un reconocimiento de cumpleaños. V terminó en primer lugar y Jin en segundo, un resultado que refleja la participación reunida durante la votación.</p></div></details></article>
-<article class="vote-card" data-kind="birthday" data-palette="upick"><div class="card-top"><h3 class="vote-title">UPICK · December Birthday Idol Vote</h3><span class="pill">JIN + V · COMPARTIDA</span></div>
- <span class="pill" aria-label="Votación finalizada">✓ VOTACIÓN TERMINADA</span>
- <div class="local-vote-time"><strong>Estado:</strong> Finalizada · 6 de noviembre de 2026 · 15:00 KST.</div>
- <p class="field-value">El plazo de participación terminó. El resultado final no está publicado en el centro; consulta la plataforma oficial para verificarlo.</p>
- <div class="actions"><a class="btn secondary" href="https://s.u-pick.io/dl/1qboCV4sdeuWoWcUkWTz6n" target="_blank" rel="noopener">CONSULTAR UPICK ↗</a></div>
-<details class="vote-importance"><summary>🗳️ Por qué importa</summary><div class="vote-importance-body"><p><strong>UPICK · cumpleaños de diciembre.</strong> Esta votación reunió apoyo para Jin y V y para el proyecto de cumpleaños asociado a la clasificación. La ronda terminó; el resultado final debe consultarse en la plataforma cuando esté publicado.</p></div></details></article>
-<article class="vote-card" data-kind="birthday" data-palette="giftifan"><div class="card-top"><h3 class="vote-title">Giftifan · Brightest Star of December</h3><span class="pill">JIN + V · COMPARTIDA</span></div>
- <span class="pill" aria-label="Votación finalizada">✓ VOTACIÓN TERMINADA</span>
- <div class="local-vote-time"><strong>Estado:</strong> Finalizada · 6 de noviembre de 2026 · 09:00 KST.</div>
- <p class="field-value">El plazo de participación terminó. El resultado final no está publicado en el centro; consulta la plataforma oficial para verificarlo.</p>
- <div class="actions"><a class="btn secondary" href="https://giftifan.page.link/ghth" target="_blank" rel="noopener">CONSULTAR GIFTIFAN ↗</a></div>
-<details class="vote-importance"><summary>🗳️ Por qué importa</summary><div class="vote-importance-body"><p><strong>Giftifan · Brightest Star of December.</strong> La campaña permitió apoyar a Jin y V en una iniciativa de cumpleaños y optar al reconocimiento vinculado al resultado. La votación terminó; el resultado final debe confirmarse en la plataforma.</p></div></details></article>
-
-<article class="vote-card" data-kind="group" data-palette="aaa"><div class="card-top"><h3 class="vote-title"><img class="vote-logo-inline logo-aaa" src="https://media.nownews.com/nn_media/thumbnail/2026/05/1778832777652-d5ea2437c1db4e37965c3ee01196b765-825x481.webp?unShow=false" alt="Logotipo de Asia Artist Awards" loading="lazy" decoding="async" width="34" height="34">Asia Artist Awards <span>2026</span></h3><span class="pill">BTS · GRUPAL</span></div>
- <span class="pill" aria-label="Votación finalizada">✓ VOTACIÓN TERMINADA</span><div class="ranking-line"><b>🏆 RESULTADO FINAL</b><span>#2 · BTS · Segundo lugar</span></div><p class="field-value"><strong>Resultado:</strong> BTS terminó en segundo lugar. Votación cerrada; no se aceptan más votos.</p><div class="local-vote-time"><strong>Estado:</strong> Finalizada · 4 de noviembre de 2026.</div>
- <h4>Categorías y nominaciones de BTS</h4><p class="field-value">AAA Popularity Award · Grupo masculino · BTS</p>
-
-<details class="vote-importance"><summary>🗳️ Por qué importa</summary><div class="vote-importance-body"><p><strong>Asia Artist Awards 2026.</strong> Esta votación ofreció la oportunidad de reconocer a BTS en una categoría decidida por el apoyo del público. BTS terminó en segundo lugar y la campaña mostró el respaldo internacional del fandom.</p></div></details></article>
- 
-
-<article class="vote-card" data-kind="group" data-palette="kca"><div class="card-top"><h3 class="vote-title">Nickelodeon Kids' Choice Awards <span>2026</span></h3><span class="pill">BTS · GRUPAL</span></div>
- <span class="pill">✓ VOTACIÓN FINALIZADA</span>
- <div class="ranking-line"><b>🏆 RESULTADO</b><span>Resultado oficial pendiente de publicación</span></div>
- <div class="local-vote-time"><strong>Estado:</strong> Finalizada · 13 de noviembre de 2026 · hora local según la boleta oficial.</div>
- <h4>Categorías y nominaciones de BTS</h4><p class="field-value">Favorite Music Group or Duo · BTS; Favorite Album · ARIRANG; Favorite Song · SWIM.</p>
- <h4>Participación</h4><p class="field-value">La boleta permitía votar en 36 categorías, con votos ilimitados y sin registro de cuenta. El periodo de votación ya terminó.</p>
- <div class="actions"><a class="btn secondary" href="https://kca.nick.tv/vote/favorite-music-group-or-duo" target="_blank" rel="noopener">CONSULTAR KCA ↗</a></div>
-</article>
-<article class="vote-card" data-kind="birthday" data-palette="idolchamp"><div class="card-top"><h3 class="vote-title">Idol Champ · December Birthday</h3><span class="pill">JIN + V · PRELIMINAR</span></div>
- <span class="pill">✓ ETAPA FINALIZADA</span><div class="ranking-line"><b>ESTADO</b><span>Ronda preliminar cerrada; avance pendiente de confirmación.</span></div>
- <div class="local-vote-time"><strong>Estado:</strong> Finalizada · 7 de noviembre de 2026 · 23:59 KST.</div>
- <div class="actions"><a class="btn secondary" href="https://promo-web.idolchamp.com/app_proxy.html?deeplink=https%3A%2F%2Fapp.idolchamp.com%2Fopen%2Fvote%2F01M6DQ4AGWKQT9R1CDRJEAWDDX" target="_blank" rel="noopener">CONSULTAR IDOL CHAMP ↗</a></div>
-</article>
-<article class="vote-card" data-kind="birthday" data-palette="my1pick"><div class="card-top"><h3 class="vote-title">My1pick · December Birthday Support</h3><span class="pill">JIN + V · COMPARTIDA</span></div>
- <span class="pill">✓ VOTACIÓN FINALIZADA</span><div class="ranking-line"><b>🏆 RESULTADO</b><span>Resultado final pendiente de confirmación.</span></div>
- <div class="local-vote-time"><strong>Estado:</strong> Finalizada · 10 de noviembre de 2026 · 23:59 KST.</div>
- <div class="actions"><a class="btn secondary" href="https://fsn-app.my1pick.com/app/link/theme/?idx=3012&lang=ja" target="_blank" rel="noopener">CONSULTAR MY1PICK ↗</a></div>
-</article>
-<article class="vote-card" data-kind="birthday" data-palette="starvibe"><div class="card-top"><h3 class="vote-title">Starvibe · December Birthday</h3><span class="pill">JIN + V · COMPARTIDA</span></div>
- <span class="pill">✓ VOTACIÓN FINALIZADA</span><div class="ranking-line"><b>🏆 RESULTADO</b><span>Resultado final pendiente de confirmación.</span></div>
- <div class="local-vote-time"><strong>Estado:</strong> Finalizada · 12 de noviembre de 2026 · 23:59 KST.</div>
- <div class="actions"><a class="btn secondary" href="https://www.starvibe.fun/leader-board/birthday" target="_blank" rel="noopener">CONSULTAR STARVIBE ↗</a></div>
-</article>
-<article class="vote-card" data-kind="birthday" data-palette="picnic"><div class="card-top"><h3 class="vote-title">Picnic · December Birthday Poll (Male)</h3><span class="pill">JIN + V · COMPARTIDA</span></div>
- <span class="pill">✓ VOTACIÓN FINALIZADA</span><div class="ranking-line"><b>🏆 RESULTADO</b><span>Resultado final pendiente de confirmación.</span></div>
- <div class="local-vote-time"><strong>Estado:</strong> Finalizada · 14 de noviembre de 2026 · 18:00 KST.</div>
- <div class="actions"><a class="btn secondary" href="https://www.picnic.fan/en/vote/313" target="_blank" rel="noopener">CONSULTAR PICNIC ↗</a></div>
-</article>
-<article class="vote-card" data-kind="birthday" data-palette="icpolls"><div class="card-top"><h3 class="vote-title">IC POLLS · December Birthday AD</h3><span class="pill">JIN + V · PRE-VOTACIÓN</span></div>
- <span class="pill">✓ ETAPA FINALIZADA</span><div class="ranking-line"><b>ESTADO</b><span>Pre-votación cerrada; resultado/avance pendiente de confirmación.</span></div>
- <div class="local-vote-time"><strong>Estado:</strong> Finalizada · 7 de noviembre de 2026 · 23:59 KST.</div>
- <div class="actions"><a class="btn secondary" href="https://icpolls.com/p/01M6MHC06JH1X2XNSBG3A56ZNQ" target="_blank" rel="noopener">CONSULTAR IC POLLS ↗</a></div>
-</article>
- </div>
-</section>
 
 
 
@@ -505,11 +414,9 @@ const timezoneStorageKey='bts-voting-timezone';
  else if(browserValid)tzSelect.value=browserZone;
 })();
 
-const themeToggle=document.getElementById('themeToggle');
-function applyTheme(dark){document.body.classList.toggle('dark-mode',dark);if(themeToggle){themeToggle.textContent=dark?'☀️ MODO CLARO':'🌙 MODO OSCURO';themeToggle.setAttribute('aria-pressed',String(dark));}document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#171321':'#f3edff');}
-let savedTheme=null;try{savedTheme=localStorage.getItem('bts-voting-theme');}catch(e){}
-applyTheme(savedTheme==='dark');
-themeToggle?.addEventListener('click',()=>{const dark=!document.body.classList.contains('dark-mode');applyTheme(dark);try{localStorage.setItem('bts-voting-theme',dark?'dark':'light');}catch(e){}});
+const themeToggle=null;
+ document.body.classList.remove('dark-mode');
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#f8f6fa');
 
 // Se desactivó el destello de los botones para una interacción más limpia y fluida.
 const timeFormatSelect=document.getElementById('timeFormatSelect');
@@ -557,7 +464,7 @@ function updateGdaCollectionCountdown(){
 }
 updateGdaCollectionCountdown();
 window.addEventListener('bts-language-change',updateGdaCollectionCountdown);
-window.__btsRegisterSecondTick(updateGdaCollectionCountdown);
+window.__btsRegisterSecondTick(updateGdaCollectionCountdown,['recoleccion']);
 function updateSectionNotificationBadges(){
  const definitions=[
   {id:'choeaedol',count:document.querySelectorAll('#choeaedol .gda-collection-alert').length,label:'Aviso de recolección GDA'},
@@ -566,7 +473,7 @@ function updateSectionNotificationBadges(){
   {id:'birthday-voting',count:document.querySelectorAll('#birthday-voting .urgent-vote-alert').length,label:'Votaciones de cumpleaños que cierran en menos de 24 horas'}
  ];
  definitions.forEach(({id,count,label})=>{
-  const link=document.querySelector('nav a[href="#'+id+'"]');if(!link)return;
+  const tabFor={choeaedol:'recoleccion','official-voting':'oficiales','unofficial-voting':'no-oficiales','birthday-voting':'cumpleanos'}[id];const link=document.querySelector('nav a[data-tab="'+tabFor+'"]');if(!link)return;
   let bubble=link.querySelector('.nav-notification');
   if(!bubble){bubble=document.createElement('span');bubble.className='nav-notification';bubble.setAttribute('aria-hidden','true');link.appendChild(bubble);}
   bubble.textContent=count>9?'9+':String(count);
@@ -636,7 +543,7 @@ function updateLocalTimes(){
  const tz=tzSelect.value,now=new Date();
  document.getElementById('localNow').textContent=fmt(now,tz,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
  document.getElementById('localDate').textContent=fmt(now,tz,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- document.querySelectorAll('[data-vote-time]').forEach(el=>{
+ (document.querySelector('.tab-panel:not([hidden])')||document).querySelectorAll('[data-vote-time]').forEach(el=>{
   const key=el.dataset.voteTime,s=voteSchedule[key];if(!s)return;
   let detail='';
   if(s.instant){detail='Tu hora local de cierre: <strong>'+fmt(new Date(s.instant),tz,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</strong>.';}
@@ -654,13 +561,13 @@ function updateResetCountdowns(){
  if(nextReset<=now)nextReset=new Date(nextReset.getTime()+86400000);
  const diff=nextReset.getTime()-now.getTime();
  const days=Math.floor(diff/86400000),hours=Math.floor(diff%86400000/3600000),mins=Math.floor(diff%3600000/60000),secs=Math.floor(diff%60000/1000);
- document.querySelectorAll('[data-reset-countdown="korea-midnight"]').forEach(el=>{
+ (document.querySelector('.tab-panel:not([hidden])')||document).querySelectorAll('[data-reset-countdown="korea-midnight"]').forEach(el=>{
   el.innerHTML='<strong>'+window.__btsCountdownI18n.words().reset+'</strong> '+window.__btsCountdownI18n.units(days,hours,mins,secs);
  });
 }
 function updateVoteCountdowns(){
  const now=new Date();
- document.querySelectorAll('[data-countdown]').forEach(el=>{
+ (document.querySelector('.tab-panel:not([hidden])')||document).querySelectorAll('[data-countdown]').forEach(el=>{
   const s=voteSchedule[el.dataset.countdown];if(!s)return;
   const target=s.instant?new Date(s.instant).getTime():(s.zone==='Asia/Seoul'?new Date(s.date+'T23:59:59+09:00').getTime():Date.UTC(...s.date.split('-').map((v,i)=>i===1?Number(v)-1:Number(v))));
   const diff=target-now.getTime();
@@ -759,7 +666,7 @@ tzSelect.addEventListener('change',()=>{try{localStorage.setItem(timezoneStorage
 timeFormatSelect.addEventListener('change',updateLocalTimes);
 addCalendarReminders();
 updateLocalTimes();
-window.__btsRegisterSecondTick(()=>{updateVoteCountdowns();updateResetCountdowns();});
+window.__btsRegisterSecondTick(()=>{updateVoteCountdowns();updateResetCountdowns();},['oficiales','no-oficiales','cumpleanos','proximas']);
 updateResetCountdowns();
 window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();updateResetCountdowns();});
 
@@ -916,7 +823,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
    const w=window.__btsCountdownI18n.words();el.innerHTML='<strong>'+days+'</strong> '+w.days+' · '+pad(hours)+' '+w.hours+' · '+pad(mins)+' '+w.minutes+' · '+pad(secs)+' '+w.seconds+'<span class="birthday-countdown-local">'+w.birthdayLocal+' '+formatLocal(target,zone)+'</span>';
   });
  }
- tickBirthdayCountdowns();window.addEventListener('bts-language-change',tickBirthdayCountdowns);window.__btsRegisterSecondTick(tickBirthdayCountdowns);
+ tickBirthdayCountdowns();window.addEventListener('bts-language-change',tickBirthdayCountdowns);window.__btsRegisterSecondTick(tickBirthdayCountdowns,['cumpleanos']);
  timeFormatSelect.addEventListener('change',tickBirthdayCountdowns);
 })();
 // Birthday vote countdowns: display only the visitor's selected local timezone.
@@ -926,7 +833,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
  const pad=n=>String(n).padStart(2,'0');
  function tick(){
   const now=Date.now(),localZone=tzSelect.value||Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
-  document.querySelectorAll('.bday-countdown[data-deadline]').forEach(el=>{
+  (document.querySelector('.tab-panel:not([hidden])')||document).querySelectorAll('.bday-countdown[data-deadline]').forEach(el=>{
    const target=new Date(el.dataset.deadline).getTime(),diff=target-now,sourceZone=el.dataset.zone||kst;
    if(!Number.isFinite(target))return;
    updateUrgentAlert(el.closest('.birthday-card'),diff);
@@ -937,7 +844,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
    el.innerHTML='<strong>'+w.label+'</strong> '+window.__btsCountdownI18n.units(d,h,m,sec)+'<br><span>'+w.closeLocal+' '+local+approx+'</span>';
   });
  }
- tick();window.addEventListener('bts-language-change',tick);window.__btsRegisterSecondTick(tick);
+ tick();window.addEventListener('bts-language-change',tick);window.__btsRegisterSecondTick(tick,['cumpleanos']);
 })();
 </script>
 <script>
@@ -1539,38 +1446,16 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
       if (status) status.textContent = "No se pudo cargar Mi Perfil. Recarga la página e inténtalo de nuevo.";
     });
   };
-  if (location.hash === "#army") {
-    loadProfile();
-  } else if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        observer.disconnect();
-        loadProfile();
-      }
-    }, { rootMargin: "500px 0px" });
-    observer.observe(profile);
-  } else {
-    window.addEventListener("hashchange", () => {
-      if (location.hash === "#army") loadProfile();
-    });
-  }
+  if (location.hash === "#army" || location.hash === "#mi-perfil") loadProfile();
+  window.addEventListener("bts-tab-change", (event) => {
+    if (event.detail?.tab === "mi-perfil") loadProfile();
+  });
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#army" || location.hash === "#mi-perfil") loadProfile();
+  });
 })();
 </script>
 
-
-<script id="army-profile-view-navigation">
-(function(){
- function syncArmyProfileView(){
-  const show=window.location.hash==="#army";
-  document.body.classList.toggle("army-profile-view",show);
-  const profile=document.getElementById("army");
-  if(show&&profile){requestAnimationFrame(()=>profile.scrollIntoView({behavior:"auto",block:"start"}));}
- }
- window.addEventListener("hashchange",syncArmyProfileView);
- document.addEventListener("DOMContentLoaded",syncArmyProfileView);
- syncArmyProfileView();
-})();
-</script>
 
 <style id="army-profile-polish">#army.army-panel{padding:clamp(14px,2.5vw,26px);border:1px solid #e8def1;border-radius:22px;background:linear-gradient(145deg,#fff 0%,#fbf8ff 58%,#f5effb 100%);box-shadow:0 14px 38px rgba(74,45,122,.09)} #army .section-head{margin-bottom:18px;padding:4px 2px 15px;border-bottom:1px solid #e9e0f0} #army .section-head h2{color:#4a2d7a;letter-spacing:.035em} #army .section-head p{color:#796b86} #army .army-intro{padding:13px 16px;border:1px solid #e8ddf2;border-left:4px solid #9270b7;border-radius:14px;background:linear-gradient(110deg,#f6f0fc,#fff);color:#55416d} #army .army-auth,#army .army-dashboard{padding:clamp(14px,2.5vw,22px);border:1px solid #e8def0;border-radius:18px;background:rgba(255,255,255,.88);box-shadow:0 8px 24px rgba(74,45,122,.06)} #army .army-auth-copy h3,#army .army-block h3,#army .army-profile-head h3{color:#4a2d7a} #army .army-form input,#army .army-inline-form input,#army .army-country-form select{border-radius:11px;border-color:#d9cbe7;background:#fff} #army .army-form input:focus,#army .army-inline-form input:focus,#army .army-country-form select:focus{outline:2px solid #b99bd5;outline-offset:2px} #army .army-ig-profile{margin:0 0 14px;overflow:visible} #army .army-ig-cover{height:clamp(132px,28vw,210px);border-radius:16px;background:linear-gradient(120deg,#e7d9f4,#bda4d8 52%,#765a98);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)} #army .army-ig-cover:after{border-radius:16px;background:linear-gradient(180deg,transparent 50%,rgba(35,20,49,.25))} #army .army-ig-avatar-row{height:68px;padding-left:20px} #army .army-ig-avatar{top:-58px;left:20px;width:116px;height:116px;border:5px solid #fff;background:#eee5f7;box-shadow:0 5px 18px rgba(53,31,75,.2)} #army .army-profile-head{padding:4px 2px 17px;border-bottom:1px solid #eee6f3} #army .army-eyebrow{color:#8866a9} #army .army-profile-head h3{font-size:1.22rem;letter-spacing:.01em} #army .army-profile-actions .btn{border-radius:999px} #army .army-country-form{padding:16px;border:1px solid #e8ddf0;border-radius:15px;background:#faf7fd} #army .army-ig-photo-edit{border-color:#e9e0ef} #army .army-stats{grid-template-columns:1fr;margin:16px 0} #army .army-stats>div{padding:15px 17px;border:1px solid #e6d9f0;border-radius:15px;background:linear-gradient(120deg,#f8f3fc,#fff)} #army .army-stats strong{color:#65438b;font-size:1.45rem} #army .army-block{padding:18px 2px;border-color:#eee6f3} #army .army-upload{border:1px dashed #bca5d2;border-radius:14px;background:#faf7fd} #army .army-daily-target{border:1px solid #e8def1;border-radius:14px;background:#f6f0fb} #army .army-history-item,#army .army-weekly-chart{border-color:#e9e1ef;border-radius:12px;background:#fbf9fd} #army .army-map-locked{border:1px solid #e6d9f0;border-radius:15px;background:linear-gradient(135deg,#faf6fd,#f2eafa)} #army .army-globe{border:1px solid #d9c9e8;border-radius:16px;box-shadow:0 8px 22px rgba(38,24,55,.12)} #army .army-country-ranking li{border-radius:10px} body.dark-mode #army.army-panel{border-color:#4b3d59;background:linear-gradient(145deg,#211c28,#292231 65%,#30253a);box-shadow:0 14px 38px rgba(0,0,0,.2)} body.dark-mode #army .section-head{border-color:#493d53} body.dark-mode #army .section-head h2,body.dark-mode #army .army-auth-copy h3,body.dark-mode #army .army-block h3,body.dark-mode #army .army-profile-head h3{color:#eadcf6} body.dark-mode #army .section-head p{color:#c5b6d0} body.dark-mode #army .army-intro{border-color:#51425f;background:linear-gradient(110deg,#34283f,#2b2433);color:#eee3f6} body.dark-mode #army .army-auth,body.dark-mode #army .army-dashboard{border-color:#51445d;background:rgba(43,36,51,.94)} body.dark-mode #army .army-form input,body.dark-mode #army .army-inline-form input,body.dark-mode #army .army-country-form select{border-color:#64536f;background:#211c28;color:#f7f0fb} body.dark-mode #army .army-profile-head{border-color:#51445d} body.dark-mode #army .army-eyebrow{color:#c7a9e2} body.dark-mode #army .army-country-form{border-color:#51445d;background:#302739} body.dark-mode #army .army-ig-avatar{border-color:#302739;background:#40334c} body.dark-mode #army .army-stats>div{border-color:#51445d;background:linear-gradient(120deg,#352a40,#2c2534)} body.dark-mode #army .army-stats strong{color:#ddc4f5} body.dark-mode #army .army-block,body.dark-mode #army .army-ig-photo-edit{border-color:#51445d} body.dark-mode #army .army-upload,body.dark-mode #army .army-daily-target,body.dark-mode #army .army-history-item,body.dark-mode #army .army-weekly-chart{border-color:#51445d;background:#302739} body.dark-mode #army .army-map-locked{border-color:#51445d;background:linear-gradient(135deg,#352a40,#2b2433);color:#eee3f6} body.dark-mode #army .army-map-locked strong{color:#e4cff5} @media(max-width:560px){#army.army-panel{padding:13px;border-radius:17px}#army .army-auth,#army .army-dashboard{padding:13px;border-radius:15px}#army .army-profile-actions{width:100%;justify-content:flex-start}#army .army-profile-actions .btn{flex:1}#army .army-ig-cover{height:138px}#army .army-ig-avatar{width:98px;height:98px;top:-48px}#army .army-ig-avatar-row{height:58px}}</style>
 
@@ -1613,6 +1498,95 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 
 <style id="global-no-motion">html,body{scroll-behavior:auto !important} *,*::before,*::after{scroll-behavior:auto !important} .click-spark,.click-spark::before,.click-spark::after{display:none !important;opacity:0 !important} button:hover,button:active,.btn:hover,.btn:active,.kst-button:hover,.kst-button:active,.reset-toggle:hover,.reset-toggle:active,a:hover,a:active,.member:hover,.member.active,.vote-card:hover,.birthday-card:hover,.start-action:hover,.hub-card:hover,.source-grid a:hover,.complete-toggle:hover{transform:none !important;filter:none !important}</style>
 
+
+
+<script id="bts-real-tab-navigation">
+(function(){
+ const definitions={
+  inicio:{label:"Inicio",sections:["country-time"],hash:"inicio"},
+  oficiales:{label:"Oficiales",sections:["official-voting"],hash:"oficiales"},
+  "no-oficiales":{label:"No oficiales",sections:["unofficial-voting"],hash:"no-oficiales"},
+  cumpleanos:{label:"Cumpleaños",sections:["birthday-voting"],hash:"cumpleanos"},
+  recoleccion:{label:"Recolección",sections:["choeaedol"],hash:"recoleccion"},
+  "mi-perfil":{label:"Mi perfil",sections:["army"],hash:"mi-perfil"},
+  proximas:{label:"Próximas",sections:["upcoming","guide","sources"],hash:"proximas"}
+ };
+ const nav=document.querySelector(".tab-navigation"),host=document.getElementById("tabPanels");
+ if(!nav||!host)return;
+ const notice=document.querySelector(".mama-priority-notice");
+ const sections={};
+ Object.values(definitions).forEach(def=>def.sections.forEach(id=>{sections[id]=document.getElementById(id);}));
+ const panels={};
+ Object.keys(definitions).forEach(key=>{
+  const panel=document.createElement("section");
+  panel.className="tab-panel";panel.id="view-"+key;panel.dataset.view=key;
+  panel.setAttribute("role","tabpanel");panel.setAttribute("aria-labelledby","tab-"+key);
+  host.appendChild(panel);panels[key]=panel;
+ });
+ if(notice)panels.inicio.prepend(notice);
+ Object.entries(definitions).forEach(([key,def])=>{
+  def.sections.forEach(id=>{const section=sections[id];if(section)panels[key].appendChild(section);});
+ });
+ const summary=document.createElement("div");
+ summary.className="home-highlights";
+ summary.setAttribute("aria-label","Votaciones destacadas");
+ const highlights=[
+  {selector:"#official-voting .vote-card",tab:"oficiales",label:"Ver votaciones oficiales"},
+  {selector:"#unofficial-voting .vote-card",tab:"no-oficiales",label:"Ver votaciones no oficiales"},
+  {selector:"#upcoming .vote-card",tab:"proximas",label:"Ver próximas votaciones"}
+ ];
+ highlights.forEach(item=>{
+  const source=document.querySelector(item.selector);if(!source)return;
+  const title=source.querySelector(".vote-title")?.textContent?.trim()||source.querySelector("h3")?.textContent?.trim()||"Votación destacada";
+  const card=document.createElement("article");card.className="home-highlight-card";
+  const heading=document.createElement("h3");heading.textContent=title;
+  const button=document.createElement("button");button.type="button";button.className="btn";button.textContent=item.label;
+  button.addEventListener("click",()=>activate(item.tab,true));
+  card.append(heading,button);summary.appendChild(card);
+ });
+ panels.inicio.appendChild(summary);
+ let active="inicio";
+ function activate(key,updateHistory){
+  if(!definitions[key])key="inicio";
+  active=key;window.__btsActiveTab=key;
+  Object.entries(panels).forEach(([name,panel])=>{panel.hidden=name!==key;panel.setAttribute("aria-hidden",String(name!==key));});
+  nav.querySelectorAll("[data-tab]").forEach(link=>{
+   const selected=link.dataset.tab===key;
+   link.classList.toggle("is-active",selected);
+   link.setAttribute("aria-selected",String(selected));
+   link.tabIndex=selected?0:-1;
+  });
+  if(updateHistory&&location.hash!=="#"+key)history.pushState({tab:key},"","#"+key);
+  window.scrollTo({top:0,left:0,behavior:"auto"});
+  window.dispatchEvent(new CustomEvent("bts-tab-change",{detail:{tab:key}}));
+ }
+ nav.addEventListener("click",event=>{
+  const link=event.target.closest("[data-tab]");if(!link)return;
+  event.preventDefault();activate(link.dataset.tab,true);
+ });
+ window.addEventListener("popstate",()=>activate(location.hash.slice(1)||"inicio",false));
+ window.addEventListener("hashchange",()=>{
+  const key=location.hash.slice(1);
+  if(definitions[key]&&key!==active)activate(key,false);
+ });
+ window.__btsActivateTab=activate;
+ window.addEventListener("bts-tab-change",()=>window.__btsRunActiveSecondTicks?.());
+ activate(definitions[location.hash.slice(1)]?location.hash.slice(1):"inicio",false);
+})();
+</script>
+<style id="bts-real-tab-navigation-style">
+.tab-navigation{display:flex;gap:6px;align-items:center;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:5px 0 10px;margin:14px 0 18px;border-bottom:1px solid #e5ddec;background:#fff}
+.tab-navigation::-webkit-scrollbar{display:none}
+.tab-navigation [role="tab"]{flex:0 0 auto;padding:10px 13px;border-radius:9px;color:#675579;text-decoration:none;font-size:.78rem;font-weight:800;white-space:nowrap}
+.tab-navigation [role="tab"].is-active{background:#eee7f7;color:#4a2d7a;box-shadow:inset 0 -2px #7651a3}
+.tab-panel[hidden]{display:none!important}
+.tab-panel{min-width:0;content-visibility:auto;contain-intrinsic-size:auto 700px}
+.home-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.home-highlight-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0;padding:14px;border:1px solid #e6deed;border-radius:12px;background:#fff}
+.home-highlight-card h3{margin:0;color:#4a2d7a;font-size:.9rem;line-height:1.35}
+.home-highlight-card .btn{min-height:40px;padding:9px 11px;font-size:.72rem}
+@media(max-width:700px){.home-highlights{grid-template-columns:1fr}.tab-navigation{margin-inline:-4px;padding-inline:4px}.tab-navigation [role="tab"]{padding:9px 11px}}
+</style>
 
 </body>
 </html>
