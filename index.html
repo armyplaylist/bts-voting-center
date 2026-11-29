@@ -5545,26 +5545,8 @@ async function loadArmyFriends(){
    supabase.from("choeaedol_friend_listings").select("id,display_name,country_code,choeaedol_username,choeaedol_period,reference_code,note,is_active").eq("user_id",currentUser.id).maybeSingle()
   ]);
   if(listError)throw listError;if(mineError)throw mineError;
+  // La lista solo muestra texto: no consultar perfiles ni generar URLs de fotos.
   friendListings=rows||[];
-  if(friendListings.length){
-   const userIds=[...new Set(friendListings.map(item=>item.user_id).filter(Boolean))];
-   const {data:profiles,error:profilesError}=await supabase.from("army_public_avatars").select("user_id,avatar_path").in("user_id",userIds);
-   if(!profilesError&&profiles?.length){
-    const userToPath=new Map(profiles.filter(profile=>profile.user_id&&profile.avatar_path).map(profile=>[profile.user_id,profile.avatar_path]));
-    const avatarEntries=await Promise.all(friendListings.map(async item=>{
-     const path=userToPath.get(item.user_id);
-     if(!path)return [item.user_id,null];
-     try{
-      const {data,error}=await supabase.storage.from("army-profile-photos").createSignedUrl(path,3600);
-      return [item.user_id,!error&&data?.signedUrl?data.signedUrl:null];
-     }catch(error){return [item.user_id,null];}
-    }));
-    const avatarUrls=new Map(avatarEntries);
-    friendListings=friendListings.map(item=>({...item,avatar_url:avatarUrls.get(item.user_id)||null}));
-   }else{
-    friendListings=friendListings.map(item=>({...item,avatar_url:null}));
-   }
-  }
   myFriendListing=mine||null;
   $("armyFriendsChoeaedol").value=myFriendListing?.choeaedol_username||"";
   $("armyFriendsReference").value=myFriendListing?.reference_code||"";
@@ -6220,29 +6202,18 @@ body.dark-mode #army img.army-friend-avatar{background:#51405f;border-color:#685
 </style>
 
 <style id="army-friends-scroll-performance">
-/* Desplazamiento ligero en Choeaedol Friends; no cambia contenido ni funciones. */
+/* Mantiene el desplazamiento nativo de la página y evita alturas estimadas en las filas. */
 #army #armyFriendsPanel {
   scroll-margin-top: 12px;
-  overscroll-behavior-y: auto;
 }
 #army #armyFriendsList {
   display: grid;
   gap: 8px;
   min-width: 0;
-  overflow-anchor: auto;
-  contain: layout style;
 }
 #army #armyFriendsList > .army-friend-card {
   min-width: 0;
-  contain: layout paint style;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 76px;
   -webkit-tap-highlight-color: transparent;
-}
-#army #armyFriendsList .army-friend-avatar {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
 }
 #army #armyFriendsList .army-friend-main {
   min-width: 0;
@@ -6253,8 +6224,11 @@ body.dark-mode #army img.army-friend-avatar{background:#51405f;border-color:#685
   #army #armyFriendsList .army-friend-card {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
+    box-shadow: none !important;
     transition: none !important;
     animation: none !important;
+    transform: none !important;
+    filter: none !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -6294,26 +6268,6 @@ a:hover, a:active,
 }
 </style>
 
-  <style id="army-friends-avatar-scroll-refine">
-/* Reserva espacio para cada avatar y aísla el gesto de scroll de la lista. */
-#army #armyFriendsList {
-  overscroll-behavior-y: contain;
-  touch-action: pan-y;
-}
-#army #armyFriendsList .army-friend-avatar {
-  display: block;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  flex: 0 0 44px;
-  object-fit: cover;
-}
-#army #armyFriendsList > .army-friend-card {
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-</style>
+
 </body>
 </html>
