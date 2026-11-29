@@ -1446,22 +1446,13 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
       if (status) status.textContent = "No se pudo cargar Mi Perfil. Recarga la página e inténtalo de nuevo.";
     });
   };
-  if (location.hash === "#army" || location.hash === "#mi-perfil") {
-    loadProfile();
-  } else if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        observer.disconnect();
-        loadProfile();
-      }
-    }, { rootMargin: "500px 0px" });
-    observer.observe(profile);
-    window.addEventListener("bts-tab-change", (event) => { if (event.detail?.tab === "mi-perfil") loadProfile(); });
-  } else {
-    window.addEventListener("hashchange", () => {
-      if (location.hash === "#army" || location.hash === "#mi-perfil") loadProfile();
-    });
-  }
+  if (location.hash === "#army" || location.hash === "#mi-perfil") loadProfile();
+  window.addEventListener("bts-tab-change", (event) => {
+    if (event.detail?.tab === "mi-perfil") loadProfile();
+  });
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#army" || location.hash === "#mi-perfil") loadProfile();
+  });
 })();
 </script>
 
