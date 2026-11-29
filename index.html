@@ -153,7 +153,7 @@
  <h1>BTS <span>VOTING CENTER</span></h1>
  <p>Sumérgete en las votaciones, sigue cada fecha límite y nada junto a ARMY para apoyar a BTS.</p>
  <div class="hero-controls">
-  <label class="language-control" aria-label="Seleccionar idioma"><span aria-hidden="true">🌐</span><span class="language-label">IDIOMA</span><select id="languageSelect" aria-label="Idioma de la página"><option value="es">Español</option><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="pt">Português (Brasil)</option><option value="th">ไทย</option><option value="ru">Русский</option></select></label>
+  <label class="language-control" aria-label="Seleccionar idioma"><span aria-hidden="true">🌐</span><span class="language-label">IDIOMA</span><select id="languageSelect" aria-label="Idioma de la página"><option value="es">Español</option><option value="en">English</option></select></label>
  </div>
 
 
@@ -831,7 +831,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 /* Idioma automático según idioma/región del navegador, con selector manual persistente. */
 (function(){
  const select=document.getElementById('languageSelect');if(!select)return;
- const supported=['es','en','ko','ja','pt','th','ru'];
+ const supported=['es','en'];
  const labels={
  es:['Inicio','Votaciones activas','Votaciones de cumpleaños','Recolección','Próximas votaciones','Fuentes','Guía rápida','Historial','Selecciona tu país o zona horaria','País o zona horaria','Tu hora local','Formato de hora','Hora local actual','Modo oscuro','Compartir con más ARMY','Copiar enlace','En curso','Próximamente','Verifica antes de votar','Resultados finales de las votaciones cerradas.','Próximos eventos anunciados; se añadirán fechas exactas cuando el organizador las publique.','Una ruta sencilla para participar con información clara.','Elige tu país y, si tiene varias zonas horarias, tu ciudad o región. Convertiremos los horarios al inicio de cada votación.','Rankings y horarios locales al inicio de cada votación.','Reúne Ever Hearts para apoyar a BTS en los Golden Disc Awards.','Cierre diario de recolección','Calculando horario KST…','Próximos cumpleaños','Todas','Compartidas','Web disponible','Votaciones de cumpleaños','Votaciones terminadas','Información revisada'],
  en:['Home','Active voting','Birthday voting','Collection','Upcoming voting','Sources','Quick guide','History','Select your country or time zone','Country or time zone','Your local time','Time format','Current local time','Dark mode','Share with more ARMY','Copy link','In progress','Coming soon','Check before voting','Final results of closed votes.','Upcoming announced events; exact dates will be added when the organizer publishes them.','A simple guide to participate with clear information.','Choose your country and, if it has multiple time zones, your city or region. We will convert the times to the start of each vote.','Rankings and local times at the start of each vote.','Collect Ever Hearts to support BTS at the Golden Disc Awards.','Daily collection reset','Calculating KST time…','Upcoming birthdays','All','Shared','Web available','Birthday voting','Voting ended','Information reviewed'],
@@ -906,7 +906,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 
 
  const keys=labels.es;
- const index={es:0,en:1,ko:2,ja:3,pt:4,th:5,ru:6};
+ const index={es:0,en:1};
  const originals=new WeakMap();
  let observer=null, activeLang='es', translating=false, pending=new Set(), scheduled=false, generation=0;
  const splitMark='\n|||BTS_VOTING_TRANSLATION_BOUNDARY_8492|||\n';
