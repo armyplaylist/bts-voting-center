@@ -5547,6 +5547,7 @@ armyFriendsStage.addEventListener("touchend",event=>{
  const dx=touch.clientX-start.x,dy=touch.clientY-start.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.15)armyFriendsMoveCoverflow(dx<0?1:-1);
 },{passive:true});
 armyFriendsStage.addEventListener("keydown",event=>{if(event.key==="ArrowLeft"){event.preventDefault();armyFriendsMoveCoverflow(-1);}if(event.key==="ArrowRight"){event.preventDefault();armyFriendsMoveCoverflow(1);}});
+window.addEventListener("resize",armyFriendsUpdateCoverflow,{passive:true});
 
 function armyFlag(code){return code&&/^[A-Z]{2}$/.test(code)?String.fromCodePoint(...code.split("").map(char=>127397+char.charCodeAt(0))):"🌐";}
 const choeaedolDateTimeFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"});
@@ -5574,6 +5575,7 @@ function renderArmyFriends(){
 
  const selectedCountry=friendsCountryFilter.value,selectedTime=friendsTimeFilter.value,query=(friendsTextSearch?.value||"").trim().toLocaleLowerCase();
  armyFriendsFiltered=friendListings.filter(item=>(!selectedCountry||item.country_code===selectedCountry)&&(!selectedTime||item.choeaedol_period===selectedTime)&&(!query||[item.choeaedol_username,item.reference_code,item.note].some(value=>String(value||"").toLocaleLowerCase().includes(query))));
+ armyFriendsActiveIndex=0;
  list.replaceChildren();
  if(!armyFriendsFiltered.length){const empty=document.createElement("p");empty.className="army-muted";empty.textContent=friendListings.length?"No hay perfiles que coincidan con tu búsqueda.":"Todavía no hay perfiles publicados. Puedes ser la primera persona en aparecer.";list.append(empty);armyFriendsUpdateCoverflow();return;}
  appendArmyFriendsPage();
