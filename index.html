@@ -4684,23 +4684,25 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 </script>
 
 <script>
-/* Render every countdown with four responsive glass clock tiles. */
+/* Render every countdown as one compact, unboxed row: days, hours, minutes. */
 (function(){
- const selectors='.vote-countdown,.bday-countdown,.birthday-countdown-timer,[data-birthday],#gdaCollectionTimer,.gda-countdown-time,.mama-countdown-value,.mama-mini-countdown,[data-reset-countdown],.reset-countdown';
+ const selectors='.vote-countdown,.bday-countdown,.birthday-countdown-timer,[data-birthday],#gdaCollectionTimer,.gda-countdown-time,.mama-countdown-value,.mama-mini-countdown,[data-reset-countdown],.reset-countdown,#army [class*="countdown"],#army [data-countdown]';
  const unitPattern='días?|dias?|days?|d|horas?|hours?|h|minutos?|minutes?|mins?|min|m|segundos?|seconds?|secs?|sec|s|일|시간|분|초|日|時間|分|秒|д|ч|мин|с|ชม\\.|นาที|วิ';
- const labels={es:['DÍAS','HORAS','MINUTOS','SEGUNDOS'],en:['DAYS','HOURS','MINUTES','SECONDS'],pt:['DIAS','HORAS','MINUTOS','SEGUNDOS'],ko:['일','시간','분','초'],ja:['日','時間','分','秒'],ru:['ДНИ','ЧАСЫ','МИНУТЫ','СЕКУНДЫ'],th:['วัน','ชั่วโมง','นาที','วินาที']};
+ const labels={es:['DÍAS','HORAS','MINUTOS'],en:['DAYS','HOURS','MINUTES'],pt:['DIAS','HORAS','MINUTOS'],ko:['일','시간','분'],ja:['日','時間','分'],ru:['ДНИ','ЧАСЫ','МИНУТЫ'],th:['วัน','ชั่วโมง','นาที']};
  function decorate(el){
   if(!el||el.classList.contains('is-ended'))return;
   const raw=el.textContent||'';
   if(!raw.trim()||el.dataset.btsClockRaw===raw)return;
   const re=new RegExp('\\d+\\s*(?:'+unitPattern+')','gi');
-  const matches=[...raw.matchAll(re)].slice(0,4);
-  if(matches.length!==4)return;
+  const matches=[...raw.matchAll(re)];
+  if(matches.length<3)return;
+  const visible=matches.slice(0,3);
   const lang=(window.__btsCountdownI18n&&window.__btsCountdownI18n.current&&window.__btsCountdownI18n.current())||'es';
   const names=labels[lang]||labels.es;
-  const first=matches[0].index,last=matches[3].index+matches[3][0].length;
-  const prefix=raw.slice(0,first).trim(),suffix=raw.slice(last).trim();
-  const nums=matches.map(m=>{const found=m[0].match(/\d+/);return found?found[0]:'00';});
+  const first=visible[0].index,last=visible[2].index+visible[2][0].length;
+  const prefix=raw.slice(0,first).trim();
+  const suffix=raw.slice(last).replace(new RegExp('(?:[\\s·,|–—-]*\\d+\\s*(?:'+unitPattern+'))+','gi'),'').trim();
+  const nums=visible.map(m=>{const found=m[0].match(/\d+/);return found?found[0]:'00';});
   el.dataset.btsClockRaw=raw;
   el.innerHTML='';
   if(prefix){const p=document.createElement('span');p.className='bts-clock-prefix';p.textContent=prefix;el.appendChild(p);}
@@ -6317,3 +6319,12 @@ a:hover, a:active,
 
 </body>
 </html>
+
+<style id="unboxed-three-unit-countdowns">
+.bts-clock-grid,#army .bts-clock-grid,.vote-card .itoty-countdown,#birthday-voting .birthday-countdown-timer .bts-clock-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center!important;gap:4px!important;width:100%!important;max-width:100%!important}
+.bts-clock-unit,#army .bts-clock-unit,#birthday-voting .birthday-countdown-timer .bts-clock-unit,.vote-card .itoty-countdown>span{display:flex!important;flex-direction:row!important;align-items:baseline!important;justify-content:center!important;gap:4px!important;min-width:0!important;min-height:0!important;padding:2px 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;white-space:nowrap!important}
+.bts-clock-number,#army .bts-clock-number,#birthday-voting .birthday-countdown-timer .bts-clock-number,.vote-card .itoty-countdown strong{display:inline!important;font-size:clamp(.88rem,3.5vw,1.12rem)!important;line-height:1.15!important;font-weight:800!important;font-variant-numeric:tabular-nums!important}
+.bts-clock-label,#army .bts-clock-label,#birthday-voting .birthday-countdown-timer .bts-clock-label,.vote-card .itoty-countdown small{display:inline!important;margin:0!important;font-size:clamp(.55rem,2.2vw,.68rem)!important;line-height:1.15!important;font-weight:700!important;letter-spacing:0!important;text-align:left!important}
+.bts-clock-grid,.bts-clock-number,.bts-clock-label{color:#7048ad!important}
+@media(max-width:360px){.bts-clock-grid,#army .bts-clock-grid{gap:1px!important}.bts-clock-unit,#army .bts-clock-unit{gap:2px!important}.bts-clock-number,#army .bts-clock-number{font-size:.82rem!important}.bts-clock-label,#army .bts-clock-label{font-size:.51rem!important}}
+</style>
