@@ -1,25 +1,124 @@
 {
   "rewrites": [
-    { "source": "/votaciones", "destination": "/index.html" },
-    { "source": "/votaciones/", "destination": "/index.html" },
-    { "source": "/votaciones/:path*", "destination": "/index.html" },
-    { "source": "/cumpleanos", "destination": "/index.html" },
-    { "source": "/cumpleanos/", "destination": "/index.html" },
-    { "source": "/cumpleanos/:path*", "destination": "/index.html" },
-    { "source": "/recoleccion", "destination": "/index.html" },
-    { "source": "/recoleccion/", "destination": "/index.html" },
-    { "source": "/recoleccion/:path*", "destination": "/index.html" },
-    { "source": "/proximas", "destination": "/index.html" },
-    { "source": "/proximas/", "destination": "/index.html" },
-    { "source": "/proximas/:path*", "destination": "/index.html" },
-    { "source": "/finalizadas", "destination": "/index.html" },
-    { "source": "/finalizadas/", "destination": "/index.html" },
-    { "source": "/finalizadas/:path*", "destination": "/index.html" },
-    { "source": "/guia", "destination": "/index.html" },
-    { "source": "/guia/", "destination": "/index.html" },
-    { "source": "/guia/:path*", "destination": "/index.html" },
-    { "source": "/fuentes", "destination": "/index.html" },
-    { "source": "/fuentes/", "destination": "/index.html" },
-    { "source": "/fuentes/:path*", "destination": "/index.html" }
+    {
+      "source": "/oficiales",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/oficiales/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/oficiales/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/no-oficiales",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/no-oficiales/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/no-oficiales/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mi-perfil",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mi-perfil/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mi-perfil/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/votaciones",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/votaciones/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/votaciones/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cumpleanos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cumpleanos/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cumpleanos/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/recoleccion",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/recoleccion/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/recoleccion/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/proximas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/proximas/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/proximas/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/finalizadas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/finalizadas/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/finalizadas/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/guia",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/guia/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/guia/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/fuentes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/fuentes/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/fuentes/:path*",
+      "destination": "/index.html"
+    }
   ]
 }
