@@ -3428,14 +3428,14 @@ body.dark-mode #duckad-itoty-2026 .itoty-countdown small{color:#e4c9f3}
 <script id="itoty-live-countdown-script">
 (function(){
  const target=new Date('2026-12-14T23:59:59+09:00').getTime();
- const ids=['itoty-days','itoty-hours','itoty-minutes'];
+ const ids=['itoty-hours','itoty-minutes'];
  const pad=n=>String(n).padStart(2,'0');
  function tick(){
   const box=document.getElementById('itoty-countdown');if(!box)return;
   const diff=target-Date.now();
   if(diff<=0){ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='00';});const status=document.getElementById('itoty-countdown-status');if(status)status.textContent='La votación ha finalizado.';return;}
-  const values=[Math.floor(diff/86400000),Math.floor(diff%86400000/3600000),Math.floor(diff%3600000/60000)];
-  values.forEach((value,index)=>{const el=document.getElementById(ids[index]);if(el)el.textContent=index===0?String(value):pad(value);});
+  const values=[Math.floor(diff/3600000),Math.floor(diff%3600000/60000)];
+  values.forEach((value,index)=>{const el=document.getElementById(ids[index]);if(el)el.textContent=String(value).padStart(2,'0');});
  }
  tick();if(window.__btsRegisterSecondTick)window.__btsRegisterSecondTick(tick);else window.setInterval(tick,60000);
 })();
@@ -3471,10 +3471,9 @@ body.dark-mode #channel-r-awards-2026 .channelr-date-countdown{background:#30263
   const target=Date.parse('2026-12-19T07:59:59Z');
   let remaining=Math.max(0,target-Date.now());
   if(target<=Date.now()){value.textContent='FECHA DE CIERRE TRANSCURRIDA · CONFIRMA EL ESTADO EN LA WEB OFICIAL';return;}
-  const days=Math.floor(remaining/86400000);remaining%=86400000;
   const hours=Math.floor(remaining/3600000);remaining%=3600000;
-  const minutes=Math.floor(remaining/60000);const seconds=Math.floor((remaining%60000)/1000);
-  const units=[['DÍAS',days],['HORAS',hours],['MIN',minutes]];
+  const minutes=Math.floor(remaining/60000);
+  const units=[['HORAS',hours],['MIN',minutes]];
   value.innerHTML=units.map(([label,n])=>'<span class="channelr-countdown-unit"><b>'+String(n).padStart(2,'0')+'</b><small>'+label+'</small></span>').join('');
  }
  tick();if(window.__btsRegisterSecondTick)window.__btsRegisterSecondTick(tick);else{window.addEventListener('load',tick);setInterval(tick,60000);}
@@ -3620,7 +3619,7 @@ body.army-profile-view #army.army-panel{margin:24px auto 48px;max-width:980px;mi
    <p class="meta">DUCKAD · 2026 BEST BOY GROUP OF THE YEAR</p>
    <p class="description">Vota por BTS en la categoría Best Boy Group of the Year. La votación es global y el 100% de los votos de fans determina a los ganadores.</p>
    <div class="local-vote-time"><strong>CIERRE OFICIAL · 14 DE DICIEMBRE DE 2026</strong><br>11:59:59 p. m. (KST)</div>
-   <div class="itoty-countdown-wrap"><div class="itoty-countdown-label">⏳ CUENTA REGRESIVA · CIERRE DE VOTACIÓN</div><div class="itoty-countdown" id="itoty-countdown" role="timer" aria-live="off"><span><strong id="itoty-days">--</strong><small>DÍAS</small></span><span><strong id="itoty-hours">--</strong><small>HORAS</small></span><span><strong id="itoty-minutes">--</strong><small>MIN</small></span></div><p id="itoty-countdown-status">Tiempo restante para apoyar a BTS.</p></div>
+   <div class="itoty-countdown-wrap"><div class="itoty-countdown-label">⏳ CUENTA REGRESIVA · CIERRE DE VOTACIÓN</div><div class="itoty-countdown" id="itoty-countdown" role="timer" aria-live="off"><span><strong id="itoty-hours">--</strong><small>HORAS</small></span><span><strong id="itoty-minutes">--</strong><small>MIN</small></span></div><p id="itoty-countdown-status">Tiempo restante para apoyar a BTS.</p></div>
    <div class="rule-box"><h4>🏆 PREMIOS</h4><p>El grupo ganador recibirá un trofeo oficial y un anuncio en Times Square, Nueva York. Los tres fans que más votos hayan emitido por cada ganador tendrán sus nicknames grabados en el trofeo.</p></div>
    <div class="rule-box itoty-guide"><h4>GUÍA RÁPIDA PARA VOTAR</h4><ol><li>Abre DUCKAD e inicia sesión o crea una cuenta.</li><li>Entra a la campaña <strong>THE IDOL TROPHY OF THE YEAR 2026</strong>.</li><li>Selecciona la categoría <strong>2026 Best Boy Group of the Year</strong>.</li><li>Busca y selecciona <strong>BTS</strong>.</li><li>Completa las votaciones disponibles en la app y revisa el ranking para confirmar que tu apoyo se refleje.</li></ol><p>También puedes consultar el ranking global desde el botón de abajo.</p></div>
    <div class="rule-box itoty-guide"><h4>🎟️ CÓMO CONSEGUIR VTS EN DUCKAD</h4><ol><li>Abre la pestaña <strong>TICKET</strong> y completa el registro de asistencia diario desde el banner correspondiente.</li><li>Revisa las secciones de <strong>Get VTS</strong> y reclama las recompensas disponibles; algunas son por orden de llegada.</li><li>Entra a <strong>News</strong>, abre artículos y sigue las instrucciones hasta completar la recompensa.</li><li>Participa en anuncios, videos, banners, encuestas y misiones que aparezcan en la pestaña TICKET.</li><li>Comprueba que los VTS se hayan añadido a tu saldo antes de votar.</li></ol><p>Los VTS tienen una vigencia de <strong>90 días</strong>. Comprar tickets es opcional; puedes reunirlos mediante las actividades gratuitas disponibles. Las recompensas y cantidades pueden variar.</p><p><a href="https://www.duckad2020.com/home/index.php" target="_blank" rel="noopener noreferrer">Consultar la guía oficial de DUCKAD ↗</a></p></div>
@@ -3799,7 +3798,7 @@ window.__btsCountdownI18n=(function(){
  const locale={es:'es-MX',en:'en-US'};
  const current=()=>{const s=document.getElementById('languageSelect');return (s&&s.value)||document.documentElement.lang||'es';};
  const words=()=>dictionaries[current()]||dictionaries.es;
- const units=(d,h,m,s)=>d+' '+words().days+' · '+String(h).padStart(2,'0')+' '+words().hours+' · '+String(m).padStart(2,'0')+' '+words().minutes;
+ const units=(d,h,m,s)=>(d*24+h)+' '+words().hours+' · '+String(m).padStart(2,'0')+' '+words().minutes;
  return {words,units,locale:()=>locale[current()]||'es-MX',current};
 })();
 function updateGdaCollectionCountdown(){
@@ -4338,12 +4337,10 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
   const lang=window.__btsCountdownI18n.current();
   const live={es:'¡Ceremonia en curso!',en:'Ceremony in progress!',ko:'시상식 진행 중!',ja:'授賞式開催中！',pt:'Cerimônia em andamento!',th:'กำลังถ่ายทอดพิธี!',ru:'Церемония уже идёт!'};
   if(diff<=0){el.textContent=live[lang]||live.es;return;}
-  const days=Math.floor(diff/86400000);
-  const hours=Math.floor(diff%86400000/3600000);
+  const hours=Math.floor(diff/3600000);
   const mins=Math.floor(diff%3600000/60000);
-  const secs=Math.floor(diff%60000/1000);
-  const unit={es:['d','h','m'],en:['d','h','m'],ko:['일','시간','분'],ja:['日','時間','分'],pt:['d','h','min'],th:['วัน','ชม.','นาที'],ru:['д','ч','мин']}[lang]||['d','h','m'];
-  el.textContent=days+unit[0]+' '+pad(hours)+unit[1]+' '+pad(mins)+unit[2];
+  const unit={es:['h','min'],en:['h','min']}[lang]||['h','min'];
+  el.textContent=hours+unit[0]+' '+pad(mins)+unit[1];
  }
  tick();window.addEventListener('bts-language-change',tick);window.__btsRegisterSecondTick(tick);
 })();
@@ -4552,23 +4549,25 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 </script>
 
 <script>
-/* Render every countdown with four responsive glass clock tiles. */
+/* Render countdowns as two clear units: total hours and minutes. */
 (function(){
  const selectors='.vote-countdown,.bday-countdown,.birthday-countdown-timer,[data-birthday],#gdaCollectionTimer,.gda-countdown-time,.mama-countdown-value,.mama-mini-countdown,[data-reset-countdown],.reset-countdown';
  const unitPattern='días?|dias?|days?|d|horas?|hours?|h|minutos?|minutes?|mins?|min|m|segundos?|seconds?|secs?|sec|s|일|시간|분|초|日|時間|分|秒|д|ч|мин|с|ชม\\.|นาที|วิ';
- const labels={es:['DÍAS','HORAS','MINUTOS'],en:['DAYS','HOURS','MINUTES'],pt:['DIAS','HORAS','MINUTOS'],ko:['일','시간','분'],ja:['日','時間','分'],ru:['ДНИ','ЧАСЫ','МИНУТЫ'],th:['วัน','ชั่วโมง','นาที']};
+ const labels={es:['HORAS','MINUTOS'],en:['HOURS','MINUTES']};
  function decorate(el){
   if(!el||el.classList.contains('is-ended'))return;
   const raw=el.textContent||'';
   if(!raw.trim()||el.dataset.btsClockRaw===raw)return;
   const re=new RegExp('\\d+\\s*(?:'+unitPattern+')','gi');
   const matches=[...raw.matchAll(re)].slice(0,3);
-  if(matches.length!==3)return;
+  if(matches.length<2)return;
   const lang=(window.__btsCountdownI18n&&window.__btsCountdownI18n.current&&window.__btsCountdownI18n.current())||'es';
   const names=labels[lang]||labels.es;
-  const first=matches[0].index,last=matches[2].index+matches[2][0].length;
+  const first=matches[0].index,last=matches[matches.length-1].index+matches[matches.length-1][0].length;
   const prefix=raw.slice(0,first).trim(),suffix=raw.slice(last).trim();
-  const nums=matches.map(m=>{const found=m[0].match(/\d+/);return found?found[0]:'00';});
+  let nums=matches.map(m=>{const found=m[0].match(/\d+/);return found?Number(found[0]):0;});
+  if(matches.length===3)nums=[nums[0]*24+nums[1],nums[2]];else nums=[nums[0],nums[1]];
+  nums=nums.map(n=>String(n).padStart(2,'0'));
   el.dataset.btsClockRaw=raw;
   el.innerHTML='';
   if(prefix){const p=document.createElement('span');p.className='bts-clock-prefix';p.textContent=prefix;el.appendChild(p);}
@@ -6393,10 +6392,10 @@ body.dark-mode .bts-clock-unit{background:#51405f!important;border-color:#79648c
 
 
 <style id="bts-no-second-countdown-units">
-/* Las cuentas regresivas muestran días, horas y minutos; nunca segundos. */
-.bts-clock-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-#channel-r-awards-2026 .channelr-countdown-value{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-#duckad-itoty-2026 .itoty-countdown{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+/* Todas las cuentas regresivas muestran horas totales y minutos. */
+.bts-clock-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#channel-r-awards-2026 .channelr-countdown-value{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#duckad-itoty-2026 .itoty-countdown{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 
 </style>
 
