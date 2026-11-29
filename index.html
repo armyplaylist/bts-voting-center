@@ -6222,38 +6222,56 @@ body.dark-mode #army img.army-friend-avatar{background:#51405f;border-color:#685
 </style>
 
 <style id="army-friends-scroll-performance">
-/* Lista plana: el documento conserva el único desplazamiento vertical. */
-#army #armyFriendsPanel,
-#army #armyFriendsList {
+/* Carrusel horizontal táctil de perfiles; sin contenedores que bloqueen el gesto. */
+#army,
+#army .army-dashboard,
+#army #armyFriendsPanel {
+  min-width: 0;
   overflow: visible !important;
-  overscroll-behavior-y: auto !important;
-  touch-action: pan-y !important;
+}
+#army #armyFriendsPanel {
+  max-width: 100%;
+  touch-action: auto !important;
 }
 #army #armyFriendsList {
-  display: block;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   margin-top: 8px;
+  padding: 4px 2px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
 }
 #army #armyFriendsList > .army-friend-card {
   display: flex;
+  flex: 0 0 min(85%, 320px);
+  flex-shrink: 0;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 9px 0;
-  border: 0;
-  border-bottom: 1px solid #e8e0ed;
-  border-radius: 0;
-  background: transparent;
+  max-width: 320px;
+  padding: 12px;
+  border: 1px solid #e8e0ed;
+  border-radius: 10px;
+  background: #fff;
   box-shadow: none !important;
   filter: none !important;
   transform: none !important;
   transition: none !important;
   animation: none !important;
-  touch-action: pan-y !important;
   -webkit-tap-highlight-color: transparent;
 }
 #army #armyFriendsList .army-friend-main {
-  flex: 1 1 auto;
+  flex: 1 1 100%;
   min-width: 0;
 }
 #army #armyFriendsList .army-friend-main strong,
@@ -6272,8 +6290,8 @@ body.dark-mode #army img.army-friend-avatar{background:#51405f;border-color:#685
   touch-action: manipulation;
 }
 body.dark-mode #army #armyFriendsList > .army-friend-card {
-  border-bottom-color: #51445d;
-  background: transparent;
+  border-color: #594b64;
+  background: #302a38;
 }
 @media (max-width: 768px) and (pointer: coarse) {
   #army #armyFriendsPanel,
