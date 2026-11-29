@@ -87,7 +87,7 @@
   const values=[Math.floor(diff/86400000),Math.floor(diff%86400000/3600000),Math.floor(diff%3600000/60000)];
   values.forEach((value,index)=>{const el=document.getElementById(ids[index]);if(el)el.textContent=index===0?String(value):pad(value);});
  }
- tick();if(window.__btsRegisterSecondTick)window.__btsRegisterSecondTick(tick,['oficiales']);else window.setInterval(tick,1000);
+ tick();window.__btsRegisterSecondTick(tick,['oficiales']);
 })();
 </script>
 
@@ -110,7 +110,7 @@
   const units=[['DÍAS',days],['HORAS',hours],['MINUTOS',minutes]];
   value.innerHTML=units.map(([label,n])=>'<span class="channelr-countdown-unit"><b>'+String(n).padStart(2,'0')+'</b><small>'+label+'</small></span>').join('');
  }
- tick();if(window.__btsRegisterSecondTick)window.__btsRegisterSecondTick(tick,['no-oficiales']);else{window.addEventListener('load',tick);setInterval(tick,1000);}
+ tick();window.__btsRegisterSecondTick(tick,['no-oficiales']);
 })();
 </script>
 
