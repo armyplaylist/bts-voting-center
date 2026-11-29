@@ -5511,7 +5511,7 @@ const friendsPanel=$("armyFriendsPanel"),friendsForm=$("armyFriendsForm");
 const friendsCountryFilter=$("armyFriendsCountryFilter"),friendsTimeFilter=$("armyFriendsTimeFilter"),friendsPeriodInput=$("armyFriendsPeriod"),friendsTextSearch=$("armyFriendsTextSearch");
 armyCountries.forEach(([code,name])=>{const option=document.createElement("option");option.value=code;option.textContent=name;friendsCountryFilter.append(option);});
 let myFriendListing=null,friendListings=[],armyFriendsFiltered=[],armyFriendsRendered=0,armyFriendsObserver=null,armyFriendsFilterTimer=null;
-const ARMY_FRIENDS_PAGE_SIZE=100;
+const ARMY_FRIENDS_PAGE_SIZE=50;
 function armyFlag(code){return code&&/^[A-Z]{2}$/.test(code)?String.fromCodePoint(...code.split("").map(char=>127397+char.charCodeAt(0))):"🌐";}
 const choeaedolDateTimeFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"});
 const choeaedolDateFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"});
@@ -5569,7 +5569,7 @@ async function loadArmyFriends(){
  const task=(async()=>{
   $("armyFriendsList").innerHTML='<p class="army-muted">Cargando perfiles…</p>';
   const [{data:rows,error:listError},{data:mine,error:mineError}]=await Promise.all([
-   supabase.from("choeaedol_friend_listings").select("id,user_id,display_name,country_code,choeaedol_username,choeaedol_period,reference_code,note,looking_for_exchange,is_active,created_at,updated_at").eq("is_active",true).eq("looking_for_exchange",true).order("created_at",{ascending:false}).limit(100),
+   supabase.from("choeaedol_friend_listings").select("id,user_id,display_name,country_code,choeaedol_username,choeaedol_period,reference_code,note,looking_for_exchange,is_active,created_at,updated_at").eq("is_active",true).eq("looking_for_exchange",true).order("created_at",{ascending:false}).limit(50),
    supabase.from("choeaedol_friend_listings").select("id,display_name,country_code,choeaedol_username,choeaedol_period,reference_code,note,is_active").eq("user_id",currentUser.id).maybeSingle()
   ]);
   if(listError)throw listError;if(mineError)throw mineError;
