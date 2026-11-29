@@ -5527,7 +5527,7 @@ function armyFriendsUpdateCoverflow(){
  armyFriendsActiveIndex=Math.max(0,Math.min(armyFriendsActiveIndex,count-1));
  cards.forEach((card,index)=>{
   const offset=index-armyFriendsActiveIndex,distance=Math.abs(offset);
-  card.style.setProperty("--offset",String(offset));card.style.setProperty("--scale",String(Math.max(.72,1-distance*.13)));
+  card.style.setProperty("--offset",String(offset));card.style.setProperty("--shift",String(offset*card.offsetWidth*.72)+"px");card.style.setProperty("--rotate",String(offset*-9)+"deg");card.style.setProperty("--scale",String(Math.max(.72,1-distance*.13)));
   card.style.setProperty("--opacity",String(Math.max(.12,1-distance*.38)));card.style.setProperty("--blur",distance===0?"0px":Math.min(2.8,distance*1.05)+"px");
   card.style.setProperty("--stack",String(30-distance));card.setAttribute("aria-hidden",String(distance>1));card.setAttribute("aria-current",distance===0?"true":"false");card.style.pointerEvents=distance<=1?"auto":"none";
  });
@@ -6262,7 +6262,7 @@ body.dark-mode #army img.army-friend-avatar{background:#51405f;border-color:#685
 /* Coverflow 3D de perfiles: navegación por flechas y gestos, sin scroll horizontal nativo. */
 #army #armyFriendsStage{position:relative;width:100%;min-width:0;min-height:230px;padding:4px 0 12px;overflow:hidden;perspective:1000px;isolation:isolate;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 #army #armyFriendsList{position:relative;display:block;width:100%;min-width:0;height:100%;margin:0;padding:0;overflow:visible;touch-action:pan-y}
-#army #armyFriendsList>.army-friend-card{position:absolute;top:0;left:50%;display:flex;flex-flow:row wrap;align-items:center;gap:8px;width:min(74%,340px);min-width:0;max-width:340px;margin:0;padding:14px;border:1px solid #d8c8e8;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#f4edf9 100%);box-shadow:0 12px 28px rgba(74,45,122,.16);transform:translate(-50%,0) translateX(calc(var(--offset,0)*72%)) scale(var(--scale,1)) rotateY(calc(var(--offset,0)*-9deg));transform-origin:center top;opacity:var(--opacity,1);filter:blur(var(--blur,0px));z-index:var(--stack,1);transition:all .35s ease!important;will-change:transform,opacity,filter;backface-visibility:hidden;-webkit-tap-highlight-color:transparent}
+#army #armyFriendsList>.army-friend-card{position:absolute;top:0;left:50%;display:flex;flex-flow:row wrap;align-items:center;gap:8px;width:min(74%,340px);min-width:0;max-width:340px;margin:0;padding:14px;border:1px solid #d8c8e8;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#f4edf9 100%);box-shadow:0 12px 28px rgba(74,45,122,.16);transform:translate(-50%,0) translateX(var(--shift,0px)) scale(var(--scale,1)) rotateY(var(--rotate,0deg))!important;transform-origin:center top;opacity:var(--opacity,1);filter:blur(var(--blur,0px))!important;z-index:var(--stack,1);transition:all .35s ease!important;will-change:transform,opacity,filter;backface-visibility:hidden;-webkit-tap-highlight-color:transparent}
 #army #armyFriendsList .army-friend-main{flex:1 1 100%;min-width:0}
 #army #armyFriendsList .army-friend-main strong,#army #armyFriendsList .army-friend-main small{display:block;overflow-wrap:anywhere}
 #army #armyFriendsList .army-friend-reference{margin-top:3px}
