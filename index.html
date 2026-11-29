@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#8bd8d4">
+<meta name="theme-color" content="#76519e">
 <meta name="description" content="BTS Voting Center: votaciones grupales importantes de BTS, fechas límite, horarios y enlaces oficiales.">
 <script>
 (function(){
@@ -3501,8 +3501,7 @@ body.army-profile-view #army.army-panel{margin:24px auto 48px;max-width:980px;mi
  <h1>BTS <span>VOTING CENTER</span></h1>
  <p>Sumérgete en las votaciones, sigue cada fecha límite y nada junto a ARMY para apoyar a BTS.</p>
  <div class="hero-controls">
-  <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 MODO OSCURO</button>
-  <label class="language-control" aria-label="Seleccionar idioma"><span aria-hidden="true">🌐</span><span class="language-label">IDIOMA</span><select id="languageSelect" aria-label="Idioma de la página"><option value="es">Español</option><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="pt">Português (Brasil)</option><option value="th">ไทย</option><option value="ru">Русский</option></select></label>
+  <label class="language-control" aria-label="Seleccionar idioma"><span aria-hidden="true">🌐</span><span class="language-label">IDIOMA</span><select id="languageSelect" aria-label="Idioma de la página"><option value="es">Español</option><option value="en">English</option></select></label>
  </div>
 
 
@@ -3786,11 +3785,6 @@ const timezoneStorageKey='bts-voting-timezone';
  else if(browserValid)tzSelect.value=browserZone;
 })();
 
-const themeToggle=document.getElementById('themeToggle');
-function applyTheme(dark){document.body.classList.toggle('dark-mode',dark);if(themeToggle){themeToggle.textContent=dark?'☀️ MODO CLARO':'🌙 MODO OSCURO';themeToggle.setAttribute('aria-pressed',String(dark));}document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#171321':'#f3edff');}
-let savedTheme=null;try{savedTheme=localStorage.getItem('bts-voting-theme');}catch(e){}
-applyTheme(savedTheme==='dark');
-themeToggle?.addEventListener('click',()=>{const dark=!document.body.classList.contains('dark-mode');applyTheme(dark);try{localStorage.setItem('bts-voting-theme',dark?'dark':'light');}catch(e){}});
 
 // Se desactivó el destello de los botones para una interacción más limpia y fluida.
 const timeFormatSelect=document.getElementById('timeFormatSelect');
@@ -3801,13 +3795,8 @@ window.__btsCountdownI18n=(function(){
  const dictionaries={
   es:{label:'Cuenta regresiva:',reset:'Reinicio de votos (00:00 KST):',days:'d',hours:'h',minutes:'min',seconds:'s',until:'hasta la fecha indicada; hora oficial pendiente.',ended:'El plazo indicado ya terminó.',datePassed:'Fecha indicada: hoy o ya pasó.',pending:'La hora oficial sigue pendiente.',finished:'Plazo finalizado.',closeZone:'Cierre en tu zona:',closeLocal:'Cierre en tu hora local:',birthdayLocal:'Inicio del cumpleaños en tu hora:',approx:' · hora orientativa',gdaHeading:'⏳ CIERRE DIARIO DE RECOLECCIÓN',gdaStatus:'Tiempo restante para finalizar la recolección de hoy.',gdaRecountHeading:'🔄 RECUENTO DE LA APP',gdaRecountStatus:'🔄 La app está realizando el recuento. El nuevo ciclo comienza a las 00:00 KST.'},
   en:{label:'Countdown:',reset:'Vote reset (00:00 KST):',days:'d',hours:'h',minutes:'min',seconds:'s',until:'until the indicated date; official time pending.',ended:'The stated deadline has passed.',datePassed:'Date indicated: today or already passed.',pending:'The official time is still pending.',finished:'Deadline passed.',closeZone:'Closing time in your time zone:',closeLocal:'Closing time in your local time:',birthdayLocal:'Birthday begins in your local time:',approx:' · approximate time',gdaHeading:'⏳ DAILY COLLECTION CLOSE',gdaStatus:'Time remaining to finish today’s collection.',gdaRecountHeading:'🔄 APP RECOUNT',gdaRecountStatus:'🔄 The app is counting votes. The new cycle starts at 00:00 KST.'},
-  ko:{label:'카운트다운:',reset:'투표 초기화 (00:00 KST):',days:'일',hours:'시간',minutes:'분',seconds:'초',until:'표시된 날짜까지; 공식 시간 미정.',ended:'안내된 마감 시간이 지났습니다.',datePassed:'표시된 날짜: 오늘 또는 이미 지났습니다.',pending:'공식 시간은 아직 발표되지 않았습니다.',finished:'투표가 종료되었습니다.',closeZone:'내 시간대 기준 마감:',closeLocal:'현지 마감 시간:',birthdayLocal:'내 현지 시간 기준 생일 시작:',approx:' · 예상 시간',gdaHeading:'⏳ 매일 하트 모으기 마감',gdaStatus:'오늘 하트 모으기 종료까지 남은 시간입니다.',gdaRecountHeading:'🔄 앱 집계 중',gdaRecountStatus:'🔄 앱에서 집계 중입니다. 새 주기는 00:00 KST에 시작됩니다.'},
-  ja:{label:'カウントダウン：',reset:'投票リセット（00:00 KST）：',days:'日',hours:'時間',minutes:'分',seconds:'秒',until:'表示された日付まで（公式時刻は未発表）。',ended:'指定された締切は終了しました。',datePassed:'指定日：本日または終了済みです。',pending:'正式な時刻はまだ発表されていません。',finished:'締切が終了しました。',closeZone:'お住まいのタイムゾーンでの終了：',closeLocal:'現地時間での終了：',birthdayLocal:'現地時間での誕生日開始：',approx:' · 目安の時刻',gdaHeading:'⏳ 毎日のハート収集締切',gdaStatus:'本日の収集終了までの残り時間です。',gdaRecountHeading:'🔄 アプリ集計中',gdaRecountStatus:'🔄 アプリで集計中です。新しいサイクルは00:00 KSTに始まります。'},
-  pt:{label:'Contagem regressiva:',reset:'Reinício dos votos (00:00 KST):',days:'d',hours:'h',minutes:'min',seconds:'s',until:'até a data indicada; horário oficial pendente.',ended:'O prazo informado já terminou.',datePassed:'Data indicada: hoje ou já passou.',pending:'O horário oficial ainda não foi divulgado.',finished:'Prazo encerrado.',closeZone:'Encerramento no seu fuso horário:',closeLocal:'Encerramento no seu horário local:',birthdayLocal:'Início do aniversário no seu horário local:',approx:' · horário aproximado',gdaHeading:'⏳ ENCERRAMENTO DIÁRIO DA COLETA',gdaStatus:'Tempo restante para terminar a coleta de hoje.',gdaRecountHeading:'🔄 CONTAGEM DO APLICATIVO',gdaRecountStatus:'🔄 O aplicativo está fazendo a contagem. O novo ciclo começa às 00:00 KST.'},
-  th:{label:'นับถอยหลัง:',reset:'รีเซ็ตคะแนนโหวต (00:00 KST):',days:'วัน',hours:'ชม.',minutes:'นาที',seconds:'วิ',until:'จนถึงวันที่ระบุ; ยังไม่ประกาศเวลาอย่างเป็นทางการ',ended:'หมดเขตตามเวลาที่ระบุแล้ว',datePassed:'วันที่ระบุ: วันนี้หรือผ่านไปแล้ว',pending:'ยังไม่มีการประกาศเวลาอย่างเป็นทางการ',finished:'หมดเขตแล้ว',closeZone:'เวลาปิดตามเขตเวลาของคุณ:',closeLocal:'เวลาปิดตามเวลาท้องถิ่น:',birthdayLocal:'เริ่มวันเกิดตามเวลาท้องถิ่นของคุณ:',approx:' · เวลาโดยประมาณ',gdaHeading:'⏳ ปิดการสะสมประจำวัน',gdaStatus:'เวลาที่เหลือก่อนสิ้นสุดการสะสมของวันนี้',gdaRecountHeading:'🔄 แอปกำลังนับคะแนน',gdaRecountStatus:'🔄 แอปกำลังนับคะแนน รอบใหม่จะเริ่มเวลา 00:00 KST'},
-  ru:{label:'Обратный отсчёт:',reset:'Сброс голосов (00:00 KST):',days:'д',hours:'ч',minutes:'мин',seconds:'с',until:'до указанной даты; официальное время не объявлено.',ended:'Указанный срок уже завершился.',datePassed:'Указанная дата: сегодня или уже прошла.',pending:'Официальное время ещё не объявлено.',finished:'Срок голосования истёк.',closeZone:'Завершение по вашему часовому поясу:',closeLocal:'Завершение по местному времени:',birthdayLocal:'Начало дня рождения по вашему времени:',approx:' · ориентировочное время',gdaHeading:'⏳ ЕЖЕДНЕВНОЕ ЗАВЕРШЕНИЕ СБОРА',gdaStatus:'Осталось времени до завершения сегодняшнего сбора.',gdaRecountHeading:'🔄 ПОДСЧЁТ В ПРИЛОЖЕНИИ',gdaRecountStatus:'🔄 Приложение подсчитывает голоса. Новый цикл начнётся в 00:00 KST.'}
  };
- const locale={es:'es-MX',en:'en',ko:'ko-KR',ja:'ja-JP',pt:'pt-BR',th:'th-TH',ru:'ru-RU'};
+ const locale={es:'es-MX',en:'en-US'};
  const current=()=>{const s=document.getElementById('languageSelect');return (s&&s.value)||document.documentElement.lang||'es';};
  const words=()=>dictionaries[current()]||dictionaries.es;
  const units=(d,h,m,s)=>d+' '+words().days+' · '+String(h).padStart(2,'0')+' '+words().hours+' · '+String(m).padStart(2,'0')+' '+words().minutes;
@@ -4364,15 +4353,10 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 /* Idioma automático según idioma/región del navegador, con selector manual persistente. */
 (function(){
  const select=document.getElementById('languageSelect');if(!select)return;
- const supported=['es','en','ko','ja','pt','th','ru'];
+ const supported=['es','en'];
  const labels={
  es:['Inicio','Votaciones activas','Votaciones de cumpleaños','Recolección','Próximas votaciones','Fuentes','Guía rápida','Historial','Selecciona tu país o zona horaria','País o zona horaria','Tu hora local','Formato de hora','Hora local actual','Modo oscuro','Compartir con más ARMY','Copiar enlace','En curso','Próximamente','Verifica antes de votar','Resultados finales de las votaciones cerradas.','Próximos eventos anunciados; se añadirán fechas exactas cuando el organizador las publique.','Una ruta sencilla para participar con información clara.','Elige tu país y, si tiene varias zonas horarias, tu ciudad o región. Convertiremos los horarios al inicio de cada votación.','Rankings y horarios locales al inicio de cada votación.','Reúne Ever Hearts para apoyar a BTS en los Golden Disc Awards.','Cierre diario de recolección','Calculando horario KST…','Próximos cumpleaños','Todas','Compartidas','Web disponible','Votaciones de cumpleaños','Votaciones terminadas','Información revisada'],
  en:['Home','Active voting','Birthday voting','Collection','Upcoming voting','Sources','Quick guide','History','Select your country or time zone','Country or time zone','Your local time','Time format','Current local time','Dark mode','Share with more ARMY','Copy link','In progress','Coming soon','Check before voting','Final results of closed votes.','Upcoming announced events; exact dates will be added when the organizer publishes them.','A simple guide to participate with clear information.','Choose your country and, if it has multiple time zones, your city or region. We will convert the times to the start of each vote.','Rankings and local times at the start of each vote.','Collect Ever Hearts to support BTS at the Golden Disc Awards.','Daily collection reset','Calculating KST time…','Upcoming birthdays','All','Shared','Web available','Birthday voting','Voting ended','Information reviewed'],
- ko:['홈','진행 중인 투표','생일 투표','하트 모으기','예정된 투표','공식 출처','빠른 안내','지난 기록','국가 또는 시간대를 선택하세요','국가 또는 시간대','현지 시간','시간 형식','현재 현지 시간','다크 모드','더 많은 ARMY와 공유','링크 복사','진행 중','예정','투표 전 확인하세요','종료된 투표의 최종 결과.','발표된 예정 이벤트입니다. 주최 측이 정확한 날짜를 공개하면 추가됩니다.','명확한 정보를 바탕으로 참여하는 간단한 안내입니다.','국가와 여러 시간대가 있는 경우 도시 또는 지역을 선택하세요. 투표 시작 시간에 맞춰 변환합니다.','투표 시작 시 순위와 현지 시간.','Golden Disc Awards에서 BTS를 응원할 Ever Hearts를 모으세요.','매일 하트 모으기 마감','KST 시간 계산 중…','다가오는 생일','전체','공동','웹 투표 가능','생일 투표','투표 종료','정보 확인일'],
- ja:['ホーム','投票中','誕生日投票','ハート収集','今後の投票','公式情報','クイックガイド','履歴','国またはタイムゾーンを選択','国またはタイムゾーン','現地時間','時刻形式','現在の現地時間','ダークモード','ARMYと共有','リンクをコピー','開催中','近日公開','投票前に確認','終了した投票の最終結果。','発表済みの今後のイベントです。主催者が正確な日程を発表次第追加します。','正確な情報で参加するための簡単なガイドです。','国と、複数のタイムゾーンがある場合は都市または地域を選択してください。投票開始時刻に合わせて変換します。','投票開始時のランキングと現地時間。','Golden Disc AwardsでBTSを応援するEver Heartsを集めましょう。','毎日の収集締切','KST時刻を計算中…','もうすぐ誕生日','すべて','共同','ウェブ投票あり','誕生日投票','投票終了','情報確認日'],
- pt:['Início','Votações ativas','Votações de aniversário','Coleta','Próximas votações','Fontes oficiais','Guia rápido','Histórico','Selecione seu país ou fuso horário','País ou fuso horário','Seu horário local','Formato de hora','Horário local atual','Modo escuro','Compartilhar com mais ARMY','Copiar link','Em andamento','Em breve','Confira antes de votar','Resultados finais das votações encerradas.','Próximos eventos anunciados; as datas exatas serão adicionadas quando a organização publicar.','Um guia simples para participar com informações claras.','Escolha seu país e, se houver vários fusos horários, sua cidade ou região. Converteremos os horários para o início de cada votação.','Rankings e horários locais no início de cada votação.','Reúna Ever Hearts para apoiar o BTS no Golden Disc Awards.','Encerramento diário da coleta','Calculando horário KST…','Próximos aniversários','Todas','Compartilhadas','Votação pela web disponível','Votações de aniversário','Votação encerrada','Informações revisadas'],
- th:['หน้าแรก','โหวตที่กำลังเปิด','โหวตวันเกิด','สะสมหัวใจ','โหวตที่กำลังจะมาถึง','แหล่งข้อมูล','คู่มือฉบับย่อ','ประวัติ','เลือกประเทศหรือเขตเวลา','ประเทศหรือเขตเวลา','เวลาท้องถิ่นของคุณ','รูปแบบเวลา','เวลาท้องถิ่นปัจจุบัน','โหมดมืด','แชร์ให้ ARMY คนอื่น','คัดลอกลิงก์','กำลังดำเนินการ','เร็ว ๆ นี้','ตรวจสอบก่อนโหวต','ผลสุดท้ายของการโหวตที่ปิดแล้ว','กิจกรรมที่ประกาศแล้ว วันที่แน่นอนจะเพิ่มเมื่อผู้จัดประกาศ','คู่มือสั้น ๆ เพื่อเข้าร่วมอย่างเข้าใจง่าย','เลือกประเทศและเมืองหรือภูมิภาค หากมีหลายเขตเวลา เราจะแปลงเวลาให้ตรงกับเวลาเริ่มโหวต','อันดับและเวลาท้องถิ่นเมื่อเริ่มโหวต','สะสม Ever Hearts เพื่อสนับสนุน BTS ใน Golden Disc Awards','เวลาปิดการสะสมประจำวัน','กำลังคำนวณเวลา KST…','วันเกิดที่กำลังจะมาถึง','ทั้งหมด','ร่วมกัน','มีการโหวตผ่านเว็บ','โหวตวันเกิด','ปิดโหวตแล้ว','ตรวจสอบข้อมูลแล้ว'],
- ru:['Главная','Активные голосования','Голосования ко дню рождения','Сбор сердечек','Предстоящие голосования','Источники','Краткое руководство','История','Выберите страну или часовой пояс','Страна или часовой пояс','Ваше местное время','Формат времени','Текущее местное время','Тёмная тема','Поделиться с ARMY','Скопировать ссылку','Идёт','Скоро','Проверьте перед голосованием','Итоги завершённых голосований.','Объявленные будущие события; точные даты будут добавлены после публикации организаторами.','Краткое руководство для участия с понятной информацией.','Выберите страну и, если часовых поясов несколько, город или регион. Мы переведём время к началу голосования.','Рейтинги и местное время на момент начала голосования.','Собирайте Ever Hearts, чтобы поддержать BTS на Golden Disc Awards.','Ежедневное завершение сбора','Рассчитываем время KST…','Ближайшие дни рождения','Все','Совместные','Доступно голосование на сайте','Голосования ко дню рождения','Голосование завершено','Дата проверки информации']
  };
 
  const extraTranslations={
@@ -4441,13 +4425,13 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 
 
  const keys=labels.es;
- const index={es:0,en:1,ko:2,ja:3,pt:4,th:5,ru:6};
+ const index={es:0,en:1};
  const originals=new WeakMap();
  let observer=null, activeLang='es', translating=false, pending=new Set(), scheduled=false, generation=0;
  const splitMark='\n|||BTS_VOTING_TRANSLATION_BOUNDARY_8492|||\n';
  function detect(){
   const prefs=[...(navigator.languages||[]),navigator.language||''];
-  for(const pref of prefs){const p=(pref||'').toLowerCase(),lang=p.split('-')[0],region=(p.split('-')[1]||'').toUpperCase();if(supported.includes(lang))return lang;if(region==='BR')return 'pt';}
+  for(const pref of prefs){const p=(pref||'').toLowerCase(),lang=p.split('-')[0],region=(p.split('-')[1]||'').toUpperCase();if(supported.includes(lang))return lang;}
   return 'es';
  }
  function originalOf(node){if(!originals.has(node))originals.set(node,node.nodeValue);return originals.get(node);}
@@ -4533,7 +4517,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
   generation++;activeLang=lang;pending.clear();
   if(observer)observer.disconnect();
   document.documentElement.lang=lang;select.value=lang;
-  const current=select.options[select.selectedIndex];select.setAttribute('aria-label',({es:'Idioma de la página',en:'Page language',ko:'페이지 언어',ja:'ページの言語',pt:'Idioma da página',th:'ภาษาของหน้าเว็บ',ru:'Язык страницы'})[lang]);
+  select.setAttribute('aria-label',lang==='en'?'Page language':'Idioma de la página');
   const nodes=collect(document.body);
   nodes.forEach(n=>{originalOf(n);pending.add(n);});
   if(save){try{localStorage.setItem('bts-voting-language',lang);}catch(e){}}
@@ -6414,6 +6398,55 @@ body.dark-mode .bts-clock-unit{background:#51405f!important;border-color:#79648c
 #channel-r-awards-2026 .channelr-countdown-value{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 #duckad-itoty-2026 .itoty-countdown{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 
+</style>
+
+
+<style id="bts-purple-light-only-ui">
+:root{color-scheme:light!important;--bts-purple:#76519e;--bts-purple-hover:#644184;--bts-purple-soft:#8a6cab}
+html,body{color-scheme:light!important}
+body{background:#f7f3fa!important;color:#40324f!important}
+.hero{background:linear-gradient(135deg,#68458e 0%,#8a69ad 100%)!important;color:#fff!important}
+.hero h1,.hero h1 span,.hero p,.hero .era{color:#fff!important}
+.hero .era{background:#ffffff20!important;border-color:#ffffff55!important}
+.hero .stat{background:#ffffff20!important;border-color:#ffffff55!important;color:#fff!important}
+.hero .language-control{background:#ffffff20!important;border:1px solid #ffffff55!important;color:#fff!important;backdrop-filter:none!important}
+.hero .language-control select{background:#76519e!important;color:#fff!important;border-radius:8px;padding:7px 10px}
+.hero .language-control select option{background:#76519e;color:#fff}
+nav{background:#fffaf2!important;border:1px solid #e8dced!important}
+nav a{background:#76519e!important;color:#fff!important;border:1px solid #76519e!important;border-radius:999px!important}
+nav a:hover,nav a.active{background:#644184!important;color:#fff!important;border-color:#644184!important}
+.btn,.btn.primary,.btn.secondary,.filter,.birthday-filter,.member,
+.complete-toggle,.reset-toggle,.hero-share a,.hero-share button,
+button:not(.time-select):not(.army-friends-coverflow-arrow),
+.army-friends-coverflow-arrow{
+  background:#76519e!important;
+  color:#fff!important;
+  border:1px solid #76519e!important;
+  border-radius:12px!important;
+  font-weight:750!important;
+  box-shadow:0 3px 8px rgba(74,45,102,.12)!important;
+  text-shadow:none!important;
+  transition:background-color .18s ease,border-color .18s ease,transform .18s ease!important;
+}
+.btn *,button *, .complete-toggle *, .hero-share a *,.hero-share button *{color:#fff!important}
+.btn:hover,.btn.primary:hover,.btn.secondary:hover,.filter:hover,.birthday-filter:hover,
+.member:hover,.complete-toggle:hover,.reset-toggle:hover,.hero-share a:hover,.hero-share button:hover,
+button:not(.time-select):not(.army-friends-coverflow-arrow):hover,
+.army-friends-coverflow-arrow:hover{
+  background:#644184!important;color:#fff!important;border-color:#644184!important;
+  transform:translateY(-1px)!important;box-shadow:0 3px 8px rgba(74,45,102,.12)!important;
+}
+.filter.active,.birthday-filter.active,.member.active,.complete-toggle[aria-pressed="true"],
+.vote-card .actions .btn,.birthday-card .actions .btn{background:#644184!important;color:#fff!important}
+.filter:not(.active),.birthday-filter:not(.active),.member:not(.active){background:#8565a7!important;color:#fff!important}
+button:disabled,.btn[aria-disabled="true"]{opacity:.58!important;color:#fff!important}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:3px solid #b99ad8!important;outline-offset:3px!important
+}
+.theme-toggle,#themeToggle{display:none!important}
+body.dark-mode{background:#f7f3fa!important;color:#40324f!important}
+@media(prefers-color-scheme:dark){html,body{color-scheme:light!important}}
+@media(prefers-reduced-motion:reduce){.btn,button,.filter,.birthday-filter,.member,.complete-toggle,.reset-toggle,nav a{transition:none!important}}
 </style>
 
 </body>
