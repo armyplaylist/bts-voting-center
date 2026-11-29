@@ -5510,39 +5510,31 @@ $("armyHistoryClose").addEventListener("click",()=>{
 const friendsPanel=$("armyFriendsPanel"),friendsForm=$("armyFriendsForm");
 const friendsCountryFilter=$("armyFriendsCountryFilter"),friendsTimeFilter=$("armyFriendsTimeFilter"),friendsPeriodInput=$("armyFriendsPeriod"),friendsTextSearch=$("armyFriendsTextSearch");
 armyCountries.forEach(([code,name])=>{const option=document.createElement("option");option.value=code;option.textContent=name;friendsCountryFilter.append(option);});
-let myFriendListing=null,friendListings=[],armyFriendsFiltered=[],armyFriendsRendered=0,armyFriendsObserver=null,armyFriendsFilterTimer=null;
+let myFriendListing=null,friendListings=[],armyFriendsFiltered=[],armyFriendsFilterTimer=null;
 const ARMY_FRIENDS_PAGE_SIZE=50;
 function armyFlag(code){return code&&/^[A-Z]{2}$/.test(code)?String.fromCodePoint(...code.split("").map(char=>127397+char.charCodeAt(0))):"🌐";}
 const choeaedolDateTimeFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"});
 const choeaedolDateFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"});
 function choeaedolDayPart(timestamp){if(!timestamp)return "other";const date=new Date(timestamp);const parts=choeaedolDateTimeFormatter.formatToParts(date);const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));const today=choeaedolDateFormatter.format(new Date());const recordDay=values.year+"-"+values.month+"-"+values.day;if(recordDay!==today)return "other";return Number(values.hour)<12?"first":"second";}
 function appendArmyFriendsPage(){
- const list=$("armyFriendsList");if(!list||armyFriendsRendered>=armyFriendsFiltered.length)return;
- const fragment=document.createDocumentFragment(),end=Math.min(armyFriendsRendered+ARMY_FRIENDS_PAGE_SIZE,armyFriendsFiltered.length),existingSentinel=list.querySelector("[data-army-friends-sentinel]");
- existingSentinel?.remove();
- for(;armyFriendsRendered<end;armyFriendsRendered++){
-  const item=armyFriendsFiltered[armyFriendsRendered],card=document.createElement("article");card.className="army-friend-card";
+ const list=$("armyFriendsList");if(!list)return;
+ const fragment=document.createDocumentFragment();
+ for(const item of armyFriendsFiltered){
+  const card=document.createElement("article");card.className="army-friend-card";
   const main=document.createElement("div");main.className="army-friend-main";
   const name=document.createElement("strong");name.textContent=(item.country_code?armyFlag(item.country_code)+" ":"")+"@"+(item.choeaedol_username||"");
   const detail=document.createElement("small");detail.textContent=(item.choeaedol_period==="first"?"Primeras 12 horas":item.choeaedol_period==="second"?"Después de las 12 horas":"Horario sin indicar")+(item.note?" · "+item.note:"");
   main.append(name,detail);
-  if(item.reference_code){const ref=document.createElement("div");ref.className="army-friend-reference";ref.textContent="Código de referencia: "+item.reference_code;main.append(ref);}
-  const copyActions=document.createElement("div");copyActions.className="army-friend-copy-actions";
-  const userButton=document.createElement("button");userButton.type="button";userButton.className="army-friend-copy";userButton.textContent="Copiar usuario";userButton.dataset.copyValue=item.choeaedol_username;userButton.dataset.copyLabel="Copiar usuario";userButton.setAttribute("aria-label","Copiar usuario de Choeaedol @"+item.choeaedol_username);copyActions.append(userButton);
-  if(item.reference_code){const refButton=document.createElement("button");refButton.type="button";refButton.className="army-friend-copy";refButton.textContent="Copiar código";refButton.dataset.copyValue=item.reference_code;refButton.dataset.copyLabel="Copiar código";refButton.setAttribute("aria-label","Copiar código de referencia");copyActions.append(refButton);}
-  card.append(main,copyActions);fragment.append(card);
+  if(item.reference_code){const ref=document.createElement("small");ref.className="army-friend-reference";ref.textContent="Código: "+item.reference_code;main.append(ref);}
+  const userButton=document.createElement("button");userButton.type="button";userButton.className="army-friend-copy";userButton.textContent="Copiar usuario";userButton.dataset.copyValue=item.choeaedol_username;userButton.dataset.copyLabel="Copiar usuario";userButton.setAttribute("aria-label","Copiar usuario de Choeaedol @"+item.choeaedol_username);card.append(main,userButton);
+  if(item.reference_code){const refButton=document.createElement("button");refButton.type="button";refButton.className="army-friend-copy";refButton.textContent="Copiar código";refButton.dataset.copyValue=item.reference_code;refButton.dataset.copyLabel="Copiar código";refButton.setAttribute("aria-label","Copiar código de referencia");card.append(refButton);}
+  fragment.append(card);
  }
- list.append(fragment);
- if(armyFriendsRendered>=armyFriendsFiltered.length){armyFriendsObserver?.disconnect();existingSentinel?.remove();return;}
- if(!("IntersectionObserver" in window)){existingSentinel?.remove();appendArmyFriendsPage();return;}
- const marker=existingSentinel||document.createElement("div");
- marker.dataset.armyFriendsSentinel="";marker.className="army-friends-sentinel";marker.setAttribute("aria-hidden","true");list.append(marker);
- if(!armyFriendsObserver){armyFriendsObserver=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))appendArmyFriendsPage();},{root:null,rootMargin:"260px 0px",threshold:0});}
- armyFriendsObserver.observe(marker);
+ list.replaceChildren(fragment);
 }
 function renderArmyFriends(){
  const list=$("armyFriendsList");if(!list)return;
- armyFriendsObserver?.disconnect();armyFriendsObserver=null;armyFriendsRendered=0;
+
  const selectedCountry=friendsCountryFilter.value,selectedTime=friendsTimeFilter.value,query=(friendsTextSearch?.value||"").trim().toLocaleLowerCase();
  armyFriendsFiltered=friendListings.filter(item=>(!selectedCountry||item.country_code===selectedCountry)&&(!selectedTime||item.choeaedol_period===selectedTime)&&(!query||[item.choeaedol_username,item.reference_code,item.note].some(value=>String(value||"").toLocaleLowerCase().includes(query))));
  list.replaceChildren();
@@ -6230,22 +6222,59 @@ body.dark-mode #army img.army-friend-avatar{background:#51405f;border-color:#685
 </style>
 
 <style id="army-friends-scroll-performance">
-/* La lista usa el desplazamiento nativo de la página, sin contención ni alturas ficticias. */
-#army #armyFriendsPanel { scroll-margin-top: 12px; }
+/* Lista plana: el documento conserva el único desplazamiento vertical. */
+#army #armyFriendsPanel,
 #army #armyFriendsList {
-  display: grid;
-  gap: 8px;
+  overflow: visible !important;
+  overscroll-behavior-y: auto !important;
+  touch-action: pan-y !important;
+}
+#army #armyFriendsList {
+  display: block;
   min-width: 0;
+  margin-top: 8px;
 }
 #army #armyFriendsList > .army-friend-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  -webkit-tap-highlight-color: transparent;
-}
-#army #armyFriendsList .army-friend-copy {
+  padding: 9px 0;
+  border: 0;
+  border-bottom: 1px solid #e8e0ed;
+  border-radius: 0;
+  background: transparent;
   box-shadow: none !important;
   filter: none !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+  touch-action: pan-y !important;
+  -webkit-tap-highlight-color: transparent;
 }
-#army #armyFriendsList .army-friend-main { min-width: 0; }
+#army #armyFriendsList .army-friend-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#army #armyFriendsList .army-friend-main strong,
+#army #armyFriendsList .army-friend-main small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#army #armyFriendsList .army-friend-reference { margin-top: 3px; }
+#army #armyFriendsList .army-friend-copy {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  box-shadow: none !important;
+  filter: none !important;
+  touch-action: manipulation;
+}
+body.dark-mode #army #armyFriendsList > .army-friend-card {
+  border-bottom-color: #51445d;
+  background: transparent;
+}
 @media (max-width: 768px) and (pointer: coarse) {
   #army #armyFriendsPanel,
   #army #armyFriendsList,
@@ -6253,17 +6282,8 @@ body.dark-mode #army img.army-friend-avatar{background:#51405f;border-color:#685
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     box-shadow: none !important;
-    transition: none !important;
-    animation: none !important;
-    transform: none !important;
     filter: none !important;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #army #armyFriendsPanel,
-  #army #armyFriendsList,
-  #army #armyFriendsList .army-friend-card {
-    scroll-behavior: auto !important;
+    transform: none !important;
     transition: none !important;
     animation: none !important;
   }
