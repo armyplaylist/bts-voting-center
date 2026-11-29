@@ -3814,7 +3814,8 @@ function updateGdaCollectionCountdown(){
  const recountStart=23*3600+30*60;
  const remaining=seconds<recountStart?recountStart-seconds:86400-seconds;
  const h=Math.floor(remaining/3600),m=Math.floor((remaining%3600)/60);
- timer.textContent=[h,m].map(n=>String(n).padStart(2,'0')).join(':');
+ const w=window.__btsCountdownI18n.words();
+ timer.textContent='0 '+w.days+' · '+String(h).padStart(2,'0')+' '+w.hours+' · '+String(m).padStart(2,'0')+' '+w.minutes;
  const recount=seconds>=recountStart;
  box.classList.toggle('is-recount',recount);
  if(recount){
@@ -4555,7 +4556,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 (function(){
  const selectors='.vote-countdown,.bday-countdown,.birthday-countdown-timer,[data-birthday],#gdaCollectionTimer,.gda-countdown-time,.mama-countdown-value,.mama-mini-countdown,[data-reset-countdown],.reset-countdown';
  const unitPattern='días?|dias?|days?|d|horas?|hours?|h|minutos?|minutes?|mins?|min|m|segundos?|seconds?|secs?|sec|s|일|시간|분|초|日|時間|分|秒|д|ч|мин|с|ชม\\.|นาที|วิ';
- const labels={es:['HORAS','MINUTOS'],en:['HOURS','MINUTES']};
+ const labels={es:['DÍAS','HORAS','MINUTOS'],en:['DAYS','HOURS','MINUTES']};
  function decorate(el){
   if(!el||el.classList.contains('is-ended'))return;
   const raw=el.textContent||'';
@@ -4568,7 +4569,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
   const first=matches[0].index,last=matches[matches.length-1].index+matches[matches.length-1][0].length;
   const prefix=raw.slice(0,first).trim(),suffix=raw.slice(last).trim();
   let nums=matches.map(m=>{const found=m[0].match(/\d+/);return found?Number(found[0]):0;});
-  if(matches.length===3)nums=[nums[0]*24+nums[1],nums[2]];else nums=[nums[0],nums[1]];
+  if(matches.length===2){const totalHours=nums[0];nums=[Math.floor(totalHours/24),totalHours%24,nums[1]];}
   nums=nums.map(n=>String(n).padStart(2,'0'));
   el.dataset.btsClockRaw=raw;
   el.innerHTML='';
@@ -6394,10 +6395,10 @@ body.dark-mode .bts-clock-unit{background:#51405f!important;border-color:#79648c
 
 
 <style id="bts-no-second-countdown-units">
-/* Todas las cuentas regresivas muestran horas totales y minutos. */
-.bts-clock-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-#channel-r-awards-2026 .channelr-countdown-value{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-#duckad-itoty-2026 .itoty-countdown{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+/* Contadores uniformes: días, horas y minutos. */
+.bts-clock-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#channel-r-awards-2026 .channelr-countdown-value{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#duckad-itoty-2026 .itoty-countdown{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 
 </style>
 
@@ -6467,6 +6468,26 @@ body.dark-mode .btn,body.dark-mode .filter,body.dark-mode .birthday-filter,body.
 .filter.active,.birthday-filter.active,.member.active,.complete-toggle[aria-pressed="true"],.reset-toggle[aria-expanded="true"]{background:#644184!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 .bts-clock-grid,#channel-r-awards-2026 .channelr-countdown-value,#duckad-itoty-2026 .itoty-countdown{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 @media(prefers-color-scheme:dark){html,body{color-scheme:light!important}}
+</style>
+
+<style id="bts-soft-purple-cards-no-shadows">
+:root{--bts-purple:#75618a;--bts-purple-deep:#5f4b75;--bts-purple-soft:#eee9f3;--bts-card:#fff;--bts-border:#e6e0eb}
+body{background:#f8f6fa!important;color:#4b4056!important}
+.hero{background:#75618a!important;background-image:none!important}
+.panel,.vote-card,.birthday-card,.birthday-countdown-card,.upcoming,.upcoming article,.clock-box,.rank,.army-auth,.army-dashboard,.army-history-panel,.army-friends-panel,.army-country-form,.army-history-item,.army-weekly-chart,.army-friend-card,.rule-box,.note,.time-row,.voting-category-head,.gda-countdown-box,.gda-collection-countdown,.channelr-date-countdown,#duckad-itoty-2026 .itoty-countdown-wrap{
+ background:#fff!important;background-image:none!important;color:#4b4056!important;border:1px solid var(--bts-border)!important;box-shadow:none!important;filter:none!important
+}
+.vote-card h2,.vote-card h3,.vote-card h4,.birthday-card h3,.birthday-countdown-member,.section-head h2,.voting-category-head h3,.rank h3,.upcoming h3{color:#5f4b75!important}
+.vote-card p,.birthday-card p,.upcoming p,.voting-category-head p,.field-value,.meta{color:#766d7e!important}
+.vote-card .pill,.birthday-card .pill,.upcoming .pill,.voting-category-count{background:#f0ebf4!important;color:#685778!important;border-color:#e5ddea!important}
+.bts-clock-unit,.itoty-countdown span,.channelr-countdown-unit,.gda-countdown-time,.birthday-countdown-timer{
+ background:#f1edf4!important;color:#5f4b75!important;border:1px solid #e6dfeb!important;box-shadow:none!important
+}
+.bts-clock-number,.itoty-countdown strong,.channelr-countdown-unit b{color:#5f4b75!important}
+.bts-clock-label,.itoty-countdown small,.channelr-countdown-unit small{color:#756b7d!important}
+.vote-card img:not(.vote-logo-inline),.birthday-card img:not(.birthday-member-photo){box-shadow:none!important}
+.vote-card,.birthday-card,.birthday-countdown-card,.upcoming article,.panel,.rank,.clock-box{border-radius:14px!important}
+*{text-shadow:none!important}
 </style>
 </body>
 </html>
