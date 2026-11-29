@@ -4158,8 +4158,8 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
    let year=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric'}).format(now));
    let target=new Date(year+'-'+pad(birthday.month)+'-'+pad(birthday.day)+'T00:00:00+09:00');
    if(target<=now)target=new Date((year+1)+'-'+pad(birthday.month)+'-'+pad(birthday.day)+'T00:00:00+09:00');
-   const diff=target-now,days=Math.floor(diff/86400000),hours=Math.floor(diff%86400000/3600000),mins=Math.floor(diff%3600000/60000),secs=Math.floor(diff%60000/1000);
-   const w=window.__btsCountdownI18n.words();el.innerHTML='<strong>'+days+'</strong> '+w.days+' · '+pad(hours)+' '+w.hours+' · '+pad(mins)+' '+w.minutes+'<span class="birthday-countdown-local">'+w.birthdayLocal+' '+formatLocal(target,zone)+'</span>';
+   const diff=target-now,totalHours=Math.floor(diff/3600000),mins=Math.floor(diff%3600000/60000);
+   const w=window.__btsCountdownI18n.words();el.innerHTML='<strong>'+totalHours+'</strong> '+w.hours+' · '+pad(mins)+' '+w.minutes+'<span class="birthday-countdown-local">'+w.birthdayLocal+' '+formatLocal(target,zone)+'</span>';
   });
  }
  tickBirthdayCountdowns();window.addEventListener('bts-language-change',tickBirthdayCountdowns);window.__btsRegisterSecondTick(tickBirthdayCountdowns);
@@ -6449,5 +6449,23 @@ body.dark-mode{background:#f7f3fa!important;color:#40324f!important}
 @media(prefers-reduced-motion:reduce){.btn,button,.filter,.birthday-filter,.member,.complete-toggle,.reset-toggle,nav a{transition:none!important}}
 </style>
 
+
+<style id="bts-final-purple-light-hours-minutes">
+:root,html,body{color-scheme:light!important}
+html,body,body.dark-mode{background:#f7f3fa!important;background-image:linear-gradient(180deg,#fbf8fd 0%,#f3eef8 100%)!important;color:#40324f!important}
+body.dark-mode .hero,body.dark-mode .panel,body.dark-mode nav,body.dark-mode .vote-card,body.dark-mode .birthday-card,body.dark-mode .rank,body.dark-mode .clock-box,body.dark-mode .upcoming-item,body.dark-mode .army-auth,body.dark-mode .army-dashboard,body.dark-mode .army-history-panel,body.dark-mode .army-friends-panel,body.dark-mode .army-country-form,body.dark-mode .army-history-item,body.dark-mode .army-weekly-chart,body.dark-mode .army-friend-card,body.dark-mode .rule-box,body.dark-mode .note,body.dark-mode .time-row{background:#fff!important;border-color:#e5d9ef!important;color:#40324f!important}
+body.dark-mode :is(h1,h2,h3,h4,strong,b,label,.section-head h2,.vote-card h3,.vote-card h4,.rank h3,.upcoming-item h3){color:#49345f!important}
+body.dark-mode :is(p,small,.meta,.description,.field-value,.section-head p,.rank p,.upcoming-item p,.note,.footer){color:#766a82!important}
+body.dark-mode .hero{background:linear-gradient(135deg,#68458e 0%,#8a69ad 100%)!important;color:#fff!important}
+body.dark-mode .hero :is(h1,h1 span,p,.era,.stat){color:#fff!important}
+body.dark-mode .btn,body.dark-mode .filter,body.dark-mode .birthday-filter,body.dark-mode .member,body.dark-mode .complete-toggle,body.dark-mode .reset-toggle,body.dark-mode .hero-share a,body.dark-mode .hero-share button,body.dark-mode nav a,body.dark-mode button:not(.time-select),body.dark-mode .army-friends-coverflow-arrow{background:#8060a4!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#8060a4!important}
+.theme-toggle,#themeToggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
+.btn,.btn.secondary,.filter,.birthday-filter,.member,.complete-toggle,.reset-toggle,.hero-share a,.hero-share button,nav a,button:not(.time-select),.army-friends-coverflow-arrow{background:#8060a4!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #8060a4!important;border-radius:12px!important;font-weight:750!important;box-shadow:0 2px 6px rgba(74,45,102,.10)!important;text-shadow:none!important}
+.btn:hover,.btn.secondary:hover,.filter:hover,.birthday-filter:hover,.member:hover,.complete-toggle:hover,.reset-toggle:hover,.hero-share a:hover,.hero-share button:hover,nav a:hover,button:not(.time-select):hover,.army-friends-coverflow-arrow:hover{background:#6d4d91!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#6d4d91!important;box-shadow:0 2px 6px rgba(74,45,102,.10)!important}
+.btn *,button *,nav a *,.hero-share a *,.hero-share button *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.filter.active,.birthday-filter.active,.member.active,.complete-toggle[aria-pressed="true"],.reset-toggle[aria-expanded="true"]{background:#644184!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.bts-clock-grid,#channel-r-awards-2026 .channelr-countdown-value,#duckad-itoty-2026 .itoty-countdown{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(prefers-color-scheme:dark){html,body{color-scheme:light!important}}
+</style>
 </body>
 </html>
