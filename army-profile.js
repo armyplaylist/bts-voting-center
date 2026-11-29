@@ -15,7 +15,7 @@ function kstDate(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/S
 function prettyKstDate(date){return new Intl.DateTimeFormat("es-MX",{timeZone:"Asia/Seoul",day:"numeric",month:"long",year:"numeric"}).format(new Date(date+"T12:00:00+09:00"));}
 function message(id,text,type=""){const el=$(id);el.textContent=text;el.className=(el.id==="armyVerifyStatus"?"army-verify-status":"army-message")+(type?" "+type:"");}
 function setAuthMode(loading){$("armyLoginButton").disabled=loading;$("armySignupButton").disabled=loading;}
-let armyGlobeInstance=null, armyGlobeReady=false;
+let armyGlobeInstance=null, armyGlobeReady=false, pendingArmyRanking=null, armyGlobeObserver=null, armyGlobeVisibilityObserver=null;
 function fillCountryOptions(){
  const select=$("armyCountrySelect");
  if(select.options.length>1)return;
@@ -56,8 +56,18 @@ async function loadCountryMap(){
  visibilityNote.className="army-vote-privacy-note";
  visibilityNote.textContent=unlocked?"Ranking diario ordenado por los votos registrados desde el último reinicio de CHOEAEDOL (00:00 KST).":"El ranking muestra los votos del día actual (KST). El número exacto de votos se desbloquea cuando alcances 20,000 votos en tu cuenta durante este mismo día.";
  rankingEl.after(visibilityNote);
- await renderArmyGlobe(ranking);
+ queueArmyGlobeRender(ranking);
 }
+function queueArmyGlobeRender(ranking){
+ pendingArmyRanking=ranking;
+ const button=$("armyLoadMapButton"),section=$("armyWorldMap");
+ if(armyGlobeReady){if(button)button.hidden=true;renderArmyGlobe(ranking);return;}
+ if(button){button.hidden=false;button.disabled=false;button.textContent="Cargar mapa mundial";}
+ if(!section||!("IntersectionObserver" in window))return;
+ if(!armyGlobeObserver){armyGlobeObserver=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)&&pendingArmyRanking){armyGlobeObserver.disconnect();renderArmyGlobe(pendingArmyRanking);}},{rootMargin:"600px 0px"});}
+ armyGlobeObserver.observe(section);
+}
+$("armyLoadMapButton")?.addEventListener("click",()=>{if(!pendingArmyRanking)return;armyGlobeObserver?.disconnect();const button=$("armyLoadMapButton");button.disabled=true;button.textContent="Cargando mapa…";renderArmyGlobe(pendingArmyRanking);});
 async function renderArmyGlobe(ranking){
  const armyRankingCodes=new Set(ranking.map(item=>item.code));
  const container=$("armyGlobe");if(!container)return;
@@ -83,9 +93,14 @@ async function renderArmyGlobe(ranking){
     .polygonLabel(feature=>{const code=feature.properties?.ISO_A2||feature.properties?.iso_a2;const row=ranking.find(x=>x.code===code);return row?row.country:(feature.properties?.ADMIN||"");})
     .width(Math.max(280,container.clientWidth)).height(container.clientHeight||390);
    armyGlobeReady=true;
+   const loadButton=$("armyLoadMapButton");if(loadButton)loadButton.hidden=true;
+   if(armyGlobeVisibilityObserver)armyGlobeVisibilityObserver.disconnect();
+   armyGlobeVisibilityObserver=new IntersectionObserver(entries=>{const visible=entries.some(entry=>entry.isIntersecting);if(!armyGlobeInstance)return;if(document.hidden||!visible)armyGlobeInstance.pauseAnimation();else armyGlobeInstance.resumeAnimation();},{rootMargin:"0px"});
+   armyGlobeVisibilityObserver.observe(container);
+   document.addEventListener("visibilitychange",()=>{if(!armyGlobeInstance)return;if(document.hidden)armyGlobeInstance.pauseAnimation();else if(container.getBoundingClientRect().top<window.innerHeight&&container.getBoundingClientRect().bottom>0)armyGlobeInstance.resumeAnimation();},{passive:true});
    $("armyGlobeStatus").textContent="Mapa mundial desbloqueado. Los países con participación aparecen resaltados.";
    setTimeout(()=>{if(armyGlobeInstance)armyGlobeInstance.width(Math.max(280,container.clientWidth));},120);
-  }catch(error){$("armyGlobeStatus").textContent="No se pudo cargar la vista 3D en este momento. El ranking por país sigue disponible.";}
+  }catch(error){const loadButton=$("armyLoadMapButton");if(loadButton){loadButton.hidden=false;loadButton.disabled=false;loadButton.textContent="Reintentar carga del mapa";}$("armyGlobeStatus").textContent="No se pudo cargar la vista 3D en este momento. El ranking por país sigue disponible.";}
  }else if(armyGlobeInstance){
   armyGlobeInstance.polygonCapColor(feature=>{const code=feature.properties?.ISO_A2||feature.properties?.iso_a2;return armyRankingCodes.has(code)?"rgba(174,132,218,0.72)":"rgba(91,78,110,0.35)";});
  }
@@ -443,7 +458,7 @@ window.__btsRegisterSecondTick?.(()=>{
  if(currentUser){
   Promise.allSettled([loadHistory(),loadCountryMap()]).then(results=>results.forEach(result=>{if(result.status==="rejected")console.warn("No se pudo actualizar el resumen diario KST:",result.reason);}));
  }
-});
+}, "#armyDailyResetCountdown");
 updateArmyDailyResetCountdown();
 async function showSession(session){
  currentUser=session.user;approvedForToday=false;
