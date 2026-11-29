@@ -5511,7 +5511,7 @@ const friendsPanel=$("armyFriendsPanel"),friendsForm=$("armyFriendsForm");
 const friendsCountryFilter=$("armyFriendsCountryFilter"),friendsTimeFilter=$("armyFriendsTimeFilter"),friendsPeriodInput=$("armyFriendsPeriod"),friendsTextSearch=$("armyFriendsTextSearch");
 armyCountries.forEach(([code,name])=>{const option=document.createElement("option");option.value=code;option.textContent=name;friendsCountryFilter.append(option);});
 let myFriendListing=null,friendListings=[],armyFriendsFiltered=[],armyFriendsRendered=0,armyFriendsObserver=null,armyFriendsFilterTimer=null;
-const ARMY_FRIENDS_PAGE_SIZE=20;
+const ARMY_FRIENDS_PAGE_SIZE=100;
 function armyFlag(code){return code&&/^[A-Z]{2}$/.test(code)?String.fromCodePoint(...code.split("").map(char=>127397+char.charCodeAt(0))):"🌐";}
 const choeaedolDateTimeFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"});
 const choeaedolDateFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"});
@@ -6228,10 +6228,8 @@ body.dark-mode #army img.army-friend-avatar{background:#51405f;border-color:#685
 </style>
 
 <style id="army-friends-scroll-performance">
-/* Mantiene el desplazamiento nativo de la página y evita alturas estimadas en las filas. */
-#army #armyFriendsPanel {
-  scroll-margin-top: 12px;
-}
+/* La lista usa el desplazamiento nativo de la página, sin contención ni alturas ficticias. */
+#army #armyFriendsPanel { scroll-margin-top: 12px; }
 #army #armyFriendsList {
   display: grid;
   gap: 8px;
@@ -6239,25 +6237,14 @@ body.dark-mode #army img.army-friend-avatar{background:#51405f;border-color:#685
 }
 #army #armyFriendsList > .army-friend-card {
   min-width: 0;
-  min-height: 104px;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 104px;
   -webkit-tap-highlight-color: transparent;
-}
-#army #armyFriendsList .army-friends-sentinel {
-  width: 100%;
-  height: 1px;
-  pointer-events: none;
 }
 #army #armyFriendsList .army-friend-copy {
   box-shadow: none !important;
   filter: none !important;
 }
-#army #armyFriendsList .army-friend-main {
-  min-width: 0;
-}
+#army #armyFriendsList .army-friend-main { min-width: 0; }
 @media (max-width: 768px) and (pointer: coarse) {
-  #army #armyFriendsList > .army-friend-card { contain: layout paint; }
   #army #armyFriendsPanel,
   #army #armyFriendsList,
   #army #armyFriendsList .army-friend-card {
