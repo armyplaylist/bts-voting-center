@@ -373,3 +373,12 @@ body.dark-mode #army .army-friends-coverflow-status{color:#cbbbd8}
 #army #armyFriendsNext{right:0}
 #army #armyFriendsList .army-friend-copy{min-height:40px;padding:7px 8px;font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){#army #armyFriendsList>.army-friend-card{transition:none!important}}
+
+/* Final mobile-first refinements for the standalone ARMY profile */
+#army #armyFriendsList>.army-friend-card{transition:none!important;transform:none!important;opacity:1!important;filter:none!important;box-shadow:none!important}
+#army .army-auth,#army .army-dashboard,#army .army-friends-panel,#army .army-history-panel{box-shadow:none!important;backdrop-filter:none!important}
+#army .army-friend-card{border-radius:9px}
+#army .army-friends-list{gap:7px}
+#army .army-globe{max-width:100%;overflow:hidden}
+#army .army-profile-actions .btn{box-shadow:none!important}
+#army .army-actions .btn{box-shadow:none!important}
