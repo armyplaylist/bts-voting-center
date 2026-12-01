@@ -553,6 +553,9 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   ctx.drawImage(colorCanvas,0,0);
   ctx.filter="none";
   bitmap.close?.();
+  // Los certificados tienen varias filas alineadas; PSM 6 evita que el OCR
+  // mezcle el corazón rojo decorativo con la cifra de votos.
+  if(typeof tesseractWorker.setParameters==="function")await tesseractWorker.setParameters({tessedit_pageseg_mode:"6"});
   let result=await tesseractWorker.recognize(canvas);
   let ocrText=(result.data.text||"").trim();
   // Primero intenta leer la imagen completa. Si las etiquetas o los datos no se
