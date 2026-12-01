@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f6fb">
+<meta name="description" content="Perfil ARMY independiente para registrar certificados diarios de Choeaedol, consultar historial y encontrar amistades para intercambiar corazones.">
+<meta name="robots" content="noindex,nofollow">
+<title>ARMY Profile · BTS Voting Center</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body class="army-profile-view">
+<main class="wrap">
+<header class="page-head">
+<a href="https://bts-voting-center.vercel.app/" target="_blank" rel="noopener">← BTS Voting Center</a>
+<h1>ARMY Profile</h1>
+<p>Tu cuenta, certificados de Choeaedol e historial en un solo lugar.</p>
+</header>
+<section class="panel army-panel" id="army" aria-labelledby="army-heading">
+ <div class="section-head"><div><h2 id="army-heading">ARMY · TU PERFIL</h2><p>Registra tus votos de Choeaedol mediante certificados diarios.</p></div></div>
+ <div class="army-intro"><strong>Lleva tu registro de Choeaedol.</strong><span>Sube tus certificados, uno por usuario.</span></div>
+ <div class="army-auth" id="armyAuth">
+  <div class="army-auth-copy"><h3>Entra a tu cuenta ARMY</h3><p>Usa un nombre de usuario y contraseña. No necesitas correo electrónico.</p></div>
+  <form id="armyAuthForm" class="army-form">
+   <label>Nombre de usuario<input id="armyUsername" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,19}" required placeholder="Ej. purplearmy" aria-label="Nombre de usuario ARMY"></label>
+   <label>Contraseña<input id="armyPassword" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required placeholder="Mínimo 8 caracteres" aria-label="Contraseña de la cuenta ARMY"></label>
+   <div class="army-actions"><button class="btn" type="button" id="armyLoginButton">Iniciar sesión</button><button class="btn secondary" type="button" id="armySignupButton">Crear cuenta</button></div>
+   <p class="army-message" id="armyAuthMessage" role="status" aria-live="polite"></p>
+  </form>
+ </div>
+ <div class="army-dashboard" id="armyDashboard" hidden>
+  <div class="army-ig-profile">
+  <div class="army-ig-cover" id="armyCoverFrame"><img id="armyCoverImage" alt="Encabezado del perfil" width="120" height="120" decoding="async" hidden></div>
+  <div class="army-ig-avatar-row"><div class="army-ig-avatar"><span id="armyAvatarFallback">A</span><img id="armyAvatarImage" alt="Foto de perfil" width="120" height="120" decoding="async" hidden></div></div>
+ </div>
+ <div class="army-profile-head"><div class="army-profile-identity"><span class="army-eyebrow">PERFIL ARMY</span><h3 id="armyProfileName">—</h3><p id="armyMemberSince">Miembro de ARMY</p><p class="army-country-current" id="armyCountryCurrent">País sin seleccionar.</p></div><div class="army-profile-actions" role="group" aria-label="Navegación del perfil"><button type="button" class="btn secondary" id="armyHomeToggle">Inicio</button><button type="button" class="btn secondary" id="armyEditProfileToggle" aria-expanded="false">Editar perfil</button><button type="button" class="btn secondary" id="armyHistoryToggle" aria-expanded="false">Historial</button><button type="button" class="btn secondary" id="armyLogoutButton">Cerrar sesión</button><button type="button" class="btn secondary army-friends-trigger" id="armyFriendsToggle" aria-expanded="false">Encontrar amigos para intercambiar ♥️</button></div></div>
+   <section class="army-friends-panel" id="armyFriendsPanel" hidden aria-labelledby="armyFriendsTitle"><div class="army-friends-heading"><div><h3 id="armyFriendsTitle">Choeaedol Friends</h3><p>Encuentra ARMY para coordinar intercambios de 3 votos.</p></div></div><form id="armyFriendsForm" class="army-friends-form"><label for="armyFriendsChoeaedol">Usuario de Choeaedol</label><input id="armyFriendsChoeaedol" maxlength="40" required placeholder="Tu usuario en Choeaedol" aria-label="Nombre de usuario de Choeaedol"><label for="armyFriendsPeriod">Selecciona en qué horario envías tus corazones ♥️</label><select id="armyFriendsPeriod" class="army-friends-search" required aria-label="Horario de intercambio de corazones"><option value="">Selecciona el horario</option><option value="first">Primeras 12 horas (00:00–11:59 KST)</option><option value="second">Después de las 12 horas (12:00–23:59 KST)</option></select><label for="armyFriendsReference">Código de referencia <span>(opcional)</span></label><input id="armyFriendsReference" maxlength="80" placeholder="Para quienes lo necesiten" aria-label="Información de referencia opcional"><label for="armyFriendsNote">Nota <span>(opcional)</span></label><input id="armyFriendsNote" maxlength="220" placeholder="Ej. Disponible para intercambio diario" aria-label="Nota opcional para tu perfil"><div class="army-friends-form-actions"><button class="btn" type="submit" id="armyFriendsSave">Publicar mi perfil</button><button class="btn secondary" type="button" id="armyFriendsDeactivate" hidden>Eliminar mi perfil</button></div><p class="army-message" id="armyFriendsMessage" role="status" aria-live="polite"></p></form><div class="army-friends-list-head"><strong>ARMY disponibles</strong><button type="button" class="btn secondary" id="armyFriendsRefresh">Actualizar</button></div><label class="army-friends-search-label" for="armyFriendsTimeFilter">Específica qué horario quieres recibir tus corazones ♥️</label><select id="armyFriendsTimeFilter" class="army-friends-search" aria-label="Filtrar perfiles por horario de Choeaedol"><option value="">Todo el día</option><option value="first">Primeras 12 horas (00:00–11:59 KST)</option><option value="second">Después de las primeras 12 horas (12:00–23:59 KST)</option></select><div id="armyFriendsList" class="army-friends-list" aria-live="polite"><p class="army-muted">Abre esta sección para cargar la lista.</p></div><p class="army-friends-footnote">Los perfiles publicados indican disponibilidad para intercambiar; confirma directamente con cada persona que se completen los 3 votos.</p></section>
+  <div id="armyEditProfilePanel" class="army-block army-edit-profile" hidden>
+   <form id="armyEditProfileForm" class="army-country-form" hidden>
+    <button type="button" class="army-edit-close" id="armyEditProfileClose" aria-label="Cerrar edición de perfil" title="Cerrar">×</button>
+    <label for="armyCountrySelect">País</label>
+    <select id="armyCountrySelect" required aria-label="País de tu perfil ARMY"><option value="">Selecciona tu país</option></select>
+    <div class="army-ig-photo-edit">
+     <div><strong>Foto de perfil</strong><small>Elige una imagen de tu galería</small></div>
+     <button type="button" class="btn secondary" id="armyChooseAvatar">Cambiar foto</button>
+     <input id="armyAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label="Seleccionar foto de perfil">
+     <div><strong>Foto de encabezado</strong><small>Personaliza la portada de tu perfil</small></div>
+     <button type="button" class="btn secondary" id="armyChooseCover">Cambiar encabezado</button>
+     <input id="armyCoverFile" type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label="Seleccionar imagen de encabezado">
+    </div>
+    <p class="army-message" id="armyCountryMessage" role="status" aria-live="polite"></p>
+    <p class="army-message" id="armyPhotoMessage" role="status" aria-live="polite"></p>
+    <button class="btn" type="submit" id="armySaveCountry">Guardar</button>
+   </form>
+  </div>
+   <section class="army-history-panel" id="armyHistoryPanel" hidden aria-labelledby="armyHistoryTitle"><div class="army-friends-heading"><div><h3 id="armyHistoryTitle">Historial de votos</h3><p>Registros de certificados y actividad de los últimos 7 días, según el horario de Corea del Sur (KST).</p></div><button type="button" class="army-edit-close" id="armyHistoryClose" aria-label="Cerrar historial" title="Cerrar">×</button></div><div class="army-block army-history-section"><h4>Registro de certificados</h4><p>Se permite un registro por día; cada certificado solo puede utilizarse una vez.</p><div id="armyHistory" class="army-history"><p class="army-muted">Aún no hay registros.</p></div><h4 class="army-chart-title">Actividad de los últimos 7 días</h4><div id="armyWeeklyChart" class="army-weekly-chart" aria-label="Gráfica de corazones registrados en los últimos siete días"></div></div></section>
+   <div id="armyHomePanel">
+   <div class="army-stats"><div><span>Votos para BTS registrados</span><strong id="armyBtsVotesStat">0</strong></div></div>
+  <div id="armyMemberVotes" class="army-member-votes" aria-live="polite"></div>
+  <section class="army-block army-world-map" aria-labelledby="armyWorldMapTitle">
+   <h3 id="armyWorldMapTitle">ARMYS VOTANTES</h3>
+   <div class="army-daily-reset" role="timer" aria-live="off"><span>⏳ PRÓXIMO REINICIO · 00:00 KST</span><strong id="armyDailyResetCountdown">--:--:--</strong><small>El ranking y los envíos de certificados comienzan un nuevo día. Tu historial se conserva.</small></div>
+   <div id="armyMapUnlocked" hidden>
+    <p class="army-map-description">Participación por país según los votos registrados en certificados ARMY.</p>
+    <div id="armyGlobeStatus" class="army-map-status" role="status">Preparando el mapa mundial…</div>
+    <div id="armyGlobe" class="army-globe" aria-label="Globo terráqueo 3D con participación de ARMY por país"></div>
+    <h4 class="army-chart-title">Ranking mundial por votos</h4>
+    <ol id="armyCountryRanking" class="army-country-ranking"></ol>
+   </div>
+  </section>
+  <div class="army-block army-certificate-block">
+   <h3 id="armyCertificateHeading">Verifica tu certificado de Choeaedol</h3>
+   <p>Sube tu certificado del día.</p>
+   <label class="army-upload" for="armyCertificate"><span>＋</span><strong>Seleccionar certificado</strong><small>JPG, PNG o WEBP · No se almacena</small><input id="armyCertificate" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Subir certificado de Choeaedol"></label>
+   <div class="army-block" id="armyDailyBlock" hidden>
+    <div class="army-daily-target"><label for="armyVotedHeartsInput">Votos según tu certificado</label><output id="armyVotedHeartsInput" class="army-voted-hearts-readonly" aria-live="polite">—</output><small id="armyVotedHeartsHelp">Revisa que la cantidad coincida con “Voted Hearts”. Puedes corregirla antes de confirmar.</small></div>
+    <form id="armyDailyForm">
+     <button class="btn" type="submit" id="armySubmitDaily">Confirmar registro del certificado</button>
+     <p class="army-message" id="armyDailyMessage" role="status" aria-live="polite"></p>
+    </form>
+   </div>
+   <div class="army-verify-status" id="armyVerifyStatus" role="status" aria-live="polite">Necesitas aprobar la revisión del certificado para abrir el registro diario.</div>
+   <div class="army-today-certificates" id="armyTodayCertificatesPanel"><h4>Certificados enviados hoy · KST</h4><p>Si necesitas corregir un envío de hoy, puedes actualizarlo aquí. Al terminar el día pasará automáticamente a tu Historial.</p><div id="armyTodayCertificates" class="army-history"><p class="army-muted">Aún no has enviado certificados hoy.</p></div></div>
+  </div>
+   </div>
+   </div>
+</section>
+</main>
+<script type="module" src="./army-profile.js"></script>
+</body>
+</html>
