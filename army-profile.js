@@ -553,42 +553,82 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   ctx.drawImage(colorCanvas,0,0);
   ctx.filter="none";
   bitmap.close?.();
+  // Los certificados tienen varias filas alineadas; PSM 6 evita que el OCR
+  // mezcle el corazón rojo decorativo con la cifra de votos.
+  if(typeof tesseractWorker.setParameters==="function")await tesseractWorker.setParameters({tessedit_pageseg_mode:"6"});
   let result=await tesseractWorker.recognize(canvas);
   let ocrText=(result.data.text||"").trim();
-  // Una sola pasada OCR sobre la imagen optimizada: evita repetir el análisis
-  // completo (la segunda pasada anterior duplicaba buena parte del tiempo).
-  const raw=ocrText.toLowerCase().replace(/[^a-z0-9\s@._,-]/g," ").replace(/\s+/g," ");
-  // No exigimos que el OCR detecte las palabras BTS o CHOEAEDOL: algunos certificados o fotos recortadas no muestran esas etiquetas. La validación usa usuario, cantidad de corazones y fecha.
-  const ocrLines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-  // Primero intenta leer etiquetas si existen; si no, usa la posición visual:
-  // el nombre está encima y la cantidad de votos aparece debajo.
-  const voterLineIndex=ocrLines.findIndex(line=>/v[o0]ter\s*name|nombre\s+del\s+votante/i.test(line));
-  const voterLabelMatch=ocrText.match(/(?:v[o0]ter\s*name|nombre\s+del\s+votante)\s*[:：]?\s*(@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30})/i);
-  let voterRaw=voterLabelMatch?voterLabelMatch[1].trim():(voterLineIndex>=0?ocrLines[voterLineIndex].replace(/.*(?:v[o0]ter\s*name|nombre\s+del\s+votante)\s*[:：]?/i,"").trim():"");
-  if(!voterRaw&&voterLineIndex>=0)voterRaw=ocrLines[voterLineIndex+1]||"";
-  // Extrae corazones SOLO junto a su etiqueta. Nunca toma el último número
-  // de la imagen (podría ser el año, una cifra decorativa u otro dato del OCR).
-  const parseCertificateCount=value=>{const digits=String(value||"").replace(/[.,\s\u00a0]/g,"");return /^\d+$/.test(digits)?Number(digits):NaN;};
-  let heartLabelFound=false;
-  let heartCountText="";
-  for(let i=0;i<ocrLines.length&&!heartLabelFound;i++){
-   const pair=ocrLines.slice(i,i+2).join(" ");
-   const label=/(?:v[o0]ted\s*hearts|corazones\s+votados)/i.exec(pair);
-   if(!label)continue;
-   heartLabelFound=true;
-   const remainder=pair.slice(label.index+label[0].length).replace(/^\s*[:=–-]?\s*/,"").replace(/[♥❤]/g,"").trim();
-   if(remainder&&/^\d[\d.,\s\u00a0]*$/.test(remainder)){
-    heartCountText=remainder;
-   }else{
-    const nextLine=(ocrLines[i+2]||"").replace(/[♥❤]/g,"").trim();
-    if(/^\d[\d.,\s\u00a0]*$/.test(nextLine))heartCountText=nextLine;
+  // Primero intenta leer la imagen completa. Si las etiquetas o los datos no se
+  // reconocen bien, hace una segunda pasada únicamente sobre el panel de datos.
+  // Así admite tipografías y diseños distintos sin duplicar el tiempo en todos
+  // los certificados.
+  const extractCertificateFields=text=>{
+   const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+   const voterLabel=/v[o0]ter\s*name|nombre\s+del\s+votante/i;
+   const heartLabel=/(?:v[o0]ted\s*hearts|corazones\s+votados)/i;
+   let voterRaw="";
+   for(let i=0;i<lines.length&&!voterRaw;i++){
+    const match=voterLabel.exec(lines[i]);
+    if(!match)continue;
+    const sameLine=lines[i].slice(match.index+match[0].length).replace(/^\s*[:：-]?\s*/,"").trim();
+    const nextLines=[sameLine,lines[i+1]||"",lines[i+2]||""];
+    voterRaw=nextLines.find(value=>/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/.test(value)&&!/fecha|voting|date|corazones|hearts/i.test(value))||"";
+   }
+   let heartLabelFound=false,heartCountText="";
+   for(let i=0;i<lines.length&&!heartLabelFound;i++){
+    const windowText=lines.slice(i,i+3).join(" ");
+    const label=heartLabel.exec(windowText);
+    if(!label)continue;
+    heartLabelFound=true;
+    const after=windowText.slice(label.index+label[0].length).replace(/^\s*[:=–-]?\s*/,"").replace(/[♥❤]/g,"").trim();
+    const number=after.match(/\b\d[\d.,\s\u00a0]*\b/);
+    if(number)heartCountText=number[0].trim();
+   }
+   const digits=String(heartCountText||"").replace(/[.,\s\u00a0]/g,"");
+   const count=/^\d+$/.test(digits)?Number(digits):NaN;
+   const nameMatch=voterRaw.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/);
+   return {lines,voterRaw,certificateVoterName:nameMatch?nameMatch[1].trim():null,heartLabelFound,certificateVotedHearts:count};
+  };
+  let parsedFields=extractCertificateFields(ocrText);
+  if(!parsedFields.certificateVoterName||!parsedFields.heartLabelFound||!Number.isSafeInteger(parsedFields.certificateVotedHearts)){
+   const cropTop=Math.round(canvas.height*.43),cropBottom=Math.round(canvas.height*.80);
+   const cropWidth=canvas.width,cropHeight=Math.max(1,cropBottom-cropTop);
+   const cropScale=Math.min(2,2800/cropWidth);
+   const cropCanvas=document.createElement("canvas");
+   cropCanvas.width=Math.max(1,Math.round(cropWidth*cropScale));
+   cropCanvas.height=Math.max(1,Math.round(cropHeight*cropScale));
+   const cropCtx=cropCanvas.getContext("2d",{willReadFrequently:true});
+   if(cropCtx){
+    cropCtx.filter="grayscale(1) contrast(1.5) brightness(1.08)";
+    cropCtx.drawImage(canvas,0,cropTop,cropWidth,cropHeight,0,0,cropCanvas.width,cropCanvas.height);
+    cropCtx.filter="none";
+    const cropPixels=cropCtx.getImageData(0,0,cropCanvas.width,cropCanvas.height);
+    for(let p=0;p<cropPixels.data.length;p+=4){
+     const luminance=.299*cropPixels.data[p]+.587*cropPixels.data[p+1]+.114*cropPixels.data[p+2];
+     const value=luminance>178?255:Math.max(0,luminance-12);
+     cropPixels.data[p]=value;cropPixels.data[p+1]=value;cropPixels.data[p+2]=value;
+    }
+    cropCtx.putImageData(cropPixels,0,0);
+    const fallbackResult=await tesseractWorker.recognize(cropCanvas);
+    const fallbackText=(fallbackResult.data.text||"").trim();
+    if(fallbackText){
+     const fallbackFields=extractCertificateFields(fallbackText);
+     ocrText+="\n"+fallbackText;
+     if(fallbackFields.certificateVoterName)parsedFields.certificateVoterName=fallbackFields.certificateVoterName;
+     if(fallbackFields.voterRaw)parsedFields.voterRaw=fallbackFields.voterRaw;
+     if(fallbackFields.heartLabelFound)parsedFields.heartLabelFound=true;
+     if(Number.isSafeInteger(fallbackFields.certificateVotedHearts))parsedFields.certificateVotedHearts=fallbackFields.certificateVotedHearts;
+     parsedFields.lines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+    }
    }
   }
-  const certificateVotedHearts=heartCountText?parseCertificateCount(heartCountText):NaN;
-  const voterNameMatch=voterRaw.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/);
-  const certificateVoterName=voterNameMatch?voterNameMatch[1].trim():null;
-  if(!certificateVoterName)throw new Error("No pudimos identificar el usuario que aparece encima de la cantidad de votos. Sube el certificado completo y nítido.");
-  if(!heartLabelFound||!Number.isSafeInteger(certificateVotedHearts)||certificateVotedHearts<=0)throw new Error("No pudimos leer con seguridad la cifra que aparece junto a “Corazones votados / Voted Hearts”. No se registró ningún voto. Sube una captura completa y nítida.");
+  const ocrLines=parsedFields.lines;
+  const voterRaw=parsedFields.voterRaw;
+  const certificateVoterName=parsedFields.certificateVoterName;
+  const heartLabelFound=parsedFields.heartLabelFound;
+  const certificateVotedHearts=parsedFields.certificateVotedHearts;
+  if(!certificateVoterName)throw new Error("No pudimos identificar el usuario del certificado. Comprueba que el nombre de Choeaedol esté visible y vuelve a intentarlo.");
+  if(!heartLabelFound||!Number.isSafeInteger(certificateVotedHearts)||certificateVotedHearts<=0)throw new Error("No pudimos leer con seguridad la cifra junto a “Corazones votados / Voted Hearts”. No se registró ningún voto. Intenta con una captura completa y nítida.");
 
   const memberPatterns=[["Jin",/\b(jin|kim\s*seokjin|seokjin)\b/i],["SUGA",/\b(suga|agust\s*d|yoongi|min\s*yoongi)\b/i],["j-hope",/\b(j[\s-]*hope|hoseok|jung\s*hoseok)\b/i],["RM",/\b(rm|rap\s*monster|kim\s*namjoon|namjoon)\b/i],["Jimin",/\b(jimin|park\s*jimin)\b/i],["V",/\b(v|taehyung|kim\s*taehyung)\b/i],["Jungkook",/\b(jungkook|jeon\s*jungkook)\b/i]];
   const memberLines=ocrLines.filter(line=>/vot(e|ing)|member|artist|category|for:/i.test(line));
