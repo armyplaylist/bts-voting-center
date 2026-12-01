@@ -115,39 +115,25 @@ let myFriendListing=null,friendListings=[],armyFriendsFiltered=[],armyFriendsFil
 const ARMY_FRIENDS_PAGE_SIZE=50;
 const armyFriendsList=$("armyFriendsList");
 const armyFriendsStage=document.createElement("div");
-armyFriendsStage.id="armyFriendsStage";armyFriendsStage.setAttribute("role","region");armyFriendsStage.setAttribute("aria-label","Perfiles de ARMY para intercambiar corazones");armyFriendsStage.tabIndex=0;
-armyFriendsList.parentNode.insertBefore(armyFriendsStage,armyFriendsList);armyFriendsStage.append(armyFriendsList);
-const armyFriendsPrev=document.createElement("button");armyFriendsPrev.type="button";armyFriendsPrev.id="armyFriendsPrev";armyFriendsPrev.className="army-friends-coverflow-arrow";armyFriendsPrev.textContent="‹";armyFriendsPrev.setAttribute("aria-label","Perfil anterior");
-const armyFriendsNext=document.createElement("button");armyFriendsNext.type="button";armyFriendsNext.id="armyFriendsNext";armyFriendsNext.className="army-friends-coverflow-arrow";armyFriendsNext.textContent="›";armyFriendsNext.setAttribute("aria-label","Perfil siguiente");
-const armyFriendsStatus=document.createElement("p");armyFriendsStatus.className="army-friends-coverflow-status";armyFriendsStatus.id="armyFriendsCoverflowStatus";armyFriendsStatus.setAttribute("aria-live","polite");
-armyFriendsStage.append(armyFriendsPrev,armyFriendsNext);armyFriendsStage.after(armyFriendsStatus);
-let armyFriendsActiveIndex=0,armyFriendsTouchStart=null;
+armyFriendsStage.id="armyFriendsStage";
+armyFriendsStage.setAttribute("role","region");
+armyFriendsStage.setAttribute("aria-label","Perfiles de ARMY para intercambiar corazones");
+armyFriendsStage.tabIndex=0;
+armyFriendsList.parentNode.insertBefore(armyFriendsStage,armyFriendsList);
+armyFriendsStage.append(armyFriendsList);
 function armyFriendsUpdateCoverflow(){
- const cards=[...armyFriendsList.querySelectorAll(":scope > .army-friend-card")],count=cards.length;
- if(!count){armyFriendsStage.style.height="auto";armyFriendsPrev.hidden=true;armyFriendsNext.hidden=true;armyFriendsStatus.textContent="";return;}
- armyFriendsActiveIndex=Math.max(0,Math.min(armyFriendsActiveIndex,count-1));
- cards.forEach((card,index)=>{
-  const offset=index-armyFriendsActiveIndex,distance=Math.abs(offset);
-  card.style.setProperty("--offset",String(offset));card.style.setProperty("--shift",String(offset*card.offsetWidth*.72)+"px");card.style.setProperty("--rotate",String(offset*-9)+"deg");card.style.setProperty("--scale",String(Math.max(.72,1-distance*.13)));
-  card.style.setProperty("--opacity",String(Math.max(.12,1-distance*.38)));card.style.setProperty("--blur",distance===0?"0px":Math.min(2.8,distance*1.05)+"px");
-  card.style.setProperty("--stack",String(30-distance));card.setAttribute("aria-hidden",String(distance>1));card.setAttribute("aria-current",distance===0?"true":"false");card.style.pointerEvents=distance<=1?"auto":"none";
+ const cards=[...armyFriendsList.querySelectorAll(":scope > .army-friend-card")];
+ cards.forEach(card=>{
+  card.style.removeProperty("transform");
+  card.style.removeProperty("opacity");
+  card.style.removeProperty("filter");
+  card.style.removeProperty("pointer-events");
+  card.removeAttribute("aria-hidden");
+  card.removeAttribute("aria-current");
  });
- const active=cards[armyFriendsActiveIndex];
- requestAnimationFrame(()=>{if(active?.isConnected)armyFriendsStage.style.height=Math.max(220,active.offsetHeight+12)+"px";});
- const showControls=count>1;armyFriendsPrev.hidden=!showControls;armyFriendsNext.hidden=!showControls;
- armyFriendsStatus.textContent="Perfil "+(armyFriendsActiveIndex+1)+" de "+count;
+ armyFriendsStage.style.height="auto";
 }
-function armyFriendsMoveCoverflow(direction){
- const count=armyFriendsList.querySelectorAll(":scope > .army-friend-card").length;if(count<2)return;
- armyFriendsActiveIndex=(armyFriendsActiveIndex+direction+count)%count;armyFriendsUpdateCoverflow();
-}
-armyFriendsPrev.addEventListener("click",()=>armyFriendsMoveCoverflow(-1));armyFriendsNext.addEventListener("click",()=>armyFriendsMoveCoverflow(1));
-armyFriendsStage.addEventListener("touchstart",event=>{const touch=event.touches?.[0];if(touch)armyFriendsTouchStart={x:touch.clientX,y:touch.clientY};},{passive:true});
-armyFriendsStage.addEventListener("touchend",event=>{
- if(!armyFriendsTouchStart)return;const touch=event.changedTouches?.[0],start=armyFriendsTouchStart;armyFriendsTouchStart=null;if(!touch)return;
- const dx=touch.clientX-start.x,dy=touch.clientY-start.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.15)armyFriendsMoveCoverflow(dx<0?1:-1);
-},{passive:true});
-armyFriendsStage.addEventListener("keydown",event=>{if(event.key==="ArrowLeft"){event.preventDefault();armyFriendsMoveCoverflow(-1);}if(event.key==="ArrowRight"){event.preventDefault();armyFriendsMoveCoverflow(1);}});
+function armyFriendsMoveCoverflow(){}
 window.addEventListener("resize",armyFriendsUpdateCoverflow,{passive:true});
 
 function armyFlag(code){return code&&/^[A-Z]{2}$/.test(code)?String.fromCodePoint(...code.split("").map(char=>127397+char.charCodeAt(0))):"🌐";}
