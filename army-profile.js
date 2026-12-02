@@ -818,8 +818,8 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    }
   };
   if(!certificateStructuredData.detalles_votacion.nombre_votante||
-     !/^\\d{4}-\\d{2}-\\d{2} \\(KST\\)$/.test(certificateStructuredData.detalles_votacion.fecha_votacion)||
-     !/^\\d+$/.test(certificateStructuredData.detalles_votacion.corazones_votados))
+     !/^\d{4}-\d{2}-\d{2} \(KST\)$/.test(certificateStructuredData.detalles_votacion.fecha_votacion)||
+     !/^\d+$/.test(certificateStructuredData.detalles_votacion.corazones_votados))
    throw new Error("No pudimos extraer todos los datos del certificado con seguridad. No se registró ningún voto.");
   if(certDate!==kstDate())throw new Error("El certificado indica "+certDate+", pero hoy en Corea (KST) es "+kstDate()+". Revisa que hayas seleccionado la captura del día correcto.");
   const {data:todayVoters,error:todayVotersError}=await supabase.from("army_heart_daily_logs").select("id,voter_name").eq("user_id",currentUser.id).eq("log_date",certDate);
