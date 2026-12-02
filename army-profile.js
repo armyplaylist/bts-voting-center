@@ -728,10 +728,40 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    }
    return null;
   };
-  // Busca primero en el contexto de la etiqueta y después en todo el OCR.
-  // Algunas versiones de iOS separan o deforman el año; prueba también el texto
-  // de cada línea por separado para no depender de cómo Tesseract una los renglones.
-  certDate=parseCertificateDate(dateContext)||parseCertificateDate(ocrText)||ocrLines.map(parseCertificateDate).find(Boolean)||null;
+  // Segunda pasada dedicada exclusivamente a la fecha. En la plantilla de
+  // certificado usada por CHOEAEDOL, el valor aparece en el panel derecho y puede
+  // partirse en dos líneas (por ejemplo: "2 de diciembre de" / "2026 (KST)").
+  // Ampliamos esa región y usamos PSM 6 y 7 sin tocar la lectura de corazones.
+  let dedicatedDateText="";
+  try{
+   const dateCanvas=document.createElement("canvas");
+   const left=Math.round(canvas.width*.53),top=Math.round(canvas.height*.585);
+   const width=Math.max(1,Math.round(canvas.width*.44)),height=Math.max(1,Math.round(canvas.height*.105));
+   const scaleDate=Math.min(4,3200/width);
+   dateCanvas.width=Math.max(1,Math.round(width*scaleDate));
+   dateCanvas.height=Math.max(1,Math.round(height*scaleDate));
+   const dateCtx=dateCanvas.getContext("2d",{willReadFrequently:true});
+   if(dateCtx){
+    dateCtx.imageSmoothingEnabled=true;dateCtx.imageSmoothingQuality="high";
+    dateCtx.filter="grayscale(1) contrast(1.35) brightness(1.08)";
+    dateCtx.drawImage(canvas,left,top,width,height,0,0,dateCanvas.width,dateCanvas.height);
+    dateCtx.filter="none";
+    await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÉÍÓÚÜÑáéíóúüñ0123456789() -"});
+    const dateResult=await tesseractWorker.recognize(dateCanvas);
+    dedicatedDateText=(dateResult.data.text||"").trim();
+    if(!parseCertificateDate(dedicatedDateText)){
+     await tesseractWorker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:""});
+     const lineResult=await tesseractWorker.recognize(dateCanvas);
+     dedicatedDateText+="\n"+(lineResult.data.text||"").trim();
+    }
+   }
+  }catch(dateOcrError){console.warn("No se pudo completar la lectura aislada de la fecha:",dateOcrError);}
+  finally{
+   if(typeof tesseractWorker.setParameters==="function")
+    await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
+  }
+  // Prioriza la región de fecha; después usa las lecturas generales como respaldo.
+  certDate=parseCertificateDate(dedicatedDateText)||parseCertificateDate(dateContext)||parseCertificateDate(ocrText)||ocrLines.map(parseCertificateDate).find(Boolean)||null;
   if(!certDate)throw new Error("No pudimos reconocer la fecha del certificado. El lector no pudo interpretar el día, mes y año; intenta una captura completa y nítida donde aparezca la fecha.");
   if(certDate!==kstDate())throw new Error("El certificado indica "+certDate+", pero hoy en Corea (KST) es "+kstDate()+". Revisa que hayas seleccionado la captura del día correcto.");
   const {data:todayVoters,error:todayVotersError}=await supabase.from("army_heart_daily_logs").select("id,voter_name").eq("user_id",currentUser.id).eq("log_date",certDate);
