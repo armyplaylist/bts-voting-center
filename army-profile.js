@@ -741,6 +741,41 @@ $("armyCertificate").addEventListener("change",async(event)=>{
     console.warn("El segundo lector PaddleOCR no pudo completar la lectura:",paddleError);
    }
   }
+  // Respaldo específico para el certificado pastel: el nombre está en el extremo derecho
+  // de la primera fila y puede quedar separado de "Voter Name" en el OCR general.
+  // La región se calcula proporcionalmente para soportar fotos con distintas resoluciones.
+  if(!parsedFields.certificateVoterName){
+   try{
+    const x0=Math.floor(canvas.width*.80),x1=Math.floor(canvas.width*.99);
+    const y0=Math.floor(canvas.height*.575),y1=Math.floor(canvas.height*.615);
+    const nameRowCanvas=document.createElement("canvas");
+    nameRowCanvas.width=Math.max(1,(x1-x0)*3);
+    nameRowCanvas.height=Math.max(1,(y1-y0)*3);
+    const rowCtx=nameRowCanvas.getContext("2d");
+    if(rowCtx){
+     rowCtx.imageSmoothingEnabled=true;
+     rowCtx.imageSmoothingQuality="high";
+     rowCtx.filter="grayscale(1) contrast(1.8) brightness(1.12)";
+     rowCtx.drawImage(canvas,x0,y0,x1-x0,y1-y0,0,0,nameRowCanvas.width,nameRowCanvas.height);
+     rowCtx.filter="none";
+     await tesseractWorker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-"});
+     const rowResult=await tesseractWorker.recognize(nameRowCanvas);
+     const rowText=String(rowResult.data?.text||"").trim();
+     const rowCandidate=rowText.match(/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/)?.[0]?.replace(/^@/,"");
+     if(rowCandidate&&Number(rowResult.data?.confidence??0)>=35){
+      parsedFields.voterRaw=rowCandidate;
+      parsedFields.certificateVoterName=rowCandidate;
+      ocrText+="\\n"+rowText;
+      parsedFields.lines=ocrText.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+     }
+    }
+   }catch(rowOcrError){
+    console.warn("No se pudo leer la fila derecha del certificado pastel:",rowOcrError);
+   }finally{
+    if(typeof tesseractWorker.setParameters==="function")
+     await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
+   }
+  }
   const ocrLines=parsedFields.lines;
   const voterRaw=parsedFields.voterRaw;
   const certificateVoterName=parsedFields.certificateVoterName;
