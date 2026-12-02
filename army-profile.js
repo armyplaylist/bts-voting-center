@@ -728,34 +728,45 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    }
    return null;
   };
-  // Segunda pasada dedicada exclusivamente a la fecha. En la plantilla de
-  // certificado usada por CHOEAEDOL, el valor aparece en el panel derecho y puede
-  // partirse en dos líneas (por ejemplo: "2 de diciembre de" / "2026 (KST)").
-  // Ampliamos esa región y usamos PSM 6 y 7 sin tocar la lectura de corazones.
+  // Lectura de fecha guiada por la posición real de la etiqueta detectada
+  // en la primera pasada. Evita depender de coordenadas fijas entre capturas
+  // Android/iOS, resoluciones y proporciones distintas del certificado.
   let dedicatedDateText="";
   try{
-   const dateCanvas=document.createElement("canvas");
-   const left=Math.round(canvas.width*.53),top=Math.round(canvas.height*.585);
-   const width=Math.max(1,Math.round(canvas.width*.44)),height=Math.max(1,Math.round(canvas.height*.105));
-   const scaleDate=Math.min(4,3200/width);
-   dateCanvas.width=Math.max(1,Math.round(width*scaleDate));
-   dateCanvas.height=Math.max(1,Math.round(height*scaleDate));
-   const dateCtx=dateCanvas.getContext("2d",{willReadFrequently:true});
-   if(dateCtx){
-    dateCtx.imageSmoothingEnabled=true;dateCtx.imageSmoothingQuality="high";
-    dateCtx.filter="grayscale(1) contrast(1.35) brightness(1.08)";
-    dateCtx.drawImage(canvas,left,top,width,height,0,0,dateCanvas.width,dateCanvas.height);
-    dateCtx.filter="none";
-    await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÉÍÓÚÜÑáéíóúüñ0123456789() -"});
-    const dateResult=await tesseractWorker.recognize(dateCanvas);
-    dedicatedDateText=(dateResult.data.text||"").trim();
-    if(!parseCertificateDate(dedicatedDateText)){
-     await tesseractWorker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:""});
-     const lineResult=await tesseractWorker.recognize(dateCanvas);
-     dedicatedDateText+="\n"+(lineResult.data.text||"").trim();
+   const dateWords=result.data?.words||[];
+   const dateLabelWords=dateWords.filter(word=>/^(v[o0]ting|d[a4]te|fecha|votaci[oó0]n)$/i.test(String(word.text||"").trim()));
+   if(dateLabelWords.length){
+    const label=dateLabelWords.sort((a,b)=>(a.bbox?.y0||0)-(b.bbox?.y0||0))[0];
+    const box=label.bbox;
+    if(box){
+     const lineHeight=Math.max(18,box.y1-box.y0);
+     const x0=Math.max(0,Math.floor(box.x0-canvas.width*.025));
+     const y0=Math.max(0,Math.floor(box.y0-lineHeight*.65));
+     const x1=canvas.width;
+     const y1=Math.min(canvas.height,Math.ceil(box.y1+lineHeight*4.2));
+     const cropWidth=Math.max(1,x1-x0),cropHeight=Math.max(1,y1-y0);
+     const scaleDate=Math.min(4,3200/cropWidth,1200/cropHeight);
+     const dateCanvas=document.createElement("canvas");
+     dateCanvas.width=Math.max(1,Math.round(cropWidth*scaleDate));
+     dateCanvas.height=Math.max(1,Math.round(cropHeight*scaleDate));
+     const dateCtx=dateCanvas.getContext("2d",{willReadFrequently:true});
+     if(dateCtx){
+      dateCtx.imageSmoothingEnabled=true;dateCtx.imageSmoothingQuality="high";
+      dateCtx.filter="grayscale(1) contrast(1.4) brightness(1.08)";
+      dateCtx.drawImage(canvas,x0,y0,cropWidth,cropHeight,0,0,dateCanvas.width,dateCanvas.height);
+      dateCtx.filter="none";
+      await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÉÍÓÚÜÑáéíóúüñ0123456789() -"});
+      const guidedResult=await tesseractWorker.recognize(dateCanvas);
+      dedicatedDateText=(guidedResult.data.text||"").trim();
+      if(!parseCertificateDate(dedicatedDateText)){
+       await tesseractWorker.setParameters({tessedit_pageseg_mode:"11",tessedit_char_whitelist:""});
+       const sparseResult=await tesseractWorker.recognize(dateCanvas);
+       dedicatedDateText+="\\n"+(sparseResult.data.text||"").trim();
+      }
+     }
     }
    }
-  }catch(dateOcrError){console.warn("No se pudo completar la lectura aislada de la fecha:",dateOcrError);}
+  }catch(dateOcrError){console.warn("No se pudo completar la lectura guiada de la fecha:",dateOcrError);}
   finally{
    if(typeof tesseractWorker.setParameters==="function")
     await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
@@ -763,6 +774,22 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // Prioriza la región de fecha; después usa las lecturas generales como respaldo.
   certDate=parseCertificateDate(dedicatedDateText)||parseCertificateDate(dateContext)||parseCertificateDate(ocrText)||ocrLines.map(parseCertificateDate).find(Boolean)||null;
   if(!certDate)throw new Error("No pudimos reconocer la fecha del certificado. El lector no pudo interpretar el día, mes y año; intenta una captura completa y nítida donde aparezca la fecha.");
+  // Estructura común de extracción. Los datos se validan y registran desde
+  // este objeto, sin aceptar valores introducidos manualmente por el usuario.
+  const certificateStructuredData={
+   tipo_certificado:"Certificado de votación",
+   plataforma:"CHOEAEDOL",
+   artista_o_grupo:certificateTargetMember||"BTS",
+   detalles_votacion:{
+    nombre_votante:certificateVoterName,
+    fecha_votacion:certDate+" (KST)",
+    corazones_votados:String(certificateVotedHearts)
+   }
+  };
+  if(!certificateStructuredData.detalles_votacion.nombre_votante||
+     !/^\\d{4}-\\d{2}-\\d{2} \\(KST\\)$/.test(certificateStructuredData.detalles_votacion.fecha_votacion)||
+     !/^\\d+$/.test(certificateStructuredData.detalles_votacion.corazones_votados))
+   throw new Error("No pudimos extraer todos los datos del certificado con seguridad. No se registró ningún voto.");
   if(certDate!==kstDate())throw new Error("El certificado indica "+certDate+", pero hoy en Corea (KST) es "+kstDate()+". Revisa que hayas seleccionado la captura del día correcto.");
   const {data:todayVoters,error:todayVotersError}=await supabase.from("army_heart_daily_logs").select("id,voter_name").eq("user_id",currentUser.id).eq("log_date",certDate);
   if(todayVotersError)throw todayVotersError;
