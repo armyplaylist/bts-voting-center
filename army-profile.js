@@ -590,6 +590,45 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    return {lines,voterRaw,certificateVoterName:nameMatch?nameMatch[1].trim():null,heartLabelFound,certificateVotedHearts:count};
   };
   let parsedFields=extractCertificateFields(ocrText);
+  // Segunda lectura aislada de la línea "Voted Hearts": reconoce únicamente
+  // dígitos para que el corazón decorativo no se adhiera a la cifra (p. ej. 511♥).
+  try{
+   const words=result.data?.words||[];
+   const labelWord=words.find(word=>/v[o0]ted|heart|corazones|votados/i.test(word.text||""));
+   if(labelWord?.bbox&&typeof tesseractWorker.setParameters==="function"){
+    const sameLine=words.filter(word=>
+     word.block_num===labelWord.block_num&&word.par_num===labelWord.par_num&&word.line_num===labelWord.line_num&&word.bbox
+    );
+    const y0=Math.max(0,Math.floor(Math.min(...sameLine.map(word=>word.bbox.y0))-8));
+    const y1=Math.min(canvas.height,Math.ceil(Math.max(...sameLine.map(word=>word.bbox.y1))+Math.max(12,(labelWord.bbox.y1-labelWord.bbox.y0)*0.8)));
+    if(y1>y0){
+     const numberCanvas=document.createElement("canvas");
+     numberCanvas.width=canvas.width;
+     numberCanvas.height=y1-y0;
+     const numberCtx=numberCanvas.getContext("2d");
+     if(numberCtx){
+      numberCtx.drawImage(canvas,0,y0,canvas.width,y1-y0,0,0,canvas.width,y1-y0);
+      await tesseractWorker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"0123456789"});
+      const numberResult=await tesseractWorker.recognize(numberCanvas);
+      const numericCandidates=(numberResult.data.text||"").match(/\d{2,}/g)||[];
+      const isolatedNumber=numericCandidates.sort((a,b)=>b.length-a.length)[0];
+      if(isolatedNumber){
+       const isolatedCount=Number(isolatedNumber);
+       if(Number.isSafeInteger(isolatedCount)&&isolatedCount>0&&
+          (!Number.isSafeInteger(parsedFields.certificateVotedHearts)||isolatedNumber.length>=String(parsedFields.certificateVotedHearts).length)){
+        parsedFields.certificateVotedHearts=isolatedCount;
+        parsedFields.heartLabelFound=true;
+       }
+      }
+     }
+    }
+   }
+  }catch(_){}
+  finally{
+   if(typeof tesseractWorker.setParameters==="function"){
+    await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
+   }
+  }
   if(!parsedFields.certificateVoterName||!parsedFields.heartLabelFound||!Number.isSafeInteger(parsedFields.certificateVotedHearts)){
    const cropTop=Math.round(canvas.height*.43),cropBottom=Math.round(canvas.height*.80);
    const cropWidth=canvas.width,cropHeight=Math.max(1,cropBottom-cropTop);
