@@ -590,6 +590,51 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    return {lines,voterRaw,certificateVoterName:nameMatch?nameMatch[1].trim():null,heartLabelFound,certificateVotedHearts:count};
   };
   let parsedFields=extractCertificateFields(ocrText);
+  // Respaldo para certificados CHOEAEDOL con el nombre alineado a la derecha
+  // de la etiqueta "Voter Name" (diseño pastel/filas). No acepta nombres manuales.
+  if(!parsedFields.certificateVoterName){
+   try{
+    const words=result.data?.words||[];
+    const voterWord=words.find(word=>/^(?:v[o0]ter|voter)$/i.test(String(word.text||"").trim())&&word.bbox);
+    const nameWord=voterWord&&words.find(word=>/^(?:n[a4]me|name)$/i.test(String(word.text||"").trim())&&word.bbox&&word.block_num===voterWord.block_num&&word.par_num===voterWord.par_num&&word.line_num===voterWord.line_num);
+    const labelBox=voterWord?.bbox&&nameWord?.bbox?{
+     x0:Math.min(voterWord.bbox.x0,nameWord.bbox.x0),
+     x1:Math.max(voterWord.bbox.x1,nameWord.bbox.x1),
+     y0:Math.min(voterWord.bbox.y0,nameWord.bbox.y0),
+     y1:Math.max(voterWord.bbox.y1,nameWord.bbox.y1)
+    }:voterWord?.bbox;
+    if(labelBox){
+     const lineHeight=Math.max(18,labelBox.y1-labelBox.y0);
+     const x0=Math.max(0,Math.floor(Math.max(labelBox.x1+8,canvas.width*.48)));
+     const y0=Math.max(0,Math.floor(labelBox.y0-lineHeight*.45));
+     const y1=Math.min(canvas.height,Math.ceil(labelBox.y1+lineHeight*1.65));
+     if(canvas.width-x0>30&&y1-y0>8){
+      const nameCanvas=document.createElement("canvas");
+      const scale=Math.min(5,1800/(canvas.width-x0),400/(y1-y0));
+      nameCanvas.width=Math.max(1,Math.round((canvas.width-x0)*scale));
+      nameCanvas.height=Math.max(1,Math.round((y1-y0)*scale));
+      const nameCtx=nameCanvas.getContext("2d");
+      if(nameCtx){
+       nameCtx.imageSmoothingEnabled=true;nameCtx.imageSmoothingQuality="high";
+       nameCtx.filter="grayscale(1) contrast(1.65) brightness(1.12)";
+       nameCtx.drawImage(canvas,x0,y0,canvas.width-x0,y1-y0,0,0,nameCanvas.width,nameCanvas.height);
+       nameCtx.filter="none";
+       await tesseractWorker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-"});
+       const nameResult=await tesseractWorker.recognize(nameCanvas);
+       const candidate=(nameResult.data.text||"").trim().match(/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/)?.[0]?.replace(/^@/,"").replace(/[._-]+$/,"");
+       if(candidate){
+        parsedFields.voterRaw=candidate;
+        parsedFields.certificateVoterName=candidate;
+       }
+      }
+     }
+    }
+   }catch(nameOcrError){console.warn("No se pudo completar la lectura guiada del usuario:",nameOcrError);}
+   finally{
+    if(typeof tesseractWorker.setParameters==="function")
+     await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
+   }
+  }
   // Segunda lectura aislada de la línea "Voted Hearts": reconoce únicamente
   // dígitos para que el corazón decorativo no se adhiera a la cifra (p. ej. 511♥).
   try{
