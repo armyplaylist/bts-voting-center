@@ -722,7 +722,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
     }
     const paddleResults=await paddleOcrWorker.predict(canvas);
     const paddleItems=paddleResults?.[0]?.items||[];
-    const paddleText=paddleItems.map(item=>String(item.text||"").trim()).filter(Boolean).join("\\n");
+    const paddleText=paddleItems.map(item=>String(item.text||"").trim()).filter(Boolean).join("\n");
     if(paddleText){
      const paddleFields=extractCertificateFields(paddleText);
      // Exige que el texto del usuario tenga confianza suficiente; nunca se inventa ni se corrige el nombre.
@@ -733,8 +733,8 @@ $("armyCertificate").addEventListener("change",async(event)=>{
      if(paddleFields.certificateVoterName&&confidence>=0.65){
       parsedFields.voterRaw=paddleFields.voterRaw;
       parsedFields.certificateVoterName=paddleFields.certificateVoterName;
-      ocrText+="\\n"+paddleText;
-      parsedFields.lines=ocrText.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+      ocrText+="\n"+paddleText;
+      parsedFields.lines=ocrText.split(/\\r?\n/).map(line=>line.trim()).filter(Boolean);
      }
     }
    }catch(paddleError){
