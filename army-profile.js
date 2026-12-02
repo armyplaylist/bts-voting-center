@@ -685,7 +685,10 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const dateContext=dateLineIndex>=0?ocrLines.slice(dateLineIndex,dateLineIndex+7).join(" "):ocrText;
   const normalizeDateText=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
    .replace(/\b(?:kst|utc[+-]?\d*)\b/g," ")
+   // Corrige confusiones habituales del OCR dentro del año: 2O26 / 2o26 -> 2026.
+   .replace(/\b2[o]([0-9]{2})\b/g,"20$1")
    .replace(/(?<=\d)[o](?=\d)/g,"0")
+   .replace(/\b(20\d)[o]\b/g,"$10")
    .replace(/[,./_()\-]+/g," ").replace(/\s+/g," ").trim();
   const monthNames="january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec|enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|junio|jun|julio|jul|agosto|ago|septiembre|setiembre|sept|sep|octubre|oct|noviembre|nov|diciembre|dic";
   const validDateParts=(year,month,day)=>{
@@ -707,8 +710,11 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    }
    return null;
   };
-  certDate=parseCertificateDate(dateContext)||parseCertificateDate(ocrText);
-  if(!certDate)throw new Error("No pudimos reconocer la fecha del certificado. Asegúrate de que la fecha completa esté visible y vuelve a subir la imagen.");
+  // Busca primero en el contexto de la etiqueta y después en todo el OCR.
+  // Algunas versiones de iOS separan o deforman el año; prueba también el texto
+  // de cada línea por separado para no depender de cómo Tesseract una los renglones.
+  certDate=parseCertificateDate(dateContext)||parseCertificateDate(ocrText)||ocrLines.map(parseCertificateDate).find(Boolean)||null;
+  if(!certDate)throw new Error("No pudimos reconocer la fecha del certificado. El lector no pudo interpretar el día, mes y año; intenta una captura completa y nítida donde aparezca la fecha.");
   if(certDate!==kstDate())throw new Error("El certificado indica "+certDate+", pero hoy en Corea (KST) es "+kstDate()+". Revisa que hayas seleccionado la captura del día correcto.");
   const {data:todayVoters,error:todayVotersError}=await supabase.from("army_heart_daily_logs").select("id,voter_name").eq("user_id",currentUser.id).eq("log_date",certDate);
   if(todayVotersError)throw todayVotersError;
