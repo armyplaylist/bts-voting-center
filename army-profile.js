@@ -696,7 +696,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    const normalized=normalizeDateText(value);
    const named=new RegExp("\\b("+monthNames+")\\s+(\\d{1,2})\\s+(20\\d{2})\\b|\\b(\\d{1,2})\\s+(?:de\\s+)?("+monthNames+")(?:\\s+de)?\\s+(20\\d{2})\\b","i").exec(normalized);
    if(named){
-    const month=Number(months[named[1]||named[5]]);
+    const month=Number(months[named[1]||named[5]]||({abr:"04",ago:"08",dic:"12"}[named[1]||named[5]]));
     const day=Number(named[2]||named[4]),year=Number(named[3]||named[6]);
     if(month&&validDateParts(year,month,day))return String(year).padStart(4,"0")+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
    }
