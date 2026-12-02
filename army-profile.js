@@ -679,30 +679,37 @@ $("armyCertificate").addEventListener("change",async(event)=>{
 
   const months={january:"01",jan:"01",february:"02",feb:"02",march:"03",mar:"03",april:"04",apr:"04",may:"05",june:"06",jun:"06",july:"07",jul:"07",august:"08",aug:"08",september:"09",sep:"09",sept:"09",october:"10",oct:"10",november:"11",nov:"11",december:"12",dec:"12",enero:"01",ene:"01",febrero:"02",marzo:"03",abril:"04",mayo:"05",junio:"06",julio:"07",agosto:"08",septiembre:"09",setiembre:"09",octubre:"10",noviembre:"11",diciembre:"12"};
   let certDate=null;
-  // Admite etiquetas en inglés y español. En algunos certificados de iOS la fecha queda
-  // debajo de "Fecha de votación", separada en dos líneas por el OCR.
+  // Lee la fecha junto a su etiqueta y tolera saltos de línea típicos del OCR de iPhone.
+  // La comparación final sigue usando exclusivamente el día de Corea (KST).
   const dateLineIndex=ocrLines.findIndex(line=>/v[o0]ting[\s:._-]*d[a4]te|fecha[\s:._-]*(?:de[\s_-]*)?votaci[oó0]n|\bfecha\b|v[o0]ting/i.test(line));
-  const dateContext=dateLineIndex>=0?ocrLines.slice(dateLineIndex,dateLineIndex+5).join(" "):ocrText;
-  // Normaliza tildes, saltos de línea y la etiqueta KST antes de interpretar la fecha.
-  const normalizeDateText=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\b(?:kst|utc[+-]?\d*)\b/g," ").replace(/[,./_-]+/g," ").replace(/\s+/g," ").trim();
-  const monthNames="january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec|enero|ene|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre";
+  const dateContext=dateLineIndex>=0?ocrLines.slice(dateLineIndex,dateLineIndex+7).join(" "):ocrText;
+  const normalizeDateText=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+   .replace(/\b(?:kst|utc[+-]?\d*)\b/g," ")
+   .replace(/(?<=\d)[o](?=\d)/g,"0")
+   .replace(/[,./_()\-]+/g," ").replace(/\s+/g," ").trim();
+  const monthNames="january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec|enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|junio|jun|julio|jul|agosto|ago|septiembre|setiembre|sept|sep|octubre|oct|noviembre|nov|diciembre|dic";
+  const validDateParts=(year,month,day)=>{
+   const date=new Date(Date.UTC(year,month-1,day));
+   return date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day;
+  };
   const parseCertificateDate=value=>{
    const normalized=normalizeDateText(value);
    const named=new RegExp("\\b("+monthNames+")\\s+(\\d{1,2})\\s+(20\\d{2})\\b|\\b(\\d{1,2})\\s+(?:de\\s+)?("+monthNames+")(?:\\s+de)?\\s+(20\\d{2})\\b","i").exec(normalized);
    if(named){
-    const month=months[(named[1]||named[5]).toLowerCase()];
+    const month=Number(months[named[1]||named[5]]);
     const day=Number(named[2]||named[4]),year=Number(named[3]||named[6]);
-    if(month&&day>=1&&day<=31)return String(year).padStart(4,"0")+"-"+month+"-"+String(day).padStart(2,"0");
+    if(month&&validDateParts(year,month,day))return String(year).padStart(4,"0")+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
    }
    const numeric=/\b(20\d{2})\s+(\d{1,2})\s+(\d{1,2})\b|\b(\d{1,2})\s+(\d{1,2})\s+(20\d{2})\b/.exec(normalized);
    if(numeric){
     const year=Number(numeric[1]||numeric[6]),month=Number(numeric[2]||numeric[4]),day=Number(numeric[3]||numeric[5]);
-    if(month>=1&&month<=12&&day>=1&&day<=31)return String(year).padStart(4,"0")+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+    if(month>=1&&month<=12&&validDateParts(year,month,day))return String(year).padStart(4,"0")+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
    }
    return null;
   };
   certDate=parseCertificateDate(dateContext)||parseCertificateDate(ocrText);
-  if(!certDate||certDate!==kstDate())throw new Error("La fecha del certificado debe ser la fecha de hoy en Corea (KST): "+kstDate()+".");
+  if(!certDate)throw new Error("No pudimos reconocer la fecha del certificado. Asegúrate de que la fecha completa esté visible y vuelve a subir la imagen.");
+  if(certDate!==kstDate())throw new Error("El certificado indica "+certDate+", pero hoy en Corea (KST) es "+kstDate()+". Revisa que hayas seleccionado la captura del día correcto.");
   const {data:todayVoters,error:todayVotersError}=await supabase.from("army_heart_daily_logs").select("id,voter_name").eq("user_id",currentUser.id).eq("log_date",certDate);
   if(todayVotersError)throw todayVotersError;
   const sameVoterRecord=(todayVoters||[]).find(x=>(x.voter_name||"").trim().toLowerCase()===certificateVoterName.toLowerCase());
