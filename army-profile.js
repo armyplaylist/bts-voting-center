@@ -771,8 +771,39 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    if(typeof tesseractWorker.setParameters==="function")
     await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
   }
-  // Prioriza la región de fecha; después usa las lecturas generales como respaldo.
-  certDate=parseCertificateDate(dedicatedDateText)||parseCertificateDate(dateContext)||parseCertificateDate(ocrText)||ocrLines.map(parseCertificateDate).find(Boolean)||null;
+  // Respaldo independiente: la lectura guiada anterior depende de que Tesseract
+  // detecte la etiqueta. Esta pasada busca texto disperso en el panel derecho y
+  // en la imagen completa, incluso cuando la etiqueta está ausente o mal leída.
+  let sparseDateText="";
+  try{
+   const regions=[
+    {x:Math.floor(canvas.width*.38),y:Math.floor(canvas.height*.28),w:Math.ceil(canvas.width*.60),h:Math.ceil(canvas.height*.58)},
+    {x:0,y:0,w:canvas.width,h:canvas.height}
+   ];
+   await tesseractWorker.setParameters({tessedit_pageseg_mode:"11",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÉÍÓÚÜÑáéíóúüñ0123456789年年月日() -"});
+   for(const region of regions){
+    const scale=Math.min(3,3200/region.w,1800/region.h);
+    const passCanvas=document.createElement("canvas");
+    passCanvas.width=Math.max(1,Math.round(region.w*scale));
+    passCanvas.height=Math.max(1,Math.round(region.h*scale));
+    const passCtx=passCanvas.getContext("2d",{willReadFrequently:true});
+    if(!passCtx)continue;
+    passCtx.imageSmoothingEnabled=true;passCtx.imageSmoothingQuality="high";
+    passCtx.filter="grayscale(1) contrast(1.55) brightness(1.12)";
+    passCtx.drawImage(canvas,region.x,region.y,region.w,region.h,0,0,passCanvas.width,passCanvas.height);
+    passCtx.filter="none";
+    const passResult=await tesseractWorker.recognize(passCanvas);
+    const passText=(passResult.data.text||"").trim();
+    if(passText)sparseDateText+="\\n"+passText;
+    if(parseCertificateDate(passText))break;
+   }
+  }catch(sparseDateError){console.warn("Falló la pasada OCR adicional de fecha:",sparseDateError);}
+  finally{
+   if(typeof tesseractWorker.setParameters==="function")
+    await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
+  }
+  // Prioriza cualquier lectura de fecha; mantiene como último respaldo el texto general.
+  certDate=parseCertificateDate(dedicatedDateText)||parseCertificateDate(sparseDateText)||parseCertificateDate(dateContext)||parseCertificateDate(ocrText)||ocrLines.map(parseCertificateDate).find(Boolean)||null;
   if(!certDate)throw new Error("No pudimos reconocer la fecha del certificado. El lector no pudo interpretar el día, mes y año; intenta una captura completa y nítida donde aparezca la fecha.");
   // Estructura común de extracción. Los datos se validan y registran desde
   // este objeto, sin aceptar valores introducidos manualmente por el usuario.
