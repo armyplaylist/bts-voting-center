@@ -734,7 +734,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
       parsedFields.voterRaw=paddleFields.voterRaw;
       parsedFields.certificateVoterName=paddleFields.certificateVoterName;
       ocrText+="\n"+paddleText;
-      parsedFields.lines=ocrText.split(/\\r?\n/).map(line=>line.trim()).filter(Boolean);
+      parsedFields.lines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
      }
     }
    }catch(paddleError){
