@@ -685,28 +685,46 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const dateContext=dateLineIndex>=0?ocrLines.slice(dateLineIndex,dateLineIndex+7).join(" "):ocrText;
   const normalizeDateText=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
    .replace(/\b(?:kst|utc[+-]?\d*)\b/g," ")
-   // Corrige confusiones habituales del OCR dentro del año: 2O26 / 2o26 -> 2026.
+   // Admite ordinales ingleses (2nd, 1st, 3rd, 4th) y ruido OCR habitual.
+   .replace(/\b(\d{1,2})(?:st|nd|rd|th)\b/g,"$1")
    .replace(/\b2[o]([0-9]{2})\b/g,"20$1")
    .replace(/(?<=\d)[o](?=\d)/g,"0")
    .replace(/\b(20\d)[o]\b/g,"$10")
    .replace(/[,./_()\-]+/g," ").replace(/\s+/g," ").trim();
-  const monthNames="january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec|enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|junio|jun|julio|jul|agosto|ago|septiembre|setiembre|sept|sep|octubre|oct|noviembre|nov|diciembre|dic";
+  const monthNames="january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec|enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|may|junio|jun|julio|jul|agosto|ago|septiembre|setiembre|sept|sep|octubre|oct|noviembre|nov|diciembre|dic|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro";
   const validDateParts=(year,month,day)=>{
    const date=new Date(Date.UTC(year,month-1,day));
-   return date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day;
+   return year>=2000&&year<=2100&&date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day;
   };
+  const formatDate=(year,month,day)=>String(year).padStart(4,"0")+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
   const parseCertificateDate=value=>{
-   const normalized=normalizeDateText(value);
+   const raw=String(value||"");
+   // Formatos coreanos/chinos: 2026年12月02日 (también acepta separadores).
+   const eastAsian=/(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日?/.exec(raw);
+   if(eastAsian){const y=+eastAsian[1],m=+eastAsian[2],d=+eastAsian[3];if(validDateParts(y,m,d))return formatDate(y,m,d);}
+   const normalized=normalizeDateText(raw);
+   // Formatos compactos YYYYMMDD y YYYYMMDD con espacios añadidos por OCR.
+   const compact=/\b(20\d{2})(\d{2})(\d{2})\b/.exec(normalized);
+   if(compact){const y=+compact[1],m=+compact[2],d=+compact[3];if(validDateParts(y,m,d))return formatDate(y,m,d);}
+   // Mes escrito: December 2, 2026 / 2 de diciembre de 2026 / 2 dic 2026.
    const named=new RegExp("\\b("+monthNames+")\\s+(\\d{1,2})\\s+(20\\d{2})\\b|\\b(\\d{1,2})\\s+(?:de\\s+)?("+monthNames+")(?:\\s+de)?\\s+(20\\d{2})\\b","i").exec(normalized);
    if(named){
-    const month=Number(months[named[1]||named[5]]||({abr:"04",ago:"08",dic:"12"}[named[1]||named[5]]));
+    const monthName=named[1]||named[5];
+    const month=Number(months[monthName]||({abr:"04",ago:"08",dic:"12",janeiro:"01",fevereiro:"02",marco:"03",maio:"05",junho:"06",julho:"07",setembro:"09",outubro:"10",dezembro:"12"}[monthName]));
     const day=Number(named[2]||named[4]),year=Number(named[3]||named[6]);
-    if(month&&validDateParts(year,month,day))return String(year).padStart(4,"0")+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+    if(month&&validDateParts(year,month,day))return formatDate(year,month,day);
    }
-   const numeric=/\b(20\d{2})\s+(\d{1,2})\s+(\d{1,2})\b|\b(\d{1,2})\s+(\d{1,2})\s+(20\d{2})\b/.exec(normalized);
-   if(numeric){
-    const year=Number(numeric[1]||numeric[6]),month=Number(numeric[2]||numeric[4]),day=Number(numeric[3]||numeric[5]);
-    if(month>=1&&month<=12&&validDateParts(year,month,day))return String(year).padStart(4,"0")+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+   // ISO y-m-d / y.m.d, y/m/d; también DD-MM-YYYY y MM-DD-YYYY.
+   const yearFirst=/\b(20\d{2})\s+(\d{1,2})\s+(\d{1,2})\b/.exec(normalized);
+   if(yearFirst){const y=+yearFirst[1],m=+yearFirst[2],d=+yearFirst[3];if(validDateParts(y,m,d))return formatDate(y,m,d);}
+   const dayMonthYear=/\b(\d{1,2})\s+(\d{1,2})\s+(20\d{2})\b/.exec(normalized);
+   if(dayMonthYear){
+    const a=+dayMonthYear[1],b=+dayMonthYear[2],y=+dayMonthYear[3];
+    // Si solo una interpretación es posible, se usa. Si ambas son posibles,
+    // se rechaza por ambigüedad para no aprobar accidentalmente otro día.
+    const dmy=validDateParts(y,b,a),mdy=validDateParts(y,a,b);
+    if(dmy&&!mdy)return formatDate(y,b,a);
+    if(mdy&&!dmy)return formatDate(y,a,b);
    }
    return null;
   };
