@@ -15,6 +15,85 @@ function kstDate(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/S
 function prettyKstDate(date){return new Intl.DateTimeFormat("es-MX",{timeZone:"Asia/Seoul",day:"numeric",month:"long",year:"numeric"}).format(new Date(date+"T12:00:00+09:00"));}
 function message(id,text,type=""){const el=$(id);el.textContent=text;el.className=(el.id==="armyVerifyStatus"?"army-verify-status":"army-message")+(type?" "+type:"");}
 function setAuthMode(loading){$("armyLoginButton").disabled=loading;$("armySignupButton").disabled=loading;}
+
+const RECOVERY_ADMIN_ID = "31c9e76f-a950-441a-b094-dd194a3be530";
+function recoveryMessage(node, text, ok=false){node.textContent=text;node.style.color=ok?"#28734b":"#a52c43";}
+function initPasswordRecoveryUI(){
+ const actions=authForm.querySelector(".army-actions");
+ if(!actions || $("armyForgotPasswordButton")) return;
+ const forgot=document.createElement("button");
+ forgot.type="button";forgot.id="armyForgotPasswordButton";forgot.className="btn secondary";
+ forgot.textContent="¿Olvidaste tu contraseña?";
+ actions.append(forgot);
+
+ const section=document.createElement("section");
+ section.id="armyPasswordRecoveryBox";section.className="army-panel";
+ section.hidden=true;
+ section.style.cssText="margin-top:14px;padding:16px;border:1px solid #e6dfea;background:#fff;border-radius:8px";
+ const heading=document.createElement("h3");heading.textContent="Recuperar contraseña";
+ const description=document.createElement("p");description.textContent="Escribe tu usuario, el código de 8 dígitos que te proporcionó la administradora y una contraseña nueva.";
+ const form=document.createElement("form");form.id="armyPasswordRecoveryForm";form.className="army-form";
+ const makeField=(labelText,id,type,placeholder)=>{const label=document.createElement("label");label.textContent=labelText;const input=document.createElement("input");input.id=id;input.type=type;input.required=true;input.placeholder=placeholder;input.autocomplete=type==="password"?"new-password":"off";if(type==="password")input.minLength=8;label.append(input);form.append(label);return input;};
+ makeField("Nombre de usuario","armyRecoveryUsername","text","Tu usuario de BTS VOTING CENTER");
+ const codeInput=makeField("Código de recuperación","armyRecoveryCode","text","8 dígitos");codeInput.inputMode="numeric";codeInput.maxLength=8;codeInput.pattern="[0-9]{8}";
+ makeField("Nueva contraseña","armyRecoveryNewPassword","password","Mínimo 8 caracteres");
+ const submit=document.createElement("button");submit.type="submit";submit.className="btn";submit.textContent="Restablecer contraseña";form.append(submit);
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="btn secondary";cancel.textContent="Cancelar";cancel.style.marginLeft="8px";
+ const status=document.createElement("p");status.className="army-message";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+ section.append(heading,description,form,cancel,status);
+ authBox.append(section);
+ forgot.addEventListener("click",()=>{section.hidden=false;form.reset();status.textContent="";});
+ cancel.addEventListener("click",()=>{section.hidden=true;});
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();submit.disabled=true;status.textContent="Verificando código…";
+  try{
+   const {data,error}=await supabase.functions.invoke("army-password-recovery",{body:{
+    action:"redeem",username:$("armyRecoveryUsername").value.trim(),
+    code:$("armyRecoveryCode").value.trim(),password:$("armyRecoveryNewPassword").value
+   }});
+   if(error)throw new Error(data?.error||error.message||"No se pudo restablecer la contraseña.");
+   if(!data?.ok)throw new Error(data?.error||"No se pudo restablecer la contraseña.");
+   recoveryMessage(status,"Contraseña actualizada. Ya puedes iniciar sesión con tu nueva contraseña.",true);
+   form.reset();
+  }catch(error){recoveryMessage(status,error.message||"No se pudo restablecer la contraseña.");}
+  finally{submit.disabled=false;}
+ });
+}
+function renderPasswordRecoveryAdmin(){
+ if(!currentUser || currentUser.id!==RECOVERY_ADMIN_ID || $("armyRecoveryAdminPanel"))return;
+ const panel=document.createElement("section");panel.id="armyRecoveryAdminPanel";panel.className="army-panel";
+ panel.style.cssText="margin:16px 0;padding:18px;border:1px solid #d9c9eb;background:#fbf8ff;border-radius:10px";
+ const heading=document.createElement("h3");heading.textContent="Administración · Recuperar cuentas";
+ const note=document.createElement("p");note.textContent="Genera un código solo después de verificar que la persona es propietaria de la cuenta. El código vence en 30 minutos y solo se puede usar una vez.";
+ const label=document.createElement("label");label.textContent="Usuario que necesita recuperar su contraseña";
+ const input=document.createElement("input");input.id="armyRecoveryTargetUsername";input.type="text";input.required=true;input.minLength=3;input.maxLength=20;input.placeholder="Nombre de usuario";input.style.cssText="display:block;width:100%;padding:11px;margin-top:7px;border:1px solid #d9c8ef;border-radius:5px";
+ label.append(input);
+ const button=document.createElement("button");button.type="button";button.className="btn";button.textContent="Generar código";
+ const output=document.createElement("p");output.id="armyRecoveryAdminStatus";output.className="army-message";output.setAttribute("role","status");
+ const codeDisplay=document.createElement("p");codeDisplay.id="armyRecoveryGeneratedCode";codeDisplay.style.cssText="font-size:1.4rem;font-weight:900;letter-spacing:.16em;word-break:break-word";
+ const copy=document.createElement("button");copy.type="button";copy.className="btn secondary";copy.textContent="Copiar código";copy.hidden=true;
+ panel.append(heading,note,label,button,output,codeDisplay,copy);
+ dashboard.insertBefore(panel,dashboard.firstChild);
+ button.addEventListener("click",async()=>{
+  const username=input.value.trim();if(!username){recoveryMessage(output,"Escribe el nombre de usuario.");return;}
+  button.disabled=true;codeDisplay.textContent="";copy.hidden=true;output.textContent="Generando código…";
+  try{
+   const {data,error}=await supabase.functions.invoke("army-password-recovery",{body:{action:"generate",username}});
+   if(error)throw new Error(data?.error||error.message||"No se pudo generar el código.");
+   if(!data?.ok||!data?.code)throw new Error(data?.error||"No se pudo generar el código.");
+   codeDisplay.textContent=data.code;
+   recoveryMessage(output,"Código para @"+data.username+". Vence en 30 minutos; compártelo directamente con esa persona.",true);
+   copy.hidden=false;
+  }catch(error){recoveryMessage(output,error.message||"No se pudo generar el código.");}
+  finally{button.disabled=false;}
+ });
+ copy.addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(codeDisplay.textContent);copy.textContent="¡Copiado!";}
+  catch(_){recoveryMessage(output,"No se pudo copiar automáticamente. Puedes seleccionar el código y copiarlo.");}
+ });
+}
+initPasswordRecoveryUI();
+
 let armyGlobeInstance=null, armyGlobeReady=false;
 function fillCountryOptions(){
  const select=$("armyCountrySelect");
@@ -324,6 +403,7 @@ async function loadProfile(){
  if(uErr) throw uErr;
  if(pErr) throw pErr;
  currentUsername=usernameRow.username;
+ renderPasswordRecoveryAdmin();
  // No intentar crear el perfil durante el inicio de sesión: algunas cuentas
  // ya tienen su fila creada y el upsert puede ser rechazado por RLS.
  // El panel puede abrirse con valores predeterminados y cargar el historial aparte.
