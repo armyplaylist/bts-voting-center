@@ -759,7 +759,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   };
   let parsedFields=extractCertificateFields(ocrText);
   const usernameCandidate=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
-  if(usernameCandidate&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(usernameCandidate.toUpperCase())){
+  if(!parsedFields.certificateVoterName&&usernameCandidate&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(usernameCandidate.toUpperCase())){
    parsedFields.voterRaw=usernameCandidate;
    parsedFields.certificateVoterName=usernameCandidate;
   }
@@ -767,7 +767,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const heartNumbers=(heartsText.replace(/[♥❤]/g,"").match(/\d[\d.,\s\u00a0]*/g)||[])
    .map(value=>value.replace(/[.,\s\u00a0]/g,"")).filter(value=>/^\d+$/.test(value));
   const isolatedHeartCount=heartNumbers.length?Number(heartNumbers[heartNumbers.length-1]):NaN;
-  if(Number.isSafeInteger(isolatedHeartCount)&&isolatedHeartCount>0){
+  if((!Number.isSafeInteger(parsedFields.certificateVotedHearts)||parsedFields.certificateVotedHearts<=0)&&Number.isSafeInteger(isolatedHeartCount)&&isolatedHeartCount>0){
    parsedFields.heartLabelFound=true;
    parsedFields.certificateVotedHearts=isolatedHeartCount;
   }
