@@ -590,13 +590,17 @@ $("armyCertificate").addEventListener("change",async(event)=>{
  if(certificateOcrRunActive){message("armyVerifyStatus","Ya hay una lectura en curso. Espera a que termine.","error");return;}
  try{if(!(await requireArmyCountryForCertificate())){clear();return;}}catch(countryError){message("armyVerifyStatus",countryError.message||"No se pudo comprobar el país de tu perfil. Intenta de nuevo.","error");clear();return;}
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){message("armyVerifyStatus","Formato no admitido. Usa JPG, PNG o WEBP de máximo 8 MB.","error");clear();return;}
- // Usuario manual de Choeaedol (opcional): si se escribe, el lector solo
+ // Usuario de Choeaedol obligatorio: con el nombre escrito, el lector solo
  // verifica los votos y la fecha del certificado de cada día; el nombre ya
- // no se lee de la imagen. Si está vacío, se usa el guardado en Friends.
+ // no se lee de la imagen y el escaneo es más rápido. Se recuerda en este
+ // navegador y, si está vacío, se usa el guardado en Friends.
  const manualChoeaedolInput=$("armyManualChoeaedol");
+ if(manualChoeaedolInput&&!manualChoeaedolInput.value){try{manualChoeaedolInput.value=localStorage.getItem("armyManualChoeaedol")||"";}catch(storageError){}}
  let manualChoeaedolName=(manualChoeaedolInput?.value||"").trim();
  if(!manualChoeaedolName){manualChoeaedolName=($("armyFriendsChoeaedol")?.value||"").trim();if(manualChoeaedolInput&&manualChoeaedolName)manualChoeaedolInput.value=manualChoeaedolName;}
- if(manualChoeaedolName&&!/^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$/.test(manualChoeaedolName)){message("armyVerifyStatus","Escribe un usuario de Choeaedol válido (3 a 20 caracteres: letras, números, punto, guion o guion bajo).","error");clear();return;}
+ if(!manualChoeaedolName){message("armyVerifyStatus","Escribe tu usuario de Choeaedol para verificar el certificado. Así el lector solo tiene que leer los votos y la fecha.","error");clear();return;}
+ if(!/^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$/.test(manualChoeaedolName)){message("armyVerifyStatus","Escribe un usuario de Choeaedol válido (3 a 20 caracteres: letras, números, punto, guion o guion bajo).","error");clear();return;}
+ try{localStorage.setItem("armyManualChoeaedol",manualChoeaedolName);}catch(storageError){}
  certificateOcrRunActive=true;input.disabled=true;
  message("armyVerifyStatus","Leyendo certificado…");
  const readingPanelId="armyCertificateReadingFields";

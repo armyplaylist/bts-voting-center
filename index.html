@@ -229,9 +229,9 @@
    <p>Sube tu certificado del día.</p>
    <p class="army-muted" role="note">Si tu certificado no se puede enviar, puede deberse a que utiliza una tipografía (font) diferente de la predeterminada de tu dispositivo y el lector no logra reconocerla, o a que corresponde al día anterior. Solo se aceptan certificados de la fecha actual en Corea (KST).</p>
    <label class="army-upload" for="armyCertificate"><span>＋</span><strong>Seleccionar certificado</strong><small>JPG, PNG o WEBP · No se almacena</small><input id="armyCertificate" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Subir certificado de Choeaedol"></label>
-   <label for="armyManualChoeaedol">Tu usuario de Choeaedol (opcional)</label>
-   <input id="armyManualChoeaedol" maxlength="20" placeholder="Ej. ROMI7" aria-label="Tu usuario de Choeaedol">
-   <small class="army-muted">Si lo escribes, el lector solo verifica los votos y la fecha del certificado de cada día. Si lo dejas vacío, el lector también intenta leer el usuario de la imagen.</small>
+   <label for="armyManualChoeaedol">Tu usuario de Choeaedol</label>
+   <input id="armyManualChoeaedol" maxlength="20" required placeholder="Ej. ROMI7" aria-label="Tu usuario de Choeaedol">
+   <small class="army-muted">Es obligatorio: con tu usuario escrito, el lector solo verifica los votos y la fecha del certificado de cada día, y el escaneo es más rápido. Se recuerda en este navegador.</small>
    <div class="army-block" id="armyDailyBlock" hidden>
     <div class="army-daily-target"><label for="armyVotedHeartsInput">Votos según tu certificado</label><output id="armyVotedHeartsInput" class="army-voted-hearts-readonly" aria-live="polite">—</output><small id="armyVotedHeartsHelp">Revisa que la cantidad coincida con “Corazones votados”. Puedes corregirla antes de confirmar.</small></div>
     <form id="armyDailyForm">
