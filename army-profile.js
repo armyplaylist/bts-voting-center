@@ -592,6 +592,28 @@ $("armyCertificate").addEventListener("change",async(event)=>{
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){message("armyVerifyStatus","Formato no admitido. Usa JPG, PNG o WEBP de máximo 8 MB.","error");clear();return;}
  certificateOcrRunActive=true;input.disabled=true;
  message("armyVerifyStatus","Leyendo certificado…");
+ const readingPanelId="armyCertificateReadingFields";
+ let readingPanel=document.getElementById(readingPanelId);
+ if(!readingPanel){
+  readingPanel=document.createElement("section");readingPanel.id=readingPanelId;
+  readingPanel.setAttribute("role","status");readingPanel.setAttribute("aria-live","polite");
+  readingPanel.style.cssText="margin:12px 0;padding:12px 14px;border:1px solid #e5d9f0;border-radius:10px;background:#fbf9fe;color:#30243d";
+  const heading=document.createElement("p");heading.textContent="Datos del certificado";heading.style.cssText="font-weight:700;margin:0 0 8px";
+  readingPanel.append(heading);
+  for(const [key,label] of [["username","Usuario"],["date","Fecha del certificado"],["hearts","Votos"]]){
+   const line=document.createElement("p");line.style.cssText="display:flex;justify-content:space-between;gap:12px;margin:6px 0;font-size:14px";
+   const name=document.createElement("span");name.textContent=label;
+   const value=document.createElement("strong");value.id="armyCertificateReading_"+key;value.textContent="Identificando…";value.style.cssText="text-align:right;font-weight:600";
+   line.append(name,value);readingPanel.append(line);
+  }
+  const status=$("armyVerifyStatus");
+  status?.insertAdjacentElement("afterend",readingPanel);
+ }
+ const updateReadingField=(key,value,failed=false)=>{
+  const target=$("armyCertificateReading_"+key);
+  if(target)target.textContent=value|| (failed?"No se pudo identificar":"Identificando…");
+ };
+ for(const key of ["username","date","hearts"])updateReadingField(key,"Identificando…");
  try{
   const digest=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
   const candidateCertificateHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
@@ -720,8 +742,16 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // Las tres zonas enmarcadas se leen por separado. El encabezado no forma parte del OCR.
   // Un solo worker Tesseract: los tres recortes se procesan en secuencia para evitar colisiones.
   usernameText=await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
+  const progressiveUsername=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
+  updateReadingField("username",progressiveUsername?"@"+progressiveUsername:"",!progressiveUsername);
   dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
+  const progressiveDate=dateText.replace(/\\s+/g," ").trim();
+  updateReadingField("date",progressiveDate||"",!progressiveDate);
   heartsText=await readCertificateRegion(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");
+  const progressiveHearts=(heartsText.replace(/[♥❤]/g,"").match(/\\d[\\d.,\\s\\u00a0]*/g)||[])
+   .map(value=>value.replace(/[.,\\s\\u00a0]/g,"")).filter(value=>/^\\d+$/.test(value));
+  const progressiveCount=progressiveHearts.length?Number(progressiveHearts[progressiveHearts.length-1]):NaN;
+  updateReadingField("hearts",Number.isSafeInteger(progressiveCount)&&progressiveCount>0?progressiveCount.toLocaleString("es-MX")+" corazones":"",!Number.isSafeInteger(progressiveCount)||progressiveCount<=0);
   ocrText=[usernameText,dateText,heartsText].join("\n");
   const extractCertificateFields=text=>{
    const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
@@ -777,6 +807,8 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const certificateVoterName=parsedFields.certificateVoterName;
   const heartLabelFound=parsedFields.heartLabelFound;
   const certificateVotedHearts=parsedFields.certificateVotedHearts;
+  updateReadingField("username",certificateVoterName?"@"+certificateVoterName:"",!certificateVoterName);
+  updateReadingField("hearts",Number.isSafeInteger(certificateVotedHearts)&&certificateVotedHearts>0?certificateVotedHearts.toLocaleString("es-MX")+" corazones":"",!Number.isSafeInteger(certificateVotedHearts)||certificateVotedHearts<=0);
   if(!certificateVoterName)throw new Error("No pudimos identificar el usuario del certificado. Comprueba que el nombre de Choeaedol esté visible y vuelve a intentarlo.");
   if(!heartLabelFound||!Number.isSafeInteger(certificateVotedHearts)||certificateVotedHearts<=0)throw new Error("No pudimos leer con seguridad la cifra junto a “Corazones votados / Voted Hearts”. No se registró ningún voto. Intenta con una captura completa y nítida.");
 
@@ -850,6 +882,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // porque allí aparece el rango del período de votación (dos fechas que no deben confundirse).
   const dateOnlyText=String(dateText||"").split(/\r?\n/).filter(Boolean).join(" ");
   certDate=parseNamedMonthDate(dateOnlyText)||parseCertificateDate(dateOnlyText)||null;
+  updateReadingField("date",certDate?prettyKstDate(certDate)+" (KST)":"",!certDate);
   if(!certDate)throw new Error("No pudimos reconocer la fecha del certificado. El lector no pudo interpretar el día, mes y año; intenta una captura completa y nítida donde aparezca la fecha.");
   // Estructura común de extracción. Los datos se validan y registran desde
   // este objeto, sin aceptar valores introducidos manualmente por el usuario.
@@ -880,7 +913,10 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   $("armyDailyBlock").hidden=false;
   message("armyVerifyStatus","Certificado aprobado para @"+certificateVoterName+". Se registrará dentro de tu mismo perfil de la página.","ok");
  }catch(e){approvedForToday=false;approvedCertificateHash=null;approvedCertificateDate=null;approvedVotedHearts=null;approvedVoterName=null;approvedTargetMember=null;message("armyVerifyStatus",e.message||"No pudimos revisar el certificado.","error");}
- finally{clear();input.disabled=false;certificateOcrRunActive=false;}
+ finally{
+  clear();input.disabled=false;certificateOcrRunActive=false;
+  if(readingPanel){const verify=$("armyVerifyStatus");if(verify&&readingPanel.previousElementSibling!==verify)verify.insertAdjacentElement("afterend",readingPanel);}
+ }
 });
 $("armyDailyForm").addEventListener("submit",async(event)=>{
  event.preventDefault();if(!currentUser||!approvedForToday||!approvedCertificateHash||approvedVotedHearts===null){message("armyDailyMessage","Primero verifica tu certificado de hoy.");return;}if(!Number.isSafeInteger(approvedVotedHearts)||approvedVotedHearts<=0){message("armyDailyMessage","La lectura del certificado no es válida. Vuelve a subir la imagen.");return;}
