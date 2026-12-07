@@ -598,7 +598,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   let bitmap=null,bitmapUrl=null;
   try{if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file);}catch(_){}
   if(!bitmap){bitmapUrl=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight,image,close(){URL.revokeObjectURL(bitmapUrl);}});image.onerror=()=>reject(new Error("El navegador no pudo abrir esta imagen. Prueba guardarla como JPG o PNG."));image.src=bitmapUrl;});}
-  if(Math.min(bitmap.width,bitmap.height)<350||Math.max(bitmap.width,bitmap.height)<500){bitmap.close?.();throw new Error("La imagen es demasiado pequeña para leer el certificado con fiabilidad. Sube una imagen completa y nítida de al menos 350 × 500 px.");}
+  if(Math.min(bitmap.width,bitmap.height)<250||Math.max(bitmap.width,bitmap.height)<350){bitmap.close?.();throw new Error("La imagen es demasiado pequeña para leer el certificado con fiabilidad. Usa una imagen completa y nítida; el lado corto debe medir al menos 250 px y el largo 350 px.");}
   // Normaliza orientación y mejora contraste en el propio navegador; la foto no se envía a un servidor OCR.
   const source=bitmap.image||bitmap,sourceWidth=bitmap.width,sourceHeight=bitmap.height;
   const rotateForPortrait=sourceWidth>sourceHeight;
@@ -696,37 +696,19 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    }finally{clearTimeout(initTimer);}
   }
 
-  // Primera pasada: solo encabezado y zona inferior. Si no identifica la plantilla,
-  // hace una única lectura completa antes de rechazar el formato.
-  if(isDarkCertificate){
-   const fastCanvas=document.createElement("canvas");
-   const headerTop=Math.round(canvas.height*.16),headerBottom=Math.round(canvas.height*.38);
-   const fieldsTop=Math.round(canvas.height*.57),fieldsBottom=Math.round(canvas.height*.91);
-   fastCanvas.width=canvas.width;
-   fastCanvas.height=Math.max(1,headerBottom-headerTop)+Math.max(1,fieldsBottom-fieldsTop);
-   const fastCtx=fastCanvas.getContext("2d");
-   if(!fastCtx)throw new Error("No pudimos preparar la lectura del certificado.");
-   fastCtx.drawImage(canvas,0,headerTop,canvas.width,headerBottom-headerTop,0,0,canvas.width,headerBottom-headerTop);
-   fastCtx.drawImage(canvas,0,fieldsTop,canvas.width,fieldsBottom-fieldsTop,0,headerBottom-headerTop,canvas.width,fieldsBottom-fieldsTop);
-   await setOcrMode(6);
-   result=await recognizeWithTimeout(fastCanvas,25000);
-   ocrText=String(result.data?.text||"").trim();
-  }else{
-   await setOcrMode(6);
-   result=await recognizeWithTimeout(canvas,30000);
-   ocrText=String(result.data?.text||"").trim();
-  }
+  // Primera pasada sobre la imagen completa: se adapta a distintas resoluciones,
+  // proporciones y márgenes sin depender de una plantilla con coordenadas fijas.
+  // Los recortes específicos se reservan como respaldo cuando falte algún campo.
+  await setOcrMode(6);
+  result=await recognizeWithTimeout(canvas,30000);
+  ocrText=String(result.data?.text||"").trim();
   const hasGoldenDiscHeader=text=>/golden\s*disc\s*awards?/i.test(text)&&/main\s*award/i.test(text)&&/\bbts\b/i.test(text);
-  if(!hasGoldenDiscHeader(ocrText)){
-   // Relee solo el encabezado; nunca vuelve a procesar el certificado completo.
-   const headerOnlyText=await readCertificateRegion(.06,.12,.94,.43,6,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -");
-   if(headerOnlyText)ocrText+="\n"+headerOnlyText;
-  }
   goldenDiscFastPath=hasGoldenDiscHeader(ocrText);
   if(!goldenDiscFastPath)throw new Error("No pudimos identificar el certificado 41st Golden Disc Awards · Main Award · BTS. Usa la captura completa, sin recortar.");
 
-  // La primera pasada ya contiene los tres campos. Solo repetimos una zona
-  // cuando falta el dato o Tesseract indica una confianza baja (<55/100).
+  // La primera pasada completa encuentra los campos aunque cambien los márgenes.
+  // Solo repetimos una zona cuando falta el dato o Tesseract indica confianza baja (<55/100).
+  // Los recortes son una ayuda para el diseño conocido, no un requisito para aprobar otros tamaños.
   let usernameText="",dateText="",heartsText="";
   const lineItems=Array.isArray(result.data?.lines)?result.data.lines:[];
   const confidenceOf=items=>{const values=items.map(item=>Number(item?.confidence)).filter(value=>Number.isFinite(value)&&value>=0);return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;};
