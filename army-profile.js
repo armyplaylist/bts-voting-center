@@ -596,7 +596,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   let bitmap=null,bitmapUrl=null;
   try{if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file);}catch(_){}
   if(!bitmap){bitmapUrl=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight,image,close(){URL.revokeObjectURL(bitmapUrl);}});image.onerror=()=>reject(new Error("El navegador no pudo abrir esta imagen. Prueba guardarla como JPG o PNG."));image.src=bitmapUrl;});}
-  if(Math.min(bitmap.width,bitmap.height)<500||Math.max(bitmap.width,bitmap.height)<700){bitmap.close?.();throw new Error("La fotografía tiene poca resolución. Toma otra foto nítida y asegúrate de incluir el certificado completo.");}
+  if(Math.min(bitmap.width,bitmap.height)<350||Math.max(bitmap.width,bitmap.height)<500){bitmap.close?.();throw new Error("La imagen es demasiado pequeña para leer el certificado con fiabilidad. Sube una imagen completa y nítida de al menos 350 × 500 px.");}
   if(!tesseractWorker){
    const mod=await import("https://cdn.jsdelivr.net/npm/tesseract.js@7/+esm");
    const createWorker=mod.createWorker||mod.default?.createWorker;
