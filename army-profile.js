@@ -656,49 +656,147 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   ctx.drawImage(colorCanvas,0,0);
   ctx.filter="none";
   bitmap.close?.();
-  // Gemini lee una sola vez la imagen completa ya normalizada.
-  // La API Key permanece exclusivamente en el entorno privado de Vercel.
-  let usernameText="",dateText="",heartsText="",ocrText="";
-  const {data:{session},error:sessionError}=await supabase.auth.getSession();
-  if(sessionError||!session?.access_token)throw new Error("Tu sesión caducó. Inicia sesión de nuevo para leer el certificado.");
-  // Mantiene el cuerpo por debajo del límite de Vercel (4.5 MB),
-  // sin reducir la calidad más de lo necesario para leer el certificado.
-  let exportCanvas=canvas,imageDataUrl="",imageBase64="";
-  for(let attempt=0;attempt<7;attempt++){
-   const quality=attempt===0?0.84:attempt===1?0.78:0.72;
-   imageDataUrl=exportCanvas.toDataURL("image/jpeg",quality);
-   imageBase64=imageDataUrl.split(",")[1]||"";
-   if(imageBase64.length<=3800000)break;
-   const nextCanvas=document.createElement("canvas");
-   nextCanvas.width=Math.max(900,Math.round(exportCanvas.width*0.85));
-   nextCanvas.height=Math.max(900,Math.round(exportCanvas.height*0.85));
-   if(nextCanvas.width===exportCanvas.width&&nextCanvas.height===exportCanvas.height)break;
-   const nextContext=nextCanvas.getContext("2d");
-   if(!nextContext)throw new Error("No pudimos comprimir la imagen para el lector.");
-   nextContext.drawImage(exportCanvas,0,0,nextCanvas.width,nextCanvas.height);
-   exportCanvas=nextCanvas;
+  // Lector dedicado al certificado 41st Golden Disc Awards · Main Award · BTS.
+  // Una pasada inicial y recortes de respaldo solo para campos ausentes o dudosos.
+  let result=null,ocrText="",goldenDiscFastPath=false;
+  const stopOcrWorkerWithoutBlocking=worker=>{
+   if(tesseractWorker===worker)tesseractWorker=null;
+   // No esperar terminate(): algunos workers quedan bloqueados también al cerrarse.
+   try{Promise.race([Promise.resolve(worker?.terminate?.()),new Promise(resolve=>setTimeout(resolve,1200))]).catch(()=>{});}catch(_){}
+  };
+  const recognizeWithTimeout=async(image,timeoutMs=30000)=>{
+   const worker=tesseractWorker;
+   if(!worker)throw new Error("El motor OCR no está disponible. Vuelve a seleccionar la imagen.");
+   let timer;
+   try{
+    return await Promise.race([
+     worker.recognize(image),
+     new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("El reconocimiento OCR está tardando más de lo esperado. Vuelve a intentarlo con la imagen completa y nítida.")),timeoutMs);})
+    ]);
+   }catch(error){
+    stopOcrWorkerWithoutBlocking(worker);
+    throw error;
+   }finally{clearTimeout(timer);}
+  };
+  const setOcrMode=async(psm,whitelist="")=>{
+   const worker=tesseractWorker;
+   if(!worker)throw new Error("El motor OCR se detuvo. Vuelve a subir el certificado.");
+   let timer;
+   try{
+    await Promise.race([
+     worker.setParameters({tessedit_pageseg_mode:String(psm),tessedit_char_whitelist:whitelist}),
+     new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("La preparación de la lectura tardó demasiado. Vuelve a intentarlo con la imagen completa y nítida.")),15000);})
+    ]);
+   }catch(error){
+    stopOcrWorkerWithoutBlocking(worker);
+    throw error;
+   }finally{clearTimeout(timer);}
+  };
+  const readCertificateRegion=async(x0Ratio,y0Ratio,x1Ratio,y1Ratio,psm,whitelist)=>{
+   const x0=Math.max(0,Math.floor(canvas.width*x0Ratio));
+   const y0=Math.max(0,Math.floor(canvas.height*y0Ratio));
+   const x1=Math.min(canvas.width,Math.ceil(canvas.width*x1Ratio));
+   const y1=Math.min(canvas.height,Math.ceil(canvas.height*y1Ratio));
+   const sourceWidth=Math.max(1,x1-x0),sourceHeight=Math.max(1,y1-y0);
+   const scale=Math.min(3,1900/sourceWidth,650/sourceHeight);
+   const crop=document.createElement("canvas");
+   crop.width=Math.max(1,Math.round(sourceWidth*scale));
+   crop.height=Math.max(1,Math.round(sourceHeight*scale));
+   const cropCtx=crop.getContext("2d");
+   if(!cropCtx)throw new Error("No se pudo preparar una zona del certificado.");
+   cropCtx.imageSmoothingEnabled=true;cropCtx.imageSmoothingQuality="high";
+   cropCtx.filter="grayscale(1) contrast(1.55) brightness(1.08)";
+   cropCtx.drawImage(canvas,x0,y0,sourceWidth,sourceHeight,0,0,crop.width,crop.height);
+   cropCtx.filter="none";
+   await setOcrMode(psm,whitelist);
+   const read=await recognizeWithTimeout(crop,30000);
+   return String(read.data?.text||"").trim();
+  };
+
+  if(!tesseractWorker){
+   let importTimer;
+   const mod=await Promise.race([
+    import("https://cdn.jsdelivr.net/npm/tesseract.js@7/+esm"),
+    new Promise((_,reject)=>{importTimer=setTimeout(()=>reject(new Error("No se pudo cargar el motor OCR desde la conexión. Comprueba internet y vuelve a intentarlo.")),15000);})
+   ]).finally(()=>clearTimeout(importTimer));
+   const createWorker=mod.createWorker||mod.default?.createWorker;
+   if(typeof createWorker!=="function")throw new Error("No se pudo cargar el lector OCR. Recarga la página e inténtalo de nuevo.");
+   let initTimer,initTimedOut=false;
+   try{
+    const workerPromise=createWorker("eng",1).then(async worker=>{
+     if(initTimedOut){try{Promise.resolve(worker.terminate()).catch(()=>{});}catch(_){}return null;}
+     return worker;
+    });
+    tesseractWorker=await Promise.race([
+     workerPromise,
+     new Promise((_,reject)=>{initTimer=setTimeout(()=>{initTimedOut=true;reject(new Error("La lectura tardó demasiado en comenzar. Comprueba tu conexión y vuelve a intentarlo."));},20000);})
+    ]);
+    if(!tesseractWorker)throw new Error("El motor OCR se reinició. Vuelve a seleccionar el certificado.");
+   }finally{clearTimeout(initTimer);}
   }
-  if(!imageBase64||imageBase64.length>3800000)throw new Error("La fotografía pesa demasiado. Intenta guardar una captura más ligera y vuelve a subirla.");
-  const ocrResponse=await fetch("/api/gemini-ocr",{
-   method:"POST",
-   headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},
-   body:JSON.stringify({imageBase64,mimeType:"image/jpeg"})
-  });
-  const ocrPayload=await ocrResponse.json().catch(()=>({}));
-  if(!ocrResponse.ok)throw new Error(ocrPayload.error||"El lector inteligente no pudo procesar la imagen. Inténtalo de nuevo.");
-  const geminiFields=ocrPayload.fields||{};
-  usernameText=String(geminiFields.voter_name||"").trim().replace(/^@/,"");
-  dateText=String(geminiFields.certificate_date||"").trim();
-  heartsText=String(geminiFields.voted_hearts||"").replace(/[^0-9]/g,"");
-  if(usernameText)updateReadingField("username","@"+usernameText);
-  else updateReadingField("username","",true);
-  if(dateText)updateReadingField("date",dateText);
-  else updateReadingField("date","",true);
-  if(heartsText&&Number.isSafeInteger(Number(heartsText))&&Number(heartsText)>0)
-   updateReadingField("hearts",Number(heartsText).toLocaleString("es-MX")+" corazones");
-  else updateReadingField("hearts","",true);
-  ocrText=["Voter Name: "+usernameText,"Certificate Date: "+dateText,"Voted Hearts: "+heartsText].join("\n");
-  const extractCertificateFields=text=>{
+
+  // Leer únicamente el bloque inferior enmarcado: usuario, fecha KST y corazones.
+  // No ejecutar OCR sobre el encabezado ni sobre el nombre/período de la votación.
+  let usernameText="",dateText="",heartsText="";
+  const datePattern=/(?:20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}|\d{1,2}[.\-/ ]\d{1,2}[.\-/ ]20\d{2}|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|sept|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|junio|jun|julio|jul|agosto|ago|septiembre|setiembre|octubre|oct|noviembre|nov|diciembre|dic)\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+(?:de\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de)?\s+20\d{2}|20\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2})/i;
+  // Las tres zonas enmarcadas se leen por separado. El encabezado no forma parte del OCR.
+  // Un solo worker Tesseract: los tres recortes se procesan en secuencia para evitar colisiones.
+  usernameText=await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
+  const progressiveUsername=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
+  updateReadingField("username",progressiveUsername?"@"+progressiveUsername:"",!progressiveUsername);
+  dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
+  const progressiveDate=dateText.replace(/\s+/g," ").trim();
+  updateReadingField("date",progressiveDate||"",!progressiveDate);
+  heartsText=await readCertificateRegion(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");
+  const progressiveHearts=(heartsText.replace(/[♥❤]/g,"").match(/\d[\d.,\s\u00a0]*/g)||[])
+   .map(value=>value.replace(/[.,\s\u00a0]/g,"")).filter(value=>/^\d+$/.test(value));
+  const progressiveCount=progressiveHearts.length?Number(progressiveHearts[progressiveHearts.length-1]):NaN;
+  updateReadingField("hearts",Number.isSafeInteger(progressiveCount)&&progressiveCount>0?progressiveCount.toLocaleString("es-MX")+" corazones":"",!Number.isSafeInteger(progressiveCount)||progressiveCount<=0);
+  ocrText=[usernameText,dateText,heartsText].join("\n");
+     // Gemini se usa solo como respaldo cuando el OCR local no obtiene los tres campos.
+   const localUsername=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
+   const localDate=dateText.trim();
+   const localHeartDigits=(heartsText.replace(/[♥❤]/g,"").match(/\d[\d.,\s\u00a0]*/g)||[])
+    .map(value=>value.replace(/[.,\s\u00a0]/g,"")).filter(value=>/^\d+$/.test(value));
+   const localHearts=localHeartDigits.length?localHeartDigits[localHeartDigits.length-1]:"";
+   const localHasAll=!!localUsername&&!!localDate&&!!localHearts&&Number.isSafeInteger(Number(localHearts))&&Number(localHearts)>0;
+   if(!localHasAll){
+    message("armyVerifyStatus","El lector local necesita ayuda; usando IA de respaldo…");
+    const {data:{session},error:sessionError}=await supabase.auth.getSession();
+    if(sessionError||!session?.access_token)throw new Error("Tu sesión caducó. Inicia sesión de nuevo para leer el certificado.");
+    let exportCanvas=canvas,imageDataUrl="",imageBase64="";
+    for(let attempt=0;attempt<7;attempt++){
+     const quality=attempt===0?0.84:attempt===1?0.78:0.72;
+     imageDataUrl=exportCanvas.toDataURL("image/jpeg",quality);
+     imageBase64=imageDataUrl.split(",")[1]||"";
+     if(imageBase64.length<=3800000)break;
+     const nextCanvas=document.createElement("canvas");
+     nextCanvas.width=Math.max(900,Math.round(exportCanvas.width*0.85));
+     nextCanvas.height=Math.max(900,Math.round(exportCanvas.height*0.85));
+     if(nextCanvas.width===exportCanvas.width&&nextCanvas.height===exportCanvas.height)break;
+     const nextContext=nextCanvas.getContext("2d");
+     if(!nextContext)throw new Error("No pudimos comprimir la imagen para el lector.");
+     nextContext.drawImage(exportCanvas,0,0,nextCanvas.width,nextCanvas.height);
+     exportCanvas=nextCanvas;
+    }
+    if(!imageBase64||imageBase64.length>3800000)throw new Error("La fotografía pesa demasiado. Intenta guardar una captura más ligera y vuelve a subirla.");
+    const ocrResponse=await fetch("/api/gemini-ocr",{
+     method:"POST",
+     headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},
+     body:JSON.stringify({imageBase64,mimeType:"image/jpeg"})
+    });
+    const ocrPayload=await ocrResponse.json().catch(()=>({}));
+    if(!ocrResponse.ok)throw new Error(ocrPayload.error||"El lector inteligente no pudo procesar la imagen. Inténtalo de nuevo.");
+    const fields=ocrPayload.fields||{};
+    const aiUsername=String(fields.voter_name||"").trim().replace(/^@/,"");
+    const aiDate=String(fields.certificate_date||"").trim();
+    const aiHearts=String(fields.voted_hearts||"").replace(/[^0-9]/g,"");
+    if(!localUsername&&aiUsername)usernameText=aiUsername;
+    if(!localDate&&aiDate)dateText=aiDate;
+    if(!localHearts&&aiHearts&&Number.isSafeInteger(Number(aiHearts))&&Number(aiHearts)>0)heartsText=aiHearts;
+   }
+   ocrText=[usernameText,dateText,heartsText].join("\n");
+const extractCertificateFields=text=>{
    const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
    const voterLabel=/v[o0]ter\s*name|nombre\s+del\s+votante/i;
    const heartLabel=/(?:v[o0]ted\s*hearts|corazones\s+votados)/i;
