@@ -914,34 +914,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 
 </script>
 
-<script>
-/* Vercel: URLs independientes con navegación completa y compatibilidad con enlaces antiguos. */
-(function(){
- const routes={'/':'country-time','/oficiales':'official-voting','/no-oficiales':'unofficial-voting','/cumpleanos':'birthday-voting','/recoleccion':'choeaedol','/mi-perfil':'army','/proximas':'upcoming','/finalizadas':'completed','/guia':'guide','/fuentes':'sources'};
- const ids=Object.values(routes).filter(id=>id!=='army');
- const home=document.getElementById('country-time');
- if(!home)return;
- function render(){
-  let path=location.pathname;while(path.length>1&&path.endsWith('/'))path=path.slice(0,-1);
-  const hash=decodeURIComponent(location.hash.slice(1));
-  const targetId=hash==='mama-live-vote'?'upcoming':(ids.includes(hash)||hash==='army'?hash:(routes[path]||'country-time'));
-  const profileView=targetId==='army';
-  document.body.classList.toggle('army-profile-view',profileView);
-  const profile=document.getElementById('army');
-  if(profile)profile.hidden=false;
-  ids.forEach(id=>{const panel=document.getElementById(id);if(panel)panel.hidden=id!==targetId;});
-  document.querySelectorAll('nav a').forEach(link=>{
-   const active=link.getAttribute('href')===path;
-   link.classList.toggle('current-view',active);
-   if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
-  });
-  window.scrollTo({top:0,behavior:'instant'});
-  if(hash==='mama-live-vote')requestAnimationFrame(()=>document.getElementById('mama-live-vote')?.scrollIntoView({behavior:'smooth',block:'start'}));
- }
- render();
- window.addEventListener('hashchange',render);
-})();;
-</script>
+
 
 <script>
 /* GoatCounter: medir navegación entre secciones */
@@ -1518,28 +1491,29 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
     "/cumpleanos": "birthday-voting",
     "/recoleccion": "choeaedol",
     "/proximas": "upcoming",
-    "/votaciones": "country-time"
+    "/mi-perfil": "army"
   };
-  const path = location.pathname.endsWith("/") && location.pathname !== "/" ? location.pathname.slice(0, -1) : location.pathname;
-  const hash = decodeURIComponent(location.hash.slice(1));
-  const sectionId = hash === "army" ? "army" : (routes[path] || (path === "/mi-perfil" ? "army" : "country-time"));
-  const sections = document.querySelectorAll("main.wrap > section.panel");
-  sections.forEach((section) => {
-    section.hidden = section.id !== sectionId;
-  });
-  document.body.classList.toggle("army-profile-view", sectionId === "army");
-  const nav = document.querySelector('nav[aria-label="Navegación principal"]');
-  if (nav) {
-    nav.querySelectorAll("a").forEach((link) => {
-      const linkPath = link.getAttribute("href");
-      if (linkPath === path || (path === "/" && linkPath === "/")) {
-        link.setAttribute("aria-current", "page");
-      } else {
-        link.removeAttribute("aria-current");
-      }
+  function renderSection() {
+    let path = location.pathname;
+    while (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
+    const hash = decodeURIComponent(location.hash.slice(1));
+    const validIds = new Set(Array.from(document.querySelectorAll("main.wrap > section.panel"), panel => panel.id));
+    const requestedId = hash === "mama-live-vote" ? "upcoming" : hash;
+    const sectionId = validIds.has(requestedId) ? requestedId : (routes[path] || "country-time");
+    document.querySelectorAll("main.wrap > section.panel").forEach(panel => {
+      panel.hidden = panel.id !== sectionId;
+    });
+    document.body.classList.toggle("army-profile-view", sectionId === "army");
+    document.documentElement.dataset.activeSection = sectionId;
+    document.querySelectorAll('nav[aria-label="Navegación principal"] a').forEach(link => {
+      const active = link.getAttribute("href") === path;
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
     });
   }
-  document.documentElement.dataset.activeSection = sectionId;
+  renderSection();
+  window.addEventListener("hashchange", renderSection);
+  window.addEventListener("popstate", renderSection);
 })();
 </script>
 
