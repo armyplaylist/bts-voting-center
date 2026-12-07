@@ -914,6 +914,9 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const ocrLines=parsedFields.lines;
   const fullOcrLines=String(ocrText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
   const isGoldenDiscMainAward=/golden\s*disc\s*awards?/i.test(ocrText)&&/main\s*award/i.test(ocrText)&&/\bbts\b/i.test(ocrText);
+  // Desde diciembre de 2026 solo se admite el certificado nuevo 41st Golden Disc Awards · Main Award · BTS.
+  // Los formatos CHOEAEDOL anteriores se rechazan antes de intentar sus lectores heredados.
+  if(!isGoldenDiscMainAward)throw new Error("Formato de certificado no admitido. Desde ahora solo se acepta el nuevo certificado 41st Golden Disc Awards · Main Award de BTS.");
   if(isGoldenDiscMainAward){
    // En este diseño el usuario aparece como una línea independiente debajo de BTS.
    const btsLineIndex=fullOcrLines.findIndex(line=>/\bbts\b/i.test(line));
@@ -943,7 +946,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const memberLines=ocrLines.filter(line=>/vot(e|ing)|member|artist|category|for:/i.test(line));
   const memberText=memberLines.join(" ");
   const matchedMembers=memberPatterns.filter(([,pattern])=>pattern.test(memberText));
-  const certificateTargetMember=matchedMembers.length===1?matchedMembers[0][0]:"BTS";
+  const certificateTargetMember="BTS";
   if(matchedMembers.length>1)throw new Error("El certificado menciona más de un miembro y no podemos asignar el recuento con seguridad.");
   if(!Number.isSafeInteger(certificateVotedHearts)||certificateVotedHearts<0)throw new Error("No pudimos reconocer automáticamente la cantidad exacta de “Voted Hearts”. No se guardó ningún voto.");
 
