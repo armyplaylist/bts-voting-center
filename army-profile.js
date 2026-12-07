@@ -658,37 +658,101 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    try{return await Promise.race([tesseractWorker.recognize(image),new Promise((_,reject)=>setTimeout(()=>reject(new Error("La lectura OCR superó el tiempo límite. Prueba con una captura completa y nítida.")),timeoutMs))]);}
    catch(error){if(/tiempo límite/i.test(error?.message||"")){try{await tesseractWorker.terminate();}catch(_){}tesseractWorker=null;}throw error;}
   };
-  let result,ocrText="";
-  let goldenDiscFastPath=false;
+  // Lector dedicado al certificado 41st Golden Disc Awards · Main Award · BTS.
+  // Una pasada corta para identificar la plantilla y tres recortes pequeños para
+  // usuario, fecha y corazones: evita releer la imagen completa varias veces.
+  let result=null,ocrText="",goldenDiscFastPath=false;
+  const recognizeWithTimeout=async(image,timeoutMs=25000)=>{
+   const worker=tesseractWorker;
+   if(!worker)throw new Error("El motor OCR no está disponible. Vuelve a seleccionar la imagen.");
+   let timer;
+   try{
+    return await Promise.race([
+     worker.recognize(image),
+     new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("La lectura OCR tardó demasiado. Intenta con una captura nítida y vuelve a subirla.")),timeoutMs);})
+    ]);
+   }catch(error){
+    if(/tardó demasiado/i.test(error?.message||"")){
+     try{await worker.terminate();}catch(_){}
+     if(tesseractWorker===worker)tesseractWorker=null;
+    }
+    throw error;
+   }finally{clearTimeout(timer);}
+  };
+  const setOcrMode=async(psm,whitelist="")=>{
+   if(!tesseractWorker)throw new Error("El motor OCR se detuvo. Vuelve a subir el certificado.");
+   await tesseractWorker.setParameters({tessedit_pageseg_mode:String(psm),tessedit_char_whitelist:whitelist});
+  };
+  const readCertificateRegion=async(x0Ratio,y0Ratio,x1Ratio,y1Ratio,psm,whitelist)=>{
+   const x0=Math.max(0,Math.floor(canvas.width*x0Ratio));
+   const y0=Math.max(0,Math.floor(canvas.height*y0Ratio));
+   const x1=Math.min(canvas.width,Math.ceil(canvas.width*x1Ratio));
+   const y1=Math.min(canvas.height,Math.ceil(canvas.height*y1Ratio));
+   const sourceWidth=Math.max(1,x1-x0),sourceHeight=Math.max(1,y1-y0);
+   const scale=Math.min(3,1900/sourceWidth,650/sourceHeight);
+   const crop=document.createElement("canvas");
+   crop.width=Math.max(1,Math.round(sourceWidth*scale));
+   crop.height=Math.max(1,Math.round(sourceHeight*scale));
+   const cropCtx=crop.getContext("2d");
+   if(!cropCtx)throw new Error("No se pudo preparar una zona del certificado.");
+   cropCtx.imageSmoothingEnabled=true;cropCtx.imageSmoothingQuality="high";
+   cropCtx.filter="grayscale(1) contrast(1.55) brightness(1.08)";
+   cropCtx.drawImage(canvas,x0,y0,sourceWidth,sourceHeight,0,0,crop.width,crop.height);
+   cropCtx.filter="none";
+   await setOcrMode(psm,whitelist);
+   const read=await recognizeWithTimeout(crop,18000);
+   return String(read.data?.text||"").trim();
+  };
+
+  if(!tesseractWorker){
+   const mod=await import("https://cdn.jsdelivr.net/npm/tesseract.js@7/+esm");
+   const createWorker=mod.createWorker||mod.default?.createWorker;
+   if(typeof createWorker!=="function")throw new Error("No se pudo cargar el lector OCR. Recarga la página e inténtalo de nuevo.");
+   let initTimer;
+   try{
+    tesseractWorker=await Promise.race([
+     createWorker("eng",1),
+     new Promise((_,reject)=>{initTimer=setTimeout(()=>reject(new Error("El motor OCR tardó demasiado en iniciar. Cierra y vuelve a abrir la página e inténtalo otra vez.")),45000);})
+    ]);
+   }finally{clearTimeout(initTimer);}
+  }
+
+  // Primera pasada: solo encabezado y zona inferior. Si no identifica la plantilla,
+  // hace una única lectura completa antes de rechazar el formato.
   if(isDarkCertificate){
-   // Golden Disc: lee solo el encabezado identificador y la franja inferior
-   // que contiene BTS, usuario, fecha KST y corazones. Omite el período y el
-   // resto del cartel para reducir píxeles y tiempo de OCR.
    const fastCanvas=document.createElement("canvas");
    const headerTop=Math.round(canvas.height*.16),headerBottom=Math.round(canvas.height*.38);
    const fieldsTop=Math.round(canvas.height*.57),fieldsBottom=Math.round(canvas.height*.91);
    fastCanvas.width=canvas.width;
    fastCanvas.height=Math.max(1,headerBottom-headerTop)+Math.max(1,fieldsBottom-fieldsTop);
    const fastCtx=fastCanvas.getContext("2d");
-   if(!fastCtx)throw new Error("No pudimos preparar la lectura rápida del certificado.");
+   if(!fastCtx)throw new Error("No pudimos preparar la lectura del certificado.");
    fastCtx.drawImage(canvas,0,headerTop,canvas.width,headerBottom-headerTop,0,0,canvas.width,headerBottom-headerTop);
    fastCtx.drawImage(canvas,0,fieldsTop,canvas.width,fieldsBottom-fieldsTop,0,headerBottom-headerTop,canvas.width,fieldsBottom-fieldsTop);
-   result=await recognizeWithTimeout(fastCanvas);
-   ocrText=(result.data.text||"").trim();
-   goldenDiscFastPath=/golden\s*disc\s*awards?/i.test(ocrText)&&/main\s*award/i.test(ocrText)&&/\bbts\b/i.test(ocrText);
-   if(!goldenDiscFastPath){
-    // Si no corresponde al Golden Disc, conserva intacto el lector anterior.
-    result=await recognizeWithTimeout(canvas);
-    ocrText=(result.data.text||"").trim();
-   }
+   await setOcrMode(6);
+   result=await recognizeWithTimeout(fastCanvas,25000);
+   ocrText=String(result.data?.text||"").trim();
   }else{
-   result=await tesseractWorker.recognize(canvas);
-   ocrText=(result.data.text||"").trim();
+   await setOcrMode(6);
+   result=await recognizeWithTimeout(canvas,30000);
+   ocrText=String(result.data?.text||"").trim();
   }
-  // Primero intenta leer la imagen completa. Si las etiquetas o los datos no se
-  // reconocen bien, hace una segunda pasada únicamente sobre el panel de datos.
-  // Así admite tipografías y diseños distintos sin duplicar el tiempo en todos
-  // los certificados.
+  const hasGoldenDiscHeader=text=>/golden\s*disc\s*awards?/i.test(text)&&/main\s*award/i.test(text)&&/\bbts\b/i.test(text);
+  if(!hasGoldenDiscHeader(ocrText)){
+   await setOcrMode(6);
+   result=await recognizeWithTimeout(canvas,30000);
+   ocrText=String(result.data?.text||"").trim();
+  }
+  goldenDiscFastPath=hasGoldenDiscHeader(ocrText);
+  if(!goldenDiscFastPath)throw new Error("No pudimos identificar el certificado 41st Golden Disc Awards · Main Award · BTS. Usa la captura completa, sin recortar.");
+
+  // Las coordenadas corresponden a las tres filas fijas del certificado nuevo.
+  // Cada región se amplía por separado para que el texto pequeño no se mezcle.
+  const usernameText=await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
+  const dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
+  const heartsText=await readCertificateRegion(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");
+  ocrText+="\n"+[usernameText,dateText,heartsText].filter(Boolean).join("\n");
+
   const extractCertificateFields=text=>{
    const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
    const voterLabel=/v[o0]ter\s*name|nombre\s+del\s+votante/i;
@@ -698,8 +762,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
     const match=voterLabel.exec(lines[i]);
     if(!match)continue;
     const sameLine=lines[i].slice(match.index+match[0].length).replace(/^\s*[:：-]?\s*/,"").trim();
-    const nextLines=[sameLine,lines[i+1]||"",lines[i+2]||""];
-    voterRaw=nextLines.find(value=>/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/.test(value)&&!/fecha|voting|date|corazones|hearts/i.test(value))||"";
+    voterRaw=[sameLine,lines[i+1]||"",lines[i+2]||""].find(value=>/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/.test(value)&&!/fecha|voting|date|corazones|hearts/i.test(value))||"";
    }
    let heartLabelFound=false,heartCountText="";
    for(let i=0;i<lines.length&&!heartLabelFound;i++){
@@ -717,254 +780,21 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    return {lines,voterRaw,certificateVoterName:nameMatch?nameMatch[1].trim():null,heartLabelFound,certificateVotedHearts:count};
   };
   let parsedFields=extractCertificateFields(ocrText);
-  // Golden Disc: una segunda pasada sobre toda la zona de datos, en vez de tres recortes.
-  if(goldenDiscFastPath){
-   try{
-    const x0=Math.floor(canvas.width*.08),x1=Math.ceil(canvas.width*.94);
-    const y0=Math.floor(canvas.height*.665),y1=Math.ceil(canvas.height*.915);
-    const sw=Math.max(1,x1-x0),sh=Math.max(1,y1-y0),factor=Math.min(3,2400/sw,1000/sh);
-    const fieldsCanvas=document.createElement("canvas");
-    fieldsCanvas.width=Math.max(1,Math.round(sw*factor));fieldsCanvas.height=Math.max(1,Math.round(sh*factor));
-    const fieldsCtx=fieldsCanvas.getContext("2d");
-    if(!fieldsCtx)throw new Error("No se pudo preparar la zona de datos.");
-    fieldsCtx.imageSmoothingEnabled=true;fieldsCtx.imageSmoothingQuality="high";
-    fieldsCtx.filter="grayscale(1) contrast(1.55) brightness(1.1)";
-    fieldsCtx.drawImage(canvas,x0,y0,sw,sh,0,0,fieldsCanvas.width,fieldsCanvas.height);fieldsCtx.filter="none";
-    await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÉÍÓÚÜÑáéíóúüñ0123456789@._-()♥❤:| "});
-    const fieldsResult=await recognizeWithTimeout(fieldsCanvas,45000);
-    const fieldsText=String(fieldsResult.data?.text||"").trim();
-    if(fieldsText){
-     ocrText+="\n"+fieldsText;
-     const fieldLines=fieldsText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-     const btsIndex=fieldLines.findIndex(line=>/\bbts\b/i.test(line));
-     const dateIndex=btsIndex>=0?fieldLines.findIndex((line,index)=>index>btsIndex&&/(?:kst|20\d{2}|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/i.test(line)):-1;
-     const nameLine=btsIndex>=0?fieldLines.slice(btsIndex+1,dateIndex>btsIndex?dateIndex:Math.min(fieldLines.length,btsIndex+4)).find(line=>{
-      const token=line.replace(/^@/,"").trim();
-      return /^[A-Za-z0-9][A-Za-z0-9_.-]{2,30}$/.test(token)&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase());
-     }):"";
-     if(nameLine){const candidate=nameLine.replace(/^@/,"").trim();parsedFields.voterRaw=candidate;parsedFields.certificateVoterName=candidate;}
-     const fieldParsed=extractCertificateFields(fieldsText);
-     if(fieldParsed.heartLabelFound&&Number.isSafeInteger(fieldParsed.certificateVotedHearts)){
-      parsedFields.heartLabelFound=true;parsedFields.certificateVotedHearts=fieldParsed.certificateVotedHearts;
-     }else{
-      const heartLine=fieldLines.findIndex(line=>/corazones\s+votados|v[o0]ted\s*hearts/i.test(line));
-      const heartContext=heartLine>=0?fieldLines.slice(heartLine,heartLine+3).join(" "):"";
-      const numeric=(heartContext.replace(/[♥❤]/g,"").match(/\b\d[\d.,\s\u00a0]*\b/g)||[]).map(v=>v.replace(/[.,\s\u00a0]/g,"")).filter(v=>/^\d+$/.test(v)).pop();
-      if(numeric&&Number.isSafeInteger(Number(numeric))&&Number(numeric)>0){parsedFields.heartLabelFound=true;parsedFields.certificateVotedHearts=Number(numeric);}
-     }
-     parsedFields.lines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-    }
-   }catch(gdaFieldsError){console.warn("No se pudo leer la zona de datos del certificado Golden Disc:",gdaFieldsError);}
-   finally{await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});}
+  const usernameCandidate=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
+  if(usernameCandidate&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(usernameCandidate.toUpperCase())){
+   parsedFields.voterRaw=usernameCandidate;
+   parsedFields.certificateVoterName=usernameCandidate;
   }
-   if(goldenDiscFastPath){
-   // En Golden Disc el usuario aparece inmediatamente debajo de BTS, sin etiqueta.
-   const fastLines=String(ocrText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-   const btsIndex=fastLines.findIndex(line=>/\bbts\b/i.test(line));
-   const dateIndex=btsIndex>=0?fastLines.findIndex((line,index)=>index>btsIndex&&/(?:kst|20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}|\d{1,2}\s+(?:de\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))/i.test(line)):-1;
-   const usernameLine=btsIndex>=0?fastLines.slice(btsIndex+1,dateIndex>btsIndex?dateIndex:Math.min(fastLines.length,btsIndex+5)).find(line=>{
-    const token=line.replace(/^@/,"").trim();
-    return /^[A-Za-z0-9][A-Za-z0-9_.-]{1,30}$/.test(token)&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase())&&!/^20\d{2}$/.test(token);
-   }):null;
-   if(usernameLine){
-    parsedFields.voterRaw=usernameLine.replace(/^@/,"").trim();
-    parsedFields.certificateVoterName=parsedFields.voterRaw;
-   }
+  // El recorte de corazones se procesa sin símbolos decorativos: 511♥ se convierte en 511.
+  const heartNumbers=(heartsText.replace(/[♥❤]/g,"").match(/\d[\d.,\s\u00a0]*/g)||[])
+   .map(value=>value.replace(/[.,\s\u00a0]/g,"")).filter(value=>/^\d+$/.test(value));
+  const isolatedHeartCount=heartNumbers.length?Number(heartNumbers[heartNumbers.length-1]):NaN;
+  if(Number.isSafeInteger(isolatedHeartCount)&&isolatedHeartCount>0){
+   parsedFields.heartLabelFound=true;
+   parsedFields.certificateVotedHearts=isolatedHeartCount;
   }
-  // Respaldo para certificados CHOEAEDOL con el nombre alineado a la derecha
-  // de la etiqueta "Voter Name" (diseño pastel/filas). No acepta nombres manuales.
-  if(!parsedFields.certificateVoterName&&!goldenDiscFastPath){
-   try{
-    const words=result.data?.words||[];
-    const voterWord=words.find(word=>/^(?:v[o0]ter|voter)$/i.test(String(word.text||"").trim())&&word.bbox);
-    const nameWord=voterWord&&words.find(word=>/^(?:n[a4]me|name)$/i.test(String(word.text||"").trim())&&word.bbox&&word.block_num===voterWord.block_num&&word.par_num===voterWord.par_num&&word.line_num===voterWord.line_num);
-    const labelBox=voterWord?.bbox&&nameWord?.bbox?{
-     x0:Math.min(voterWord.bbox.x0,nameWord.bbox.x0),
-     x1:Math.max(voterWord.bbox.x1,nameWord.bbox.x1),
-     y0:Math.min(voterWord.bbox.y0,nameWord.bbox.y0),
-     y1:Math.max(voterWord.bbox.y1,nameWord.bbox.y1)
-    }:voterWord?.bbox;
-    if(labelBox){
-     const lineHeight=Math.max(18,labelBox.y1-labelBox.y0);
-     const x0=Math.max(0,Math.floor(Math.max(labelBox.x1+8,canvas.width*.48)));
-     const y0=Math.max(0,Math.floor(labelBox.y0-lineHeight*.45));
-     const y1=Math.min(canvas.height,Math.ceil(labelBox.y1+lineHeight*1.65));
-     if(canvas.width-x0>30&&y1-y0>8){
-      const nameCanvas=document.createElement("canvas");
-      const scale=Math.min(5,1800/(canvas.width-x0),400/(y1-y0));
-      nameCanvas.width=Math.max(1,Math.round((canvas.width-x0)*scale));
-      nameCanvas.height=Math.max(1,Math.round((y1-y0)*scale));
-      const nameCtx=nameCanvas.getContext("2d");
-      if(nameCtx){
-       nameCtx.imageSmoothingEnabled=true;nameCtx.imageSmoothingQuality="high";
-       nameCtx.filter="grayscale(1) contrast(1.65) brightness(1.12)";
-       nameCtx.drawImage(canvas,x0,y0,canvas.width-x0,y1-y0,0,0,nameCanvas.width,nameCanvas.height);
-       nameCtx.filter="none";
-       await tesseractWorker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-"});
-       const nameResult=await recognizeWithTimeout(nameCanvas,30000);
-       const candidate=(nameResult.data.text||"").trim().match(/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/)?.[0]?.replace(/^@/,"").replace(/[._-]+$/,"");
-       if(candidate){
-        parsedFields.voterRaw=candidate;
-        parsedFields.certificateVoterName=candidate;
-       }
-      }
-     }
-    }
-   }catch(nameOcrError){console.warn("No se pudo completar la lectura guiada del usuario:",nameOcrError);}
-   finally{
-    if(typeof tesseractWorker.setParameters==="function")
-     await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
-   }
-  }
-  // Segunda lectura aislada de la línea "Voted Hearts": reconoce únicamente
-  // dígitos para que el corazón decorativo no se adhiera a la cifra (p. ej. 511♥).
-  try{
-   const words=goldenDiscFastPath?[]:(result.data?.words||[]);
-   const labelWord=words.find(word=>/v[o0]ted|heart|corazones|votados/i.test(word.text||""));
-   if(labelWord?.bbox&&typeof tesseractWorker.setParameters==="function"){
-    const sameLine=words.filter(word=>
-     word.block_num===labelWord.block_num&&word.par_num===labelWord.par_num&&word.line_num===labelWord.line_num&&word.bbox
-    );
-    const y0=Math.max(0,Math.floor(Math.min(...sameLine.map(word=>word.bbox.y0))-8));
-    const y1=Math.min(canvas.height,Math.ceil(Math.max(...sameLine.map(word=>word.bbox.y1))+Math.max(12,(labelWord.bbox.y1-labelWord.bbox.y0)*0.8)));
-    if(y1>y0){
-     const numberCanvas=document.createElement("canvas");
-     numberCanvas.width=canvas.width;
-     numberCanvas.height=y1-y0;
-     const numberCtx=numberCanvas.getContext("2d");
-     if(numberCtx){
-      numberCtx.drawImage(canvas,0,y0,canvas.width,y1-y0,0,0,canvas.width,y1-y0);
-      await tesseractWorker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"0123456789"});
-      const numberResult=await recognizeWithTimeout(numberCanvas,30000);
-      const numericCandidates=(numberResult.data.text||"").match(/\d{2,}/g)||[];
-      const isolatedNumber=numericCandidates.sort((a,b)=>b.length-a.length)[0];
-      if(isolatedNumber){
-       const isolatedCount=Number(isolatedNumber);
-       if(Number.isSafeInteger(isolatedCount)&&isolatedCount>0&&
-          (!Number.isSafeInteger(parsedFields.certificateVotedHearts)||isolatedNumber.length>=String(parsedFields.certificateVotedHearts).length)){
-        parsedFields.certificateVotedHearts=isolatedCount;
-        parsedFields.heartLabelFound=true;
-       }
-      }
-     }
-    }
-   }
-  }catch(_){}
-  finally{
-   if(typeof tesseractWorker.setParameters==="function"){
-    await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
-   }
-  }
-  if(!goldenDiscFastPath&&(!parsedFields.certificateVoterName||!parsedFields.heartLabelFound||!Number.isSafeInteger(parsedFields.certificateVotedHearts))){
-   const cropTop=Math.round(canvas.height*.43),cropBottom=Math.round(canvas.height*.80);
-   const cropWidth=canvas.width,cropHeight=Math.max(1,cropBottom-cropTop);
-   const cropScale=Math.min(2,2800/cropWidth);
-   const cropCanvas=document.createElement("canvas");
-   cropCanvas.width=Math.max(1,Math.round(cropWidth*cropScale));
-   cropCanvas.height=Math.max(1,Math.round(cropHeight*cropScale));
-   const cropCtx=cropCanvas.getContext("2d",{willReadFrequently:true});
-   if(cropCtx){
-    cropCtx.filter="grayscale(1) contrast(1.5) brightness(1.08)";
-    cropCtx.drawImage(canvas,0,cropTop,cropWidth,cropHeight,0,0,cropCanvas.width,cropCanvas.height);
-    cropCtx.filter="none";
-    const cropPixels=cropCtx.getImageData(0,0,cropCanvas.width,cropCanvas.height);
-    for(let p=0;p<cropPixels.data.length;p+=4){
-     const luminance=.299*cropPixels.data[p]+.587*cropPixels.data[p+1]+.114*cropPixels.data[p+2];
-     const value=luminance>178?255:Math.max(0,luminance-12);
-     cropPixels.data[p]=value;cropPixels.data[p+1]=value;cropPixels.data[p+2]=value;
-    }
-    cropCtx.putImageData(cropPixels,0,0);
-    const fallbackResult=await recognizeWithTimeout(cropCanvas);
-    const fallbackText=(fallbackResult.data.text||"").trim();
-    if(fallbackText){
-     const fallbackFields=extractCertificateFields(fallbackText);
-     ocrText+="\n"+fallbackText;
-     if(fallbackFields.certificateVoterName)parsedFields.certificateVoterName=fallbackFields.certificateVoterName;
-     if(fallbackFields.voterRaw)parsedFields.voterRaw=fallbackFields.voterRaw;
-     if(fallbackFields.heartLabelFound)parsedFields.heartLabelFound=true;
-     if(Number.isSafeInteger(fallbackFields.certificateVotedHearts))parsedFields.certificateVotedHearts=fallbackFields.certificateVotedHearts;
-     parsedFields.lines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-    }
-   }
-  }
-  // Segundo lector gratuito con IA local: solo se inicializa si Tesseract no reconoce el usuario.
-  // PaddleOCR.js ejecuta PP-OCRv5 en el navegador; la fotografía no se envía a una API.
-  if(!goldenDiscFastPath&&!parsedFields.certificateVoterName){
-   try{
-    if(!paddleOcrWorker){
-     const paddleModule=await import("https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm");
-     const PaddleOCR=paddleModule.PaddleOCR||paddleModule.default?.PaddleOCR;
-     if(typeof PaddleOCR?.create!=="function")throw new Error("No se pudo cargar PaddleOCR.js.");
-     paddleOcrWorker=await PaddleOCR.create({
-      lang:"en",
-      ocrVersion:"PP-OCRv5",
-      ortOptions:{backend:"wasm",numThreads:1}
-     });
-    }
-    const paddleResults=await paddleOcrWorker.predict(canvas);
-    const paddleItems=paddleResults?.[0]?.items||[];
-    const paddleText=paddleItems.map(item=>String(item.text||"").trim()).filter(Boolean).join("\n");
-    if(paddleText){
-     const paddleFields=extractCertificateFields(paddleText);
-     let paddleUsername=paddleFields.certificateVoterName,paddleVoterRaw=paddleFields.voterRaw;
-     if(goldenDiscFastPath){
-      const paddleLines=paddleText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-      const btsIndex=paddleLines.findIndex(line=>/\bbts\b/i.test(line));
-      const dateIndex=btsIndex>=0?paddleLines.findIndex((line,index)=>index>btsIndex&&/(?:kst|20\d{2}|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/i.test(line)):-1;
-      const possible=btsIndex>=0?paddleLines.slice(btsIndex+1,dateIndex>btsIndex?dateIndex:Math.min(paddleLines.length,btsIndex+4)).find(line=>{
-       const token=line.replace(/^@/,"").trim();
-       return /^[A-Za-z0-9][A-Za-z0-9_.-]{1,30}$/.test(token)&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase());
-      }):"";
-      if(possible){paddleVoterRaw=possible.replace(/^@/,"").trim();paddleUsername=paddleVoterRaw;}
-     }
-     const nameEvidence=paddleItems.find(item=>paddleVoterRaw&&String(item.text||"").toLowerCase().includes(paddleVoterRaw.toLowerCase()));
-     const confidence=Number(nameEvidence?.score??0);
-     if(paddleUsername&&confidence>=0.45){
-      parsedFields.voterRaw=paddleVoterRaw;parsedFields.certificateVoterName=paddleUsername;
-      ocrText+="\n"+paddleText;
-      parsedFields.lines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-     }
-    }
-   }catch(paddleError){
-    console.warn("El segundo lector PaddleOCR no pudo completar la lectura:",paddleError);
-   }
-  }
-  // Respaldo específico para el certificado pastel: el nombre está en el extremo derecho
-  // de la primera fila y puede quedar separado de "Voter Name" en el OCR general.
-  // La región se calcula proporcionalmente para soportar fotos con distintas resoluciones.
-  if(!parsedFields.certificateVoterName){
-   try{
-    const x0=Math.floor(canvas.width*.80),x1=Math.floor(canvas.width*.99);
-    const y0=Math.floor(canvas.height*.575),y1=Math.floor(canvas.height*.615);
-    const nameRowCanvas=document.createElement("canvas");
-    nameRowCanvas.width=Math.max(1,(x1-x0)*3);
-    nameRowCanvas.height=Math.max(1,(y1-y0)*3);
-    const rowCtx=nameRowCanvas.getContext("2d");
-    if(rowCtx){
-     rowCtx.imageSmoothingEnabled=true;
-     rowCtx.imageSmoothingQuality="high";
-     rowCtx.filter="grayscale(1) contrast(1.8) brightness(1.12)";
-     rowCtx.drawImage(canvas,x0,y0,x1-x0,y1-y0,0,0,nameRowCanvas.width,nameRowCanvas.height);
-     rowCtx.filter="none";
-     await tesseractWorker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-"});
-     const rowResult=await tesseractWorker.recognize(nameRowCanvas);
-     const rowText=String(rowResult.data?.text||"").trim();
-     const rowCandidate=rowText.match(/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/)?.[0]?.replace(/^@/,"");
-     if(rowCandidate&&Number(rowResult.data?.confidence??0)>=35){
-      parsedFields.voterRaw=rowCandidate;
-      parsedFields.certificateVoterName=rowCandidate;
-      ocrText+="\\n"+rowText;
-      parsedFields.lines=ocrText.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
-     }
-    }
-   }catch(rowOcrError){
-    console.warn("No se pudo leer la fila derecha del certificado pastel:",rowOcrError);
-   }finally{
-    if(typeof tesseractWorker.setParameters==="function")
-     await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
-   }
-  }
-  const ocrLines=parsedFields.lines;
+  parsedFields.lines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+
   const fullOcrLines=String(ocrText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
   const isGoldenDiscMainAward=/golden\s*disc\s*awards?/i.test(ocrText)&&/main\s*award/i.test(ocrText)&&/\bbts\b/i.test(ocrText);
   // Desde diciembre de 2026 solo se admite el certificado nuevo 41st Golden Disc Awards · Main Award · BTS.
