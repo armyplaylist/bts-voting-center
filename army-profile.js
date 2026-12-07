@@ -857,6 +857,26 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    }
   }
   const ocrLines=parsedFields.lines;
+  const fullOcrLines=String(ocrText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const isGoldenDiscMainAward=/golden\s*disc\s*awards?/i.test(ocrText)&&/main\s*award/i.test(ocrText)&&/\bbts\b/i.test(ocrText);
+  if(isGoldenDiscMainAward){
+   // En este diseño el usuario aparece como una línea independiente debajo de BTS.
+   const btsLineIndex=fullOcrLines.findIndex(line=>/\bbts\b/i.test(line));
+   const dateLineAfterBts=btsLineIndex>=0?fullOcrLines.findIndex((line,index)=>index>btsLineIndex&&/(?:kst|20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}|\d{1,2}\s+(?:de\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))/i.test(line)):-1;
+   const candidateEnd=dateLineAfterBts>=0?dateLineAfterBts:Math.min(fullOcrLines.length,btsLineIndex+5);
+   const candidateLines=btsLineIndex>=0?fullOcrLines.slice(btsLineIndex+1,Math.min(candidateEnd,btsLineIndex+6)):[];
+   const excluded=new Set(["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"]);
+   const usernameLine=candidateLines.find(line=>{
+    const token=line.replace(/^@/,"").trim();
+    return /^[A-Za-z0-9][A-Za-z0-9_.-]{1,30}$/.test(token)&&!excluded.has(token.toUpperCase())&&!/^20\d{2}$/.test(token);
+   });
+   if(usernameLine){
+    const candidate=usernameLine.replace(/^@/,"").trim();
+    parsedFields.voterRaw=candidate;
+    parsedFields.certificateVoterName=candidate;
+   }
+   parsedFields.lines=fullOcrLines;
+  }
   const voterRaw=parsedFields.voterRaw;
   const certificateVoterName=parsedFields.certificateVoterName;
   const heartLabelFound=parsedFields.heartLabelFound;
@@ -1003,7 +1023,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // Estructura común de extracción. Los datos se validan y registran desde
   // este objeto, sin aceptar valores introducidos manualmente por el usuario.
   const certificateStructuredData={
-   tipo_certificado:"Certificado de votación",
+   tipo_certificado:isGoldenDiscMainAward?"41st Golden Disc Awards - Main Award":"Certificado de votación",
    plataforma:"CHOEAEDOL",
    artista_o_grupo:certificateTargetMember||"BTS",
    detalles_votacion:{
