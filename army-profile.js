@@ -8,7 +8,7 @@ const formatCertificateCount=value=>{const digits=String(value??"").replace(/\D/
 const certificateCountInput=document.getElementById("armyVotedHeartsInput");
 if(certificateCountInput){certificateCountInput.addEventListener("input",()=>{const input=certificateCountInput,start=input.selectionStart??input.value.length,before=input.value.slice(0,start).replace(/\D/g,"").length;input.value=formatCertificateCount(input.value);let pos=0,count=0;while(pos<input.value.length&&count<before){if(/\d/.test(input.value[pos]))count++;pos++;}input.setSelectionRange(pos,pos);});}
 const authBox=$("armyAuth"), dashboard=$("armyDashboard"), authForm=$("armyAuthForm");
-let currentUser=null, currentUsername="", approvedForToday=false, approvedCertificateHash=null, approvedCertificateDate=null, approvedVotedHearts=null, approvedVoterName=null, approvedTargetMember=null, tesseractWorker=null, paddleOcrWorker=null, resendLogId=null, resendVoterName=null, certificateOcrRunActive=false;
+let currentUser=null, currentUsername="", approvedForToday=false, approvedCertificateHash=null, approvedCertificateDate=null, approvedVotedHearts=null, approvedVoterName=null, approvedTargetMember=null, tesseractWorker=null, resendLogId=null, resendVoterName=null, certificateOcrRunActive=false;
 const armyCountries=[["AF","Afganistán"],["AL","Albania"],["DZ","Argelia"],["AD","Andorra"],["AO","Angola"],["AG","Antigua y Barbuda"],["AR","Argentina"],["AM","Armenia"],["AU","Australia"],["AT","Austria"],["AZ","Azerbaiyán"],["BS","Bahamas"],["BH","Baréin"],["BD","Bangladés"],["BB","Barbados"],["BY","Bielorrusia"],["BE","Bélgica"],["BZ","Belice"],["BJ","Benín"],["BT","Bután"],["BO","Bolivia"],["BA","Bosnia y Herzegovina"],["BW","Botsuana"],["BR","Brasil"],["BN","Brunéi"],["BG","Bulgaria"],["BF","Burkina Faso"],["BI","Burundi"],["CV","Cabo Verde"],["KH","Camboya"],["CM","Camerún"],["CA","Canadá"],["CF","República Centroafricana"],["TD","Chad"],["CL","Chile"],["CN","China"],["CO","Colombia"],["KM","Comoras"],["CG","Congo"],["CD","República Democrática del Congo"],["CR","Costa Rica"],["CI","Costa de Marfil"],["HR","Croacia"],["CU","Cuba"],["CY","Chipre"],["CZ","Chequia"],["DK","Dinamarca"],["DJ","Yibuti"],["DM","Dominica"],["DO","República Dominicana"],["EC","Ecuador"],["EG","Egipto"],["SV","El Salvador"],["GQ","Guinea Ecuatorial"],["ER","Eritrea"],["EE","Estonia"],["SZ","Esuatini"],["ET","Etiopía"],["FJ","Fiyi"],["FI","Finlandia"],["FR","Francia"],["GA","Gabón"],["GM","Gambia"],["GE","Georgia"],["DE","Alemania"],["GH","Ghana"],["GR","Grecia"],["GD","Granada"],["GT","Guatemala"],["GN","Guinea"],["GW","Guinea-Bisáu"],["GY","Guyana"],["HT","Haití"],["HN","Honduras"],["HU","Hungría"],["IS","Islandia"],["IN","India"],["ID","Indonesia"],["IR","Irán"],["IQ","Irak"],["IE","Irlanda"],["IL","Israel"],["IT","Italia"],["JM","Jamaica"],["JP","Japón"],["JO","Jordania"],["KZ","Kazajistán"],["KE","Kenia"],["KI","Kiribati"],["KP","Corea del Norte"],["KR","Corea del Sur"],["KW","Kuwait"],["KG","Kirguistán"],["LA","Laos"],["LV","Letonia"],["LB","Líbano"],["LS","Lesoto"],["LR","Liberia"],["LY","Libia"],["LI","Liechtenstein"],["LT","Lituania"],["LU","Luxemburgo"],["MG","Madagascar"],["MW","Malaui"],["MY","Malasia"],["MV","Maldivas"],["ML","Malí"],["MT","Malta"],["MH","Islas Marshall"],["MR","Mauritania"],["MU","Mauricio"],["MX","México"],["FM","Micronesia"],["MD","Moldavia"],["MC","Mónaco"],["MN","Mongolia"],["ME","Montenegro"],["MA","Marruecos"],["MZ","Mozambique"],["MM","Myanmar"],["NA","Namibia"],["NR","Nauru"],["NP","Nepal"],["NL","Países Bajos"],["NZ","Nueva Zelanda"],["NI","Nicaragua"],["NE","Níger"],["NG","Nigeria"],["MK","Macedonia del Norte"],["NO","Noruega"],["OM","Omán"],["PK","Pakistán"],["PW","Palaos"],["PA","Panamá"],["PG","Papúa Nueva Guinea"],["PY","Paraguay"],["PE","Perú"],["PH","Filipinas"],["PL","Polonia"],["PT","Portugal"],["QA","Catar"],["RO","Rumanía"],["RU","Rusia"],["RW","Ruanda"],["KN","San Cristóbal y Nieves"],["LC","Santa Lucía"],["VC","San Vicente y las Granadinas"],["WS","Samoa"],["SM","San Marino"],["ST","Santo Tomé y Príncipe"],["SA","Arabia Saudita"],["SN","Senegal"],["RS","Serbia"],["SC","Seychelles"],["SL","Sierra Leona"],["SG","Singapur"],["SK","Eslovaquia"],["SI","Eslovenia"],["SB","Islas Salomón"],["SO","Somalia"],["ZA","Sudáfrica"],["SS","Sudán del Sur"],["ES","España"],["LK","Sri Lanka"],["SD","Sudán"],["SR","Surinam"],["SE","Suecia"],["CH","Suiza"],["SY","Siria"],["TW","Taiwán"],["TJ","Tayikistán"],["TZ","Tanzania"],["TH","Tailandia"],["TL","Timor Oriental"],["TG","Togo"],["TO","Tonga"],["TT","Trinidad y Tobago"],["TN","Túnez"],["TR","Turquía"],["TM","Turkmenistán"],["TV","Tuvalu"],["UG","Uganda"],["UA","Ucrania"],["AE","Emiratos Árabes Unidos"],["GB","Reino Unido"],["US","Estados Unidos"],["UY","Uruguay"],["UZ","Uzbekistán"],["VU","Vanuatu"],["VA","Ciudad del Vaticano"],["VE","Venezuela"],["VN","Vietnam"],["YE","Yemen"],["ZM","Zambia"],["ZW","Zimbabue"],["XK","Kosovo"]];
 const usernameEmail = (name) => "army_"+name.trim().toLowerCase()+"@accounts.invalid";
 function kstDate(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=type=>parts.find(x=>x.type===type)?.value||"";return part("year")+"-"+part("month")+"-"+part("day");}
@@ -642,8 +642,8 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   canvas.height=Math.max(1,Math.round((rotateForPortrait?sourceWidth:sourceHeight)*scale));
   const ctx=canvas.getContext("2d",{willReadFrequently:true});
   if(!ctx)throw new Error("Tu navegador no pudo preparar la fotografía. Intenta con otro navegador.");
-  // Normaliza el fondo oscuro y elimina el corazón decorativo en un único
-  // recorrido de píxeles. Así evitamos recorrer la imagen completa dos veces.
+  // Invierte el fondo oscuro en un único recorrido de píxeles. Los nuevos
+  // certificados no traen corazón decorativo, así que ya no se borra nada.
   const colorCanvas=document.createElement("canvas");
   colorCanvas.width=canvas.width;colorCanvas.height=canvas.height;
   const colorCtx=colorCanvas.getContext("2d",{willReadFrequently:true});
@@ -657,12 +657,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const isDarkCertificate=meanLuminance<120;
   for(let p=0;p<colorPixels.data.length;p+=4){
    const red=colorPixels.data[p],green=colorPixels.data[p+1],blue=colorPixels.data[p+2];
-   // Solo se borra el rojo puro del corazón decorativo. La regla anterior
-   // también borraba los dígitos naranjas de "400": el 43% de sus píxeles
-   // cumplía la condición y el lector solo veía el "4".
-   if(red>150&&green<110&&blue<110){
-    colorPixels.data[p]=255;colorPixels.data[p+1]=255;colorPixels.data[p+2]=255;
-   }else if(isDarkCertificate){
+   if(isDarkCertificate){
     colorPixels.data[p]=255-red;colorPixels.data[p+1]=255-green;colorPixels.data[p+2]=255-blue;
    }
   }
@@ -673,7 +668,6 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   bitmap.close?.();
   // Lector dedicado al certificado 41st Golden Disc Awards · Main Award · BTS.
   // Una pasada inicial y recortes de respaldo solo para campos ausentes o dudosos.
-  let result=null,ocrText="",goldenDiscFastPath=false;
   const stopOcrWorkerWithoutBlocking=worker=>{
    if(tesseractWorker===worker)tesseractWorker=null;
    // No esperar terminate(): algunos workers quedan bloqueados también al cerrarse.
@@ -788,59 +782,34 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // La píldora se lee como línea (PSM 7), no como palabra única (PSM 8):
   // con PSM 8 el lector devolvía solo "4" de "400". La segunda pasada
   // binarizada recupera los dígitos dorados que se pierden en el fondo.
-  heartsText=await readCertificateRegion(.16,.81,.84,.90,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");
-  const heartsBinarizedText=await readCertificateRegion(.16,.81,.84,.90,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ",true);
+  heartsText=await readCertificateRegion(.16,.81,.84,.90,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789| ");
+  const heartsBinarizedText=await readCertificateRegion(.16,.81,.84,.90,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789| ",true);
   // La cifra real es el token numérico más largo de la píldora: el OCR puede
   // recortar dígitos ("400"→"4"), pero casi nunca inventa dígitos de más.
   const pickHeartCount=texts=>{
-   const numbers=texts.flatMap(text=>(String(text||"").replace(/[♥❤]/g,"").match(/\d[\d.,\s\u00a0]*/g)||[]).map(value=>value.replace(/[.,\s\u00a0]/g,"")).filter(value=>/^\d+$/.test(value)));
+   const numbers=texts.flatMap(text=>(String(text||"").match(/\d[\d.,\s\u00a0]*/g)||[]).map(value=>value.replace(/[.,\s\u00a0]/g,"")).filter(value=>/^\d+$/.test(value)));
    if(!numbers.length)return NaN;
    numbers.sort((a,b)=>b.length-a.length);
    return Number(numbers[0]);
   };
   const progressiveCount=pickHeartCount([heartsText,heartsBinarizedText]);
   updateReadingField("hearts",Number.isSafeInteger(progressiveCount)&&progressiveCount>0?progressiveCount.toLocaleString("es-MX")+" corazones":"",!Number.isSafeInteger(progressiveCount)||progressiveCount<=0);
-  ocrText=[usernameText,dateText,heartsText,usernameBinarizedText,usernameLineText,heartsBinarizedText].join("\n");
-  const extractCertificateFields=text=>{
-   const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-   const voterLabel=/v[o0]ter\s*name|nombre\s+del\s+votante/i;
-   const heartLabel=/(?:v[o0]ted\s*hearts|corazones\s+votados)/i;
-   let voterRaw="";
-   for(let i=0;i<lines.length&&!voterRaw;i++){
-    const match=voterLabel.exec(lines[i]);
-    if(!match)continue;
-    const sameLine=lines[i].slice(match.index+match[0].length).replace(/^\s*[:：-]?\s*/,"").trim();
-    voterRaw=[sameLine,lines[i+1]||"",lines[i+2]||""].find(value=>/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/.test(value)&&!/fecha|voting|date|corazones|hearts/i.test(value))||"";
-   }
-   let heartLabelFound=false,heartCountText="";
-   for(let i=0;i<lines.length&&!heartLabelFound;i++){
-    const windowText=lines.slice(i,i+3).join(" ");
-    const label=heartLabel.exec(windowText);
-    if(!label)continue;
-    heartLabelFound=true;
-    const after=windowText.slice(label.index+label[0].length).replace(/^\s*[:=–\-|│]?\s*/,"").replace(/[♥❤]/g,"").trim();
-    const number=after.match(/\b\d[\d.,\s\u00a0]*\b/);
-    if(number)heartCountText=number[0].trim();
-   }
-   const digits=String(heartCountText||"").replace(/[.,\s\u00a0]/g,"");
-   const count=/^\d+$/.test(digits)?Number(digits):NaN;
-   const nameMatch=voterRaw.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/);
-   return {lines,voterRaw,certificateVoterName:nameMatch?nameMatch[1].trim():null,heartLabelFound,certificateVotedHearts:count};
-  };
-  let parsedFields=extractCertificateFields(ocrText);
+  // Solo el formato nuevo: el usuario sale de su recorte (o se escribe a
+  // mano), los votos salen de la píldora y la fecha de su recorte. No se
+  // busca ninguna etiqueta del formato anterior.
+  let parsedFields={voterRaw:"",certificateVoterName:null,heartLabelFound:false,certificateVotedHearts:NaN};
   const usernameCandidate=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
   if(!parsedFields.certificateVoterName&&usernameCandidate&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(usernameCandidate.toUpperCase())){
    parsedFields.voterRaw=usernameCandidate;
    parsedFields.certificateVoterName=usernameCandidate;
   }
-  // El recorte de corazones se procesa sin símbolos decorativos: 511♥ se convierte en 511.
+  // La cifra de la píldora es la autoridad: el número más largo que se lea
+  // en el recorte ("400", no "4").
   const isolatedHeartCount=pickHeartCount([heartsText,heartsBinarizedText]);
-  if((!Number.isSafeInteger(parsedFields.certificateVotedHearts)||parsedFields.certificateVotedHearts<=0)&&Number.isSafeInteger(isolatedHeartCount)&&isolatedHeartCount>0){
+  if(Number.isSafeInteger(isolatedHeartCount)&&isolatedHeartCount>0){
    parsedFields.heartLabelFound=true;
    parsedFields.certificateVotedHearts=isolatedHeartCount;
   }
-  parsedFields.lines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-  const ocrLines=parsedFields.lines;
 
   // El nombre de usuario se toma únicamente de su recorte dedicado.
   const cropUsername=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
@@ -882,11 +851,11 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   updateReadingField("username",certificateVoterName?"@"+certificateVoterName:"",!certificateVoterName);
   updateReadingField("hearts",Number.isSafeInteger(certificateVotedHearts)&&certificateVotedHearts>0?certificateVotedHearts.toLocaleString("es-MX")+" corazones":"",!Number.isSafeInteger(certificateVotedHearts)||certificateVotedHearts<=0);
   if(!certificateVoterName)throw new Error("No pudimos identificar el usuario del certificado. Comprueba que el nombre de Choeaedol esté visible y vuelve a intentarlo.");
-  if(!heartLabelFound||!Number.isSafeInteger(certificateVotedHearts)||certificateVotedHearts<=0)throw new Error("No pudimos leer con seguridad la cifra junto a “Corazones votados / Voted Hearts”. No se registró ningún voto. Intenta con una captura completa y nítida.");
+  if(!heartLabelFound||!Number.isSafeInteger(certificateVotedHearts)||certificateVotedHearts<=0)throw new Error("No pudimos leer con seguridad la cifra de “Corazones votados”. No se registró ningún voto. Intenta con una captura completa y nítida.");
 
   // Este formato corresponde exclusivamente al grupo BTS; no se detectan miembros individuales.
   const certificateTargetMember="BTS";
-  if(!Number.isSafeInteger(certificateVotedHearts)||certificateVotedHearts<0)throw new Error("No pudimos reconocer automáticamente la cantidad exacta de “Voted Hearts”. No se guardó ningún voto.");
+  if(!Number.isSafeInteger(certificateVotedHearts)||certificateVotedHearts<0)throw new Error("No pudimos reconocer automáticamente la cantidad exacta de “Corazones votados”. No se guardó ningún voto.");
 
   const months={january:"01",jan:"01",february:"02",feb:"02",march:"03",mar:"03",april:"04",apr:"04",may:"05",june:"06",jun:"06",july:"07",jul:"07",august:"08",aug:"08",september:"09",sep:"09",sept:"09",october:"10",oct:"10",november:"11",nov:"11",december:"12",dec:"12",enero:"01",ene:"01",febrero:"02",marzo:"03",abril:"04",mayo:"05",junio:"06",julio:"07",agosto:"08",septiembre:"09",setiembre:"09",octubre:"10",noviembre:"11",diciembre:"12"};
   let certDate=null;
