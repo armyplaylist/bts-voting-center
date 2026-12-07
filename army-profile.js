@@ -662,13 +662,25 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   for(let p=0;p<colorPixels.data.length;p+=4){
    const red=colorPixels.data[p],green=colorPixels.data[p+1],blue=colorPixels.data[p+2];
    if(isDarkCertificate){
-    colorPixels.data[p]=255-red;colorPixels.data[p+1]=255-green;colorPixels.data[p+2]=255-blue;
+    // Blanco y negro: solo quedan las letras brillantes; las líneas doradas
+    // del fondo desaparecen.
+    const lum=.299*red+.587*green+.114*blue;
+    const v=lum>120?255:0;
+    colorPixels.data[p]=v;colorPixels.data[p+1]=v;colorPixels.data[p+2]=v;
    }
   }
   colorCtx.putImageData(colorPixels,0,0);
   ctx.filter="grayscale(1) contrast(1.25) brightness(1.04)";
   ctx.drawImage(colorCanvas,0,0);
   ctx.filter="none";
+  // Solo la mitad inferior: ahí están el usuario, la fecha y los votos. El
+  // logo y el encabezado no se leen y el OCR va mucho más rápido.
+  const lowerTop=Math.floor(canvas.height*0.60);
+  const lowerCanvas=document.createElement("canvas");
+  lowerCanvas.width=canvas.width;lowerCanvas.height=canvas.height-lowerTop;
+  const lowerCtx=lowerCanvas.getContext("2d");
+  if(!lowerCtx)throw new Error("No se pudo recortar el certificado.");
+  lowerCtx.drawImage(canvas,0,lowerTop,canvas.width,lowerCanvas.height,0,0,canvas.width,lowerCanvas.height);
   bitmap.close?.();
   // Lector dedicado al certificado 41st Golden Disc Awards · Main Award · BTS.
   // Una pasada inicial y recortes de respaldo solo para campos ausentes o dudosos.
@@ -706,10 +718,10 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    }finally{clearTimeout(timer);}
   };
   const readCertificateRegion=async(x0Ratio,y0Ratio,x1Ratio,y1Ratio,psm,whitelist,binarize=false)=>{
-   const x0=Math.max(0,Math.floor(canvas.width*x0Ratio));
-   const y0=Math.max(0,Math.floor(canvas.height*y0Ratio));
-   const x1=Math.min(canvas.width,Math.ceil(canvas.width*x1Ratio));
-   const y1=Math.min(canvas.height,Math.ceil(canvas.height*y1Ratio));
+   const x0=Math.max(0,Math.floor(lowerCanvas.width*x0Ratio));
+   const y0=Math.max(0,Math.floor(lowerCanvas.height*y0Ratio));
+   const x1=Math.min(lowerCanvas.width,Math.ceil(lowerCanvas.width*x1Ratio));
+   const y1=Math.min(lowerCanvas.height,Math.ceil(lowerCanvas.height*y1Ratio));
    const sourceWidth=Math.max(1,x1-x0),sourceHeight=Math.max(1,y1-y0);
    const scale=Math.min(3,1900/sourceWidth,650/sourceHeight);
    const crop=document.createElement("canvas");
@@ -719,7 +731,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    if(!cropCtx)throw new Error("No se pudo preparar una zona del certificado.");
    cropCtx.imageSmoothingEnabled=true;cropCtx.imageSmoothingQuality="high";
    cropCtx.filter="grayscale(1) contrast(1.55) brightness(1.08)";
-   cropCtx.drawImage(canvas,x0,y0,sourceWidth,sourceHeight,0,0,crop.width,crop.height);
+   cropCtx.drawImage(lowerCanvas,x0,y0,sourceWidth,sourceHeight,0,0,crop.width,crop.height);
    cropCtx.filter="none";
    if(binarize){
     // Blanco y negro puro: las letras doradas finas se pierden en el fondo
@@ -765,12 +777,12 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const datePattern=/(?:20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}|\d{1,2}[.\-/ ]\d{1,2}[.\-/ ]20\d{2}|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|sept|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|junio|jun|julio|jul|agosto|ago|septiembre|setiembre|octubre|oct|noviembre|nov|diciembre|dic)\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+(?:de\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de)?\s+20\d{2}|20\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2})/i;
   // Las tres zonas enmarcadas se leen por separado. El encabezado no forma parte del OCR.
   // Un solo worker Tesseract: los tres recortes se procesan en secuencia para evitar colisiones.
-  usernameText=manualChoeaedolName||await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
+  usernameText=manualChoeaedolName||await readCertificateRegion(.27,.2125,.73,.3875,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
   // Segunda lectura binarizada del mismo recorte: las letras doradas finas
   // ("ROMI7") se confunden en la primera pasada (I7→y, M→W). Se prefiere el
   // candidato con número, que es el que conserva la forma del usuario.
-  const usernameBinarizedText=manualChoeaedolName?"":await readCertificateRegion(.27,.685,.73,.755,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-",true);
-  const usernameLineText=manualChoeaedolName?"":await readCertificateRegion(.27,.685,.73,.755,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
+  const usernameBinarizedText=manualChoeaedolName?"":await readCertificateRegion(.27,.2125,.73,.3875,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-",true);
+  const usernameLineText=manualChoeaedolName?"":await readCertificateRegion(.27,.2125,.73,.3875,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
   const pickUsernameCandidate=texts=>{
    const found=texts.flatMap(text=>(String(text||"").match(/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/g)||[]).map(token=>token.replace(/^@/,"")))
     .filter(token=>!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase()));
@@ -780,14 +792,13 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   if(pickedUsername)usernameText=pickedUsername;
   const progressiveUsername=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
   updateReadingField("username",progressiveUsername?"@"+progressiveUsername:"",!progressiveUsername);
-  dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
+  dateText=await readCertificateRegion(.12,.3625,.88,.5375,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
   const progressiveDate=dateText.replace(/\s+/g," ").trim();
   updateReadingField("date",progressiveDate||"",!progressiveDate);
   // La píldora se lee como línea (PSM 7), no como palabra única (PSM 8):
-  // con PSM 8 el lector devolvía solo "4" de "400". La segunda pasada
-  // binarizada recupera los dígitos dorados que se pierden en el fondo.
-  heartsText=await readCertificateRegion(.16,.81,.84,.90,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789| ");
-  const heartsBinarizedText=await readCertificateRegion(.16,.81,.84,.90,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789| ",true);
+  // con PSM 8 el lector devolvía solo "4" de "400". La imagen ya viene en
+  // blanco y negro, así que no hace falta una segunda pasada binarizada.
+  heartsText=await readCertificateRegion(.16,.525,.84,.75,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789| ");
   // La cifra real es el token numérico más largo de la píldora: el OCR puede
   // recortar dígitos ("400"→"4"), pero casi nunca inventa dígitos de más.
   const pickHeartCount=texts=>{
@@ -796,7 +807,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    numbers.sort((a,b)=>b.length-a.length);
    return Number(numbers[0]);
   };
-  const progressiveCount=pickHeartCount([heartsText,heartsBinarizedText]);
+  const progressiveCount=pickHeartCount([heartsText]);
   updateReadingField("hearts",Number.isSafeInteger(progressiveCount)&&progressiveCount>0?progressiveCount.toLocaleString("es-MX")+" corazones":"",!Number.isSafeInteger(progressiveCount)||progressiveCount<=0);
   // Solo el formato nuevo: el usuario sale de su recorte (o se escribe a
   // mano), los votos salen de la píldora y la fecha de su recorte. No se
@@ -809,7 +820,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   }
   // La cifra de la píldora es la autoridad: el número más largo que se lea
   // en el recorte ("400", no "4").
-  const isolatedHeartCount=pickHeartCount([heartsText,heartsBinarizedText]);
+  const isolatedHeartCount=pickHeartCount([heartsText]);
   if(Number.isSafeInteger(isolatedHeartCount)&&isolatedHeartCount>0){
    parsedFields.heartLabelFound=true;
    parsedFields.certificateVotedHearts=isolatedHeartCount;
