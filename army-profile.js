@@ -590,6 +590,13 @@ $("armyCertificate").addEventListener("change",async(event)=>{
  if(certificateOcrRunActive){message("armyVerifyStatus","Ya hay una lectura en curso. Espera a que termine.","error");return;}
  try{if(!(await requireArmyCountryForCertificate())){clear();return;}}catch(countryError){message("armyVerifyStatus",countryError.message||"No se pudo comprobar el país de tu perfil. Intenta de nuevo.","error");clear();return;}
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){message("armyVerifyStatus","Formato no admitido. Usa JPG, PNG o WEBP de máximo 8 MB.","error");clear();return;}
+ // Usuario manual de Choeaedol (opcional): si se escribe, el lector solo
+ // verifica los votos y la fecha del certificado de cada día; el nombre ya
+ // no se lee de la imagen. Si está vacío, se usa el guardado en Friends.
+ const manualChoeaedolInput=$("armyManualChoeaedol");
+ let manualChoeaedolName=(manualChoeaedolInput?.value||"").trim();
+ if(!manualChoeaedolName){manualChoeaedolName=($("armyFriendsChoeaedol")?.value||"").trim();if(manualChoeaedolInput&&manualChoeaedolName)manualChoeaedolInput.value=manualChoeaedolName;}
+ if(manualChoeaedolName&&!/^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$/.test(manualChoeaedolName)){message("armyVerifyStatus","Escribe un usuario de Choeaedol válido (3 a 20 caracteres: letras, números, punto, guion o guion bajo).","error");clear();return;}
  certificateOcrRunActive=true;input.disabled=true;
  message("armyVerifyStatus","Leyendo certificado…");
  const readingPanelId="armyCertificateReadingFields";
@@ -760,12 +767,12 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const datePattern=/(?:20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}|\d{1,2}[.\-/ ]\d{1,2}[.\-/ ]20\d{2}|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|sept|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|junio|jun|julio|jul|agosto|ago|septiembre|setiembre|octubre|oct|noviembre|nov|diciembre|dic)\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+(?:de\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de)?\s+20\d{2}|20\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2})/i;
   // Las tres zonas enmarcadas se leen por separado. El encabezado no forma parte del OCR.
   // Un solo worker Tesseract: los tres recortes se procesan en secuencia para evitar colisiones.
-  usernameText=await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
+  usernameText=manualChoeaedolName||await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
   // Segunda lectura binarizada del mismo recorte: las letras doradas finas
   // ("ROMI7") se confunden en la primera pasada (I7→y, M→W). Se prefiere el
   // candidato con número, que es el que conserva la forma del usuario.
-  const usernameBinarizedText=await readCertificateRegion(.27,.685,.73,.755,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-",true);
-  const usernameLineText=await readCertificateRegion(.27,.685,.73,.755,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
+  const usernameBinarizedText=manualChoeaedolName?"":await readCertificateRegion(.27,.685,.73,.755,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-",true);
+  const usernameLineText=manualChoeaedolName?"":await readCertificateRegion(.27,.685,.73,.755,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
   const pickUsernameCandidate=texts=>{
    const found=texts.flatMap(text=>(String(text||"").match(/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/g)||[]).map(token=>token.replace(/^@/,"")))
     .filter(token=>!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase()));
@@ -845,7 +852,8 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // registró antes: si el nombre más frecuente del historial se parece al
   // leído (1-2 letras de diferencia), se usa el del historial. Nunca inventa
   // un nombre nuevo ni cambia un nombre que ya coincide.
-  if(parsedFields.certificateVoterName){
+  // El nombre manual es el que escribe la usuaria: no se corrige con el historial.
+  if(!manualChoeaedolName&&parsedFields.certificateVoterName){
    try{
     const {data:historyRows,error:historyError}=await supabase.from("army_heart_daily_logs").select("voter_name").eq("user_id",currentUser.id).limit(500);
     if(!historyError&&historyRows?.length){
