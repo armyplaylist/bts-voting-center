@@ -597,14 +597,6 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   try{if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file);}catch(_){}
   if(!bitmap){bitmapUrl=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight,image,close(){URL.revokeObjectURL(bitmapUrl);}});image.onerror=()=>reject(new Error("El navegador no pudo abrir esta imagen. Prueba guardarla como JPG o PNG."));image.src=bitmapUrl;});}
   if(Math.min(bitmap.width,bitmap.height)<350||Math.max(bitmap.width,bitmap.height)<500){bitmap.close?.();throw new Error("La imagen es demasiado pequeña para leer el certificado con fiabilidad. Sube una imagen completa y nítida de al menos 350 × 500 px.");}
-  if(!tesseractWorker){
-   const mod=await import("https://cdn.jsdelivr.net/npm/tesseract.js@7/+esm");
-   const createWorker=mod.createWorker||mod.default?.createWorker;
-   if(typeof createWorker!=="function")throw new Error("No se pudo cargar el lector del certificado. Recarga la página e inténtalo de nuevo.");
-   // El estado visible permanece estable durante la carga del motor y todas las pasadas OCR.
-   // El progreso interno continúa ejecutándose; no se muestran porcentajes que reinician por cada región.
-   tesseractWorker=await Promise.race([createWorker("eng",1),new Promise((_,reject)=>setTimeout(()=>reject(new Error("El motor OCR tardó demasiado en iniciar. Cierra y vuelve a abrir la página e inténtalo otra vez.")),60000))]);
-  }
   // Normaliza orientación y mejora contraste en el propio navegador; la foto no se envía a un servidor OCR.
   const source=bitmap.image||bitmap,sourceWidth=bitmap.width,sourceHeight=bitmap.height;
   const rotateForPortrait=sourceWidth>sourceHeight;
@@ -651,13 +643,6 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    }
   }catch(invertError){console.warn("No se pudo invertir el certificado oscuro:",invertError);}
   bitmap.close?.();
-  // Los certificados tienen varias filas alineadas; PSM 6 evita que el OCR
-  // mezcle el corazón rojo decorativo con la cifra de votos.
-  if(typeof tesseractWorker.setParameters==="function")await tesseractWorker.setParameters({tessedit_pageseg_mode:"6"});
-  const recognizeWithTimeout=async(image,timeoutMs=60000)=>{
-   try{return await Promise.race([tesseractWorker.recognize(image),new Promise((_,reject)=>setTimeout(()=>reject(new Error("La lectura OCR superó el tiempo límite. Prueba con una captura completa y nítida.")),timeoutMs))]);}
-   catch(error){if(/tiempo límite/i.test(error?.message||"")){try{await tesseractWorker.terminate();}catch(_){}tesseractWorker=null;}throw error;}
-  };
   // Lector dedicado al certificado 41st Golden Disc Awards · Main Award · BTS.
   // Una pasada corta para identificar la plantilla y tres recortes pequeños para
   // usuario, fecha y corazones: evita releer la imagen completa varias veces.
