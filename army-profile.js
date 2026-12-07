@@ -753,7 +753,50 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const progressiveCount=progressiveHearts.length?Number(progressiveHearts[progressiveHearts.length-1]):NaN;
   updateReadingField("hearts",Number.isSafeInteger(progressiveCount)&&progressiveCount>0?progressiveCount.toLocaleString("es-MX")+" corazones":"",!Number.isSafeInteger(progressiveCount)||progressiveCount<=0);
   ocrText=[usernameText,dateText,heartsText].join("\n");
-  const extractCertificateFields=text=>{
+     // Gemini se usa solo como respaldo cuando el OCR local no obtiene los tres campos.
+   const localUsername=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
+   const localDate=dateText.trim();
+   const localHeartDigits=(heartsText.replace(/[♥❤]/g,"").match(/\d[\d.,\s\u00a0]*/g)||[])
+    .map(value=>value.replace(/[.,\s\u00a0]/g,"")).filter(value=>/^\d+$/.test(value));
+   const localHearts=localHeartDigits.length?localHeartDigits[localHeartDigits.length-1]:"";
+   const localHasAll=!!localUsername&&!!localDate&&!!localHearts&&Number.isSafeInteger(Number(localHearts))&&Number(localHearts)>0;
+   if(!localHasAll){
+    message("armyVerifyStatus","El lector local necesita ayuda; usando IA de respaldo…");
+    const {data:{session},error:sessionError}=await supabase.auth.getSession();
+    if(sessionError||!session?.access_token)throw new Error("Tu sesión caducó. Inicia sesión de nuevo para leer el certificado.");
+    let exportCanvas=canvas,imageDataUrl="",imageBase64="";
+    for(let attempt=0;attempt<7;attempt++){
+     const quality=attempt===0?0.84:attempt===1?0.78:0.72;
+     imageDataUrl=exportCanvas.toDataURL("image/jpeg",quality);
+     imageBase64=imageDataUrl.split(",")[1]||"";
+     if(imageBase64.length<=3800000)break;
+     const nextCanvas=document.createElement("canvas");
+     nextCanvas.width=Math.max(900,Math.round(exportCanvas.width*0.85));
+     nextCanvas.height=Math.max(900,Math.round(exportCanvas.height*0.85));
+     if(nextCanvas.width===exportCanvas.width&&nextCanvas.height===exportCanvas.height)break;
+     const nextContext=nextCanvas.getContext("2d");
+     if(!nextContext)throw new Error("No pudimos comprimir la imagen para el lector.");
+     nextContext.drawImage(exportCanvas,0,0,nextCanvas.width,nextCanvas.height);
+     exportCanvas=nextCanvas;
+    }
+    if(!imageBase64||imageBase64.length>3800000)throw new Error("La fotografía pesa demasiado. Intenta guardar una captura más ligera y vuelve a subirla.");
+    const ocrResponse=await fetch("/api/gemini-ocr",{
+     method:"POST",
+     headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},
+     body:JSON.stringify({imageBase64,mimeType:"image/jpeg"})
+    });
+    const ocrPayload=await ocrResponse.json().catch(()=>({}));
+    if(!ocrResponse.ok)throw new Error(ocrPayload.error||"El lector inteligente no pudo procesar la imagen. Inténtalo de nuevo.");
+    const fields=ocrPayload.fields||{};
+    const aiUsername=String(fields.voter_name||"").trim().replace(/^@/,"");
+    const aiDate=String(fields.certificate_date||"").trim();
+    const aiHearts=String(fields.voted_hearts||"").replace(/[^0-9]/g,"");
+    if(!localUsername&&aiUsername)usernameText=aiUsername;
+    if(!localDate&&aiDate)dateText=aiDate;
+    if(!localHearts&&aiHearts&&Number.isSafeInteger(Number(aiHearts))&&Number(aiHearts)>0)heartsText=aiHearts;
+   }
+   ocrText=[usernameText,dateText,heartsText].join("\n");
+const extractCertificateFields=text=>{
    const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
    const voterLabel=/v[o0]ter\s*name|nombre\s+del\s+votante/i;
    const heartLabel=/(?:v[o0]ted\s*hearts|corazones\s+votados)/i;
