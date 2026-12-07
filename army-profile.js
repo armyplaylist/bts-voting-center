@@ -743,13 +743,13 @@ $("armyCertificate").addEventListener("change",async(event)=>{
     if(usernameCandidate&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(usernameCandidate.toUpperCase())){
      parsedFields.voterRaw=usernameCandidate;parsedFields.certificateVoterName=usernameCandidate;
     }
-    if(dateText)ocrText+="\\n"+dateText;
-    const numberMatches=heartsText.match(/\\d[\\d.,\\s\\u00a0]*/g)||[];
-    const lastNumber=numberMatches.map(value=>value.replace(/[.,\\s\\u00a0]/g,"")).filter(value=>/^\\d+$/.test(value)).pop();
+    if(dateText)ocrText+="\n"+dateText;
+    const numberMatches=heartsText.match(/\d[\d.,\s\u00a0]*/g)||[];
+    const lastNumber=numberMatches.map(value=>value.replace(/[.,\s\u00a0]/g,"")).filter(value=>/^\d+$/.test(value)).pop();
     if(lastNumber&&Number.isSafeInteger(Number(lastNumber))&&Number(lastNumber)>0){
      parsedFields.certificateVotedHearts=Number(lastNumber);parsedFields.heartLabelFound=true;
     }
-    parsedFields.lines=ocrText.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+    parsedFields.lines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
    }catch(gdaFieldsError){console.warn("No se pudo completar la lectura separada del certificado Golden Disc:",gdaFieldsError);}
    finally{await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});}
   }
@@ -904,9 +904,9 @@ $("armyCertificate").addEventListener("change",async(event)=>{
      const paddleFields=extractCertificateFields(paddleText);
      let paddleUsername=paddleFields.certificateVoterName,paddleVoterRaw=paddleFields.voterRaw;
      if(goldenDiscFastPath){
-      const paddleLines=paddleText.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
-      const btsIndex=paddleLines.findIndex(line=>/\\bbts\\b/i.test(line));
-      const dateIndex=btsIndex>=0?paddleLines.findIndex((line,index)=>index>btsIndex&&/(?:kst|20\\d{2}|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/i.test(line)):-1;
+      const paddleLines=paddleText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+      const btsIndex=paddleLines.findIndex(line=>/\bbts\b/i.test(line));
+      const dateIndex=btsIndex>=0?paddleLines.findIndex((line,index)=>index>btsIndex&&/(?:kst|20\d{2}|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/i.test(line)):-1;
       const possible=btsIndex>=0?paddleLines.slice(btsIndex+1,dateIndex>btsIndex?dateIndex:Math.min(paddleLines.length,btsIndex+4)).find(line=>{
        const token=line.replace(/^@/,"").trim();
        return /^[A-Za-z0-9][A-Za-z0-9_.-]{1,30}$/.test(token)&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase());
@@ -917,8 +917,8 @@ $("armyCertificate").addEventListener("change",async(event)=>{
      const confidence=Number(nameEvidence?.score??0);
      if(paddleUsername&&confidence>=0.45){
       parsedFields.voterRaw=paddleVoterRaw;parsedFields.certificateVoterName=paddleUsername;
-      ocrText+="\\n"+paddleText;
-      parsedFields.lines=ocrText.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+      ocrText+="\n"+paddleText;
+      parsedFields.lines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
      }
     }
    }catch(paddleError){
