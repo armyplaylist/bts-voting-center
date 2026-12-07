@@ -659,7 +659,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    // que contiene BTS, usuario, fecha KST y corazones. Omite el período y el
    // resto del cartel para reducir píxeles y tiempo de OCR.
    const fastCanvas=document.createElement("canvas");
-   const headerTop=Math.round(canvas.height*.18),headerBottom=Math.round(canvas.height*.26);
+   const headerTop=Math.round(canvas.height*.18),headerBottom=Math.round(canvas.height*.32);
    const fieldsTop=Math.round(canvas.height*.57),fieldsBottom=Math.round(canvas.height*.91);
    fastCanvas.width=canvas.width;
    fastCanvas.height=Math.max(1,headerBottom-headerTop)+Math.max(1,fieldsBottom-fieldsTop);
@@ -669,7 +669,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    fastCtx.drawImage(canvas,0,fieldsTop,canvas.width,fieldsBottom-fieldsTop,0,headerBottom-headerTop,canvas.width,fieldsBottom-fieldsTop);
    result=await tesseractWorker.recognize(fastCanvas);
    ocrText=(result.data.text||"").trim();
-   goldenDiscFastPath=/golden\\s*disc\\s*awards?/i.test(ocrText)&&/main\\s*award/i.test(ocrText)&&/\\bbts\\b/i.test(ocrText);
+   goldenDiscFastPath=/golden\s*disc\s*awards?/i.test(ocrText)&&/main\s*award/i.test(ocrText)&&/\bbts\b/i.test(ocrText);
    if(!goldenDiscFastPath){
     // Si no corresponde al Golden Disc, conserva intacto el lector anterior.
     result=await tesseractWorker.recognize(canvas);
@@ -713,9 +713,9 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   let parsedFields=extractCertificateFields(ocrText);
   if(goldenDiscFastPath){
    // En Golden Disc el usuario aparece inmediatamente debajo de BTS, sin etiqueta.
-   const fastLines=String(ocrText||"").split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+   const fastLines=String(ocrText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
    const btsIndex=fastLines.findIndex(line=>/\\bbts\\b/i.test(line));
-   const dateIndex=btsIndex>=0?fastLines.findIndex((line,index)=>index>btsIndex&&/(?:kst|20\\d{2}[.\\-/ ]\\d{1,2}[.\\-/ ]\\d{1,2}|\\d{1,2}\\s+(?:de\\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))/i.test(line)):-1;
+   const dateIndex=btsIndex>=0?fastLines.findIndex((line,index)=>index>btsIndex&&/(?:kst|20\d{2}[.\\-/ ]\d{1,2}[.\\-/ ]\\d{1,2}|\\d{1,2}\s+(?:de\\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))/i.test(line)):-1;
    const usernameLine=btsIndex>=0?fastLines.slice(btsIndex+1,dateIndex>btsIndex?dateIndex:Math.min(fastLines.length,btsIndex+5)).find(line=>{
     const token=line.replace(/^@/,"").trim();
     return /^[A-Za-z0-9][A-Za-z0-9_.-]{1,30}$/.test(token)&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase())&&!/^20\\d{2}$/.test(token);
