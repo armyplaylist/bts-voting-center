@@ -696,42 +696,17 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    }finally{clearTimeout(initTimer);}
   }
 
-  // Primera pasada sobre la imagen completa: se adapta a distintas resoluciones,
-  // proporciones y márgenes sin depender de una plantilla con coordenadas fijas.
-  // Los recortes específicos se reservan como respaldo cuando falte algún campo.
-  await setOcrMode(6);
-  result=await recognizeWithTimeout(canvas,30000);
-  ocrText=String(result.data?.text||"").trim();
-  const hasGoldenDiscHeader=text=>/golden\s*disc\s*awards?/i.test(text)&&/main\s*award/i.test(text)&&/\bbts\b/i.test(text);
-  goldenDiscFastPath=hasGoldenDiscHeader(ocrText);
-  if(!goldenDiscFastPath)throw new Error("No pudimos identificar el certificado 41st Golden Disc Awards · Main Award · BTS. Usa la captura completa, sin recortar.");
-
-  // La primera pasada completa encuentra los campos aunque cambien los márgenes.
-  // Solo repetimos una zona cuando falta el dato o Tesseract indica confianza baja (<55/100).
-  // Los recortes son una ayuda para el diseño conocido, no un requisito para aprobar otros tamaños.
+  // Leer únicamente el bloque inferior enmarcado: usuario, fecha KST y corazones.
+  // No ejecutar OCR sobre el encabezado ni sobre el nombre/período de la votación.
   let usernameText="",dateText="",heartsText="";
-  const lineItems=Array.isArray(result.data?.lines)?result.data.lines:[];
-  const confidenceOf=items=>{const values=items.map(item=>Number(item?.confidence)).filter(value=>Number.isFinite(value)&&value>=0);return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;};
-  const confidenceNear=(pattern,following=0,excludePeriod=false)=>{
-   const index=lineItems.findIndex(item=>pattern.test(String(item?.text||""))&&(!excludePeriod||!/(?:period|per[ií]odo)/i.test(String(item?.text||""))));
-   return index<0?null:confidenceOf(lineItems.slice(index,Math.min(lineItems.length,index+following+1)));
-  };
   const datePattern=/(?:20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}|\d{1,2}[.\-/ ]\d{1,2}[.\-/ ]20\d{2}|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|sept|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|junio|jun|julio|jul|agosto|ago|septiembre|setiembre|octubre|oct|noviembre|nov|diciembre|dic)\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+(?:de\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de)?\s+20\d{2}|20\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2})/i;
-  const hasUsernameOnFirstPass=/(?:\bBTS\b[\s\r\n]+@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30})/i.test(ocrText);
-  const hasDateOnFirstPass=ocrText.split(/\r?\n/).some(line=>!/(?:period|per[ií]odo)/i.test(line)&&datePattern.test(line));
-  const hasHeartsOnFirstPass=/(?:v[o0]ted\s*hearts|corazones\s+votados)[\s\S]{0,90}\d/i.test(ocrText);
-  const usernameConfidence=confidenceNear(/\bBTS\b/i,1);
-  const dateConfidence=confidenceNear(datePattern,0,true);
-  const heartsConfidence=confidenceNear(/(?:v[o0]ted\s*hearts|corazones\s+votados)/i,2);
-  const lowConfidence=value=>value!==null&&value<55;
-  const needsUsernameCrop=!hasUsernameOnFirstPass||lowConfidence(usernameConfidence);
-  // La fecha válida está en la zona inferior del certificado. Siempre leemos solo ese recorte; nunca usamos el período del encabezado.
-  const needsDateCrop=true;
-  const needsHeartsCrop=!hasHeartsOnFirstPass||lowConfidence(heartsConfidence);
-  if(needsUsernameCrop)usernameText=await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
-  if(needsDateCrop)dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
-  if(needsHeartsCrop)heartsText=await readCertificateRegion(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");
-  ocrText+="\n"+[usernameText,dateText,heartsText].filter(Boolean).join("\n");
+  // Las tres zonas enmarcadas se leen por separado. El encabezado no forma parte del OCR.
+  await Promise.all([
+   (async()=>{usernameText=await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");})(),
+   (async()=>{dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");})(),
+   (async()=>{heartsText=await readCertificateRegion(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");})()
+  ]);
+  ocrText=[usernameText,dateText,heartsText].join("\n");
   const extractCertificateFields=text=>{
    const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
    const voterLabel=/v[o0]ter\s*name|nombre\s+del\s+votante/i;
@@ -775,29 +750,13 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   parsedFields.lines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
   const ocrLines=parsedFields.lines;
 
-  const fullOcrLines=String(ocrText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-  const isGoldenDiscMainAward=/golden\s*disc\s*awards?/i.test(ocrText)&&/main\s*award/i.test(ocrText)&&/\bbts\b/i.test(ocrText);
-  // Desde diciembre de 2026 solo se admite el certificado nuevo 41st Golden Disc Awards · Main Award · BTS.
-  // Los formatos CHOEAEDOL anteriores se rechazan antes de intentar sus lectores heredados.
-  if(!isGoldenDiscMainAward)throw new Error("Formato de certificado no admitido. Desde ahora solo se acepta el nuevo certificado 41st Golden Disc Awards · Main Award de BTS.");
-  if(isGoldenDiscMainAward){
-   // En este diseño el usuario aparece como una línea independiente debajo de BTS.
-   const btsLineIndex=fullOcrLines.findIndex(line=>/\bbts\b/i.test(line));
-   const dateLineAfterBts=btsLineIndex>=0?fullOcrLines.findIndex((line,index)=>index>btsLineIndex&&/(?:kst|20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}|\d{1,2}\s+(?:de\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))/i.test(line)):-1;
-   const candidateEnd=dateLineAfterBts>=0?dateLineAfterBts:Math.min(fullOcrLines.length,btsLineIndex+5);
-   const candidateLines=btsLineIndex>=0?fullOcrLines.slice(btsLineIndex+1,Math.min(candidateEnd,btsLineIndex+6)):[];
-   const excluded=new Set(["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"]);
-   const usernameLine=candidateLines.find(line=>{
-    const token=line.replace(/^@/,"").trim();
-    return /^[A-Za-z0-9][A-Za-z0-9_.-]{1,30}$/.test(token)&&!excluded.has(token.toUpperCase())&&!/^20\d{2}$/.test(token);
-   });
-   if(usernameLine){
-    const candidate=usernameLine.replace(/^@/,"").trim();
-    parsedFields.voterRaw=candidate;
-    parsedFields.certificateVoterName=candidate;
-   }
-   parsedFields.lines=fullOcrLines;
+  // El nombre de usuario se toma únicamente de su recorte dedicado.
+  const cropUsername=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
+  if(cropUsername){
+   parsedFields.voterRaw=cropUsername;
+   parsedFields.certificateVoterName=cropUsername;
   }
+  const isGoldenDiscMainAward=true; // No se lee ni valida el título de la votación.
   const voterRaw=parsedFields.voterRaw;
   const certificateVoterName=parsedFields.certificateVoterName;
   const heartLabelFound=parsedFields.heartLabelFound;
@@ -873,7 +832,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   };
   // Fuente única de fecha: el recorte bajo el nombre del votante. No se consulta el OCR completo,
   // porque allí aparece el rango del período de votación (dos fechas que no deben confundirse).
-  const dateOnlyText=String(dateText||"").split(/\r?\n/).filter(line=>!/per[ií]odo|period|voting\s*period/i.test(line)&&!/(?:20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}).{0,12}(?:~|–|—|\bto\b).{0,12}20\d{2}/i.test(line)).join(" ");
+  const dateOnlyText=String(dateText||"").split(/\r?\n/).filter(Boolean).join(" ");
   certDate=parseNamedMonthDate(dateOnlyText)||parseCertificateDate(dateOnlyText)||null;
   if(!certDate)throw new Error("No pudimos reconocer la fecha del certificado. El lector no pudo interpretar el día, mes y año; intenta una captura completa y nítida donde aparezca la fecha.");
   // Estructura común de extracción. Los datos se validan y registran desde
