@@ -118,4 +118,4 @@ module.exports = async function handler(req, res) {
   }
 };
 
-module.exports.config = { maxDuration: 30 };
+module.exports.config = { api: { bodyParser: { sizeLimit: "5mb" } }, maxDuration: 30 };
