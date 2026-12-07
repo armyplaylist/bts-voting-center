@@ -725,7 +725,8 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const heartsConfidence=confidenceNear(/(?:v[o0]ted\s*hearts|corazones\s+votados)/i,2);
   const lowConfidence=value=>value!==null&&value<55;
   const needsUsernameCrop=!hasUsernameOnFirstPass||lowConfidence(usernameConfidence);
-  const needsDateCrop=!hasDateOnFirstPass||lowConfidence(dateConfidence);
+  // La fecha válida está en la zona inferior del certificado. Siempre leemos solo ese recorte; nunca usamos el período del encabezado.
+  const needsDateCrop=true;
   const needsHeartsCrop=!hasHeartsOnFirstPass||lowConfidence(heartsConfidence);
   if(needsUsernameCrop)usernameText=await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
   if(needsDateCrop)dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
@@ -812,8 +813,9 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   let certDate=null;
   // Lee la fecha junto a su etiqueta y tolera saltos de línea típicos del OCR de iPhone.
   // La comparación final sigue usando exclusivamente el día de Corea (KST).
-  const dateLineIndex=ocrLines.findIndex(line=>/v[o0]ting[\s:._-]*d[a4]te|fecha[\s:._-]*(?:de[\s_-]*)?votaci[oó0]n|\bfecha\b|v[o0]ting/i.test(line));
-  const dateContext=dateLineIndex>=0?ocrLines.slice(dateLineIndex,dateLineIndex+7).join(" "):ocrText;
+  // La fecha del certificado se extrae exclusivamente del recorte inferior (debajo del usuario).
+  // Se ignora por completo el texto del encabezado, incluido el período de votación y sus fechas.
+  const dateContext=String(dateText||"");
   const normalizeDateText=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
    .replace(/\b(?:kst|utc[+-]?\d*)\b/g," ")
    // Admite ordinales ingleses (2nd, 1st, 3rd, 4th) y ruido OCR habitual.
@@ -859,10 +861,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    }
    return null;
   };
-  // El certificado nuevo de Golden Disc trae el período de votación
-  // ("2026.12.08 ~ 2027.01.03") y la fecha del voto como línea suelta
-  // ("8 de diciembre de 2026 (KST)"): la fecha con mes escrito es la
-  // del voto y tiene prioridad sobre cualquier fecha numérica del período.
+  // No se analiza el período de votación. Solo se acepta la fecha localizada en el recorte inferior del certificado.
   const parseNamedMonthDate=value=>{
    const normalized=normalizeDateText(value);
    const named=new RegExp("\\b("+monthNames+")\\s+(\\d{1,2})\\s+(20\\d{2})\\b|\\b(\\d{1,2})\\s+(?:de\\s+)?("+monthNames+")(?:\\s+de)?\\s+(20\\d{2})\\b","i").exec(normalized);
@@ -872,11 +871,10 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    const day=Number(named[2]||named[4]),year=Number(named[3]||named[6]);
    return month&&validDateParts(year,month,day)?formatDate(year,month,day):null;
   };
-  const ocrTextWithoutPeriod=String(ocrText||"").split(/\r?\n/).filter(line=>!/per[ií]odo|period/i.test(line)).join("\n");
-  // La primera pasada ya contiene la fecha; si faltó o fue dudosa, el recorte
-  // selectivo se incorporó arriba. La validación no vuelve a ejecutar OCR.
-  const dateContextWithoutPeriod=String(dateContext||"").split(/\r?\n/).filter(line=>!/per[ií]odo|period/i.test(line)).join(" ");
-  certDate=parseNamedMonthDate(dateContextWithoutPeriod)||parseNamedMonthDate(ocrTextWithoutPeriod)||parseCertificateDate(dateContextWithoutPeriod)||parseCertificateDate(ocrTextWithoutPeriod)||ocrLines.filter(line=>!/per[ií]odo|period/i.test(line)).map(parseCertificateDate).find(Boolean)||null;
+  // Fuente única de fecha: el recorte bajo el nombre del votante. No se consulta el OCR completo,
+  // porque allí aparece el rango del período de votación (dos fechas que no deben confundirse).
+  const dateOnlyText=String(dateText||"").split(/\r?\n/).filter(line=>!/per[ií]odo|period|voting\s*period/i.test(line)&&!/(?:20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}).{0,12}(?:~|–|—|\bto\b).{0,12}20\d{2}/i.test(line)).join(" ");
+  certDate=parseNamedMonthDate(dateOnlyText)||parseCertificateDate(dateOnlyText)||null;
   if(!certDate)throw new Error("No pudimos reconocer la fecha del certificado. El lector no pudo interpretar el día, mes y año; intenta una captura completa y nítida donde aparezca la fecha.");
   // Estructura común de extracción. Los datos se validan y registran desde
   // este objeto, sin aceptar valores introducidos manualmente por el usuario.
