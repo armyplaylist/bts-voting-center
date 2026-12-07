@@ -650,7 +650,10 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const isDarkCertificate=meanLuminance<120;
   for(let p=0;p<colorPixels.data.length;p+=4){
    const red=colorPixels.data[p],green=colorPixels.data[p+1],blue=colorPixels.data[p+2];
-   if(red>115&&red>green*1.28&&red>blue*1.18&&green<190){
+   // Solo se borra el rojo puro del corazón decorativo. La regla anterior
+   // también borraba los dígitos naranjas de "400": el 43% de sus píxeles
+   // cumplía la condición y el lector solo veía el "4".
+   if(red>150&&green<110&&blue<110){
     colorPixels.data[p]=255;colorPixels.data[p+1]=255;colorPixels.data[p+2]=255;
    }else if(isDarkCertificate){
     colorPixels.data[p]=255-red;colorPixels.data[p+1]=255-green;colorPixels.data[p+2]=255-blue;
@@ -762,12 +765,13 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // ("ROMI7") se confunden en la primera pasada (I7→y, M→W). Se prefiere el
   // candidato con número, que es el que conserva la forma del usuario.
   const usernameBinarizedText=await readCertificateRegion(.27,.685,.73,.755,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-",true);
+  const usernameLineText=await readCertificateRegion(.27,.685,.73,.755,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
   const pickUsernameCandidate=texts=>{
    const found=texts.flatMap(text=>(String(text||"").match(/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/g)||[]).map(token=>token.replace(/^@/,"")))
     .filter(token=>!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase()));
    return found.find(token=>/\d/.test(token))||found.sort((a,b)=>b.length-a.length)[0]||"";
   };
-  const pickedUsername=pickUsernameCandidate([usernameText,usernameBinarizedText]);
+  const pickedUsername=pickUsernameCandidate([usernameText,usernameBinarizedText,usernameLineText]);
   if(pickedUsername)usernameText=pickedUsername;
   const progressiveUsername=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
   updateReadingField("username",progressiveUsername?"@"+progressiveUsername:"",!progressiveUsername);
@@ -789,7 +793,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   };
   const progressiveCount=pickHeartCount([heartsText,heartsBinarizedText]);
   updateReadingField("hearts",Number.isSafeInteger(progressiveCount)&&progressiveCount>0?progressiveCount.toLocaleString("es-MX")+" corazones":"",!Number.isSafeInteger(progressiveCount)||progressiveCount<=0);
-  ocrText=[usernameText,dateText,heartsText,usernameBinarizedText,heartsBinarizedText].join("\n");
+  ocrText=[usernameText,dateText,heartsText,usernameBinarizedText,usernameLineText,heartsBinarizedText].join("\n");
   const extractCertificateFields=text=>{
    const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
    const voterLabel=/v[o0]ter\s*name|nombre\s+del\s+votante/i;
