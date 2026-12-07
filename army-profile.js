@@ -714,11 +714,11 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   if(goldenDiscFastPath){
    // En Golden Disc el usuario aparece inmediatamente debajo de BTS, sin etiqueta.
    const fastLines=String(ocrText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-   const btsIndex=fastLines.findIndex(line=>/\\bbts\\b/i.test(line));
-   const dateIndex=btsIndex>=0?fastLines.findIndex((line,index)=>index>btsIndex&&/(?:kst|20\d{2}[.\\-/ ]\d{1,2}[.\\-/ ]\\d{1,2}|\\d{1,2}\s+(?:de\\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))/i.test(line)):-1;
+   const btsIndex=fastLines.findIndex(line=>/\bbts\b/i.test(line));
+   const dateIndex=btsIndex>=0?fastLines.findIndex((line,index)=>index>btsIndex&&/(?:kst|20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\\d{1,2}|\\d{1,2}\s+(?:de\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))/i.test(line)):-1;
    const usernameLine=btsIndex>=0?fastLines.slice(btsIndex+1,dateIndex>btsIndex?dateIndex:Math.min(fastLines.length,btsIndex+5)).find(line=>{
     const token=line.replace(/^@/,"").trim();
-    return /^[A-Za-z0-9][A-Za-z0-9_.-]{1,30}$/.test(token)&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase())&&!/^20\\d{2}$/.test(token);
+    return /^[A-Za-z0-9][A-Za-z0-9_.-]{1,30}$/.test(token)&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase())&&!/^20\d{2}$/.test(token);
    }):null;
    if(usernameLine){
     parsedFields.voterRaw=usernameLine.replace(/^@/,"").trim();
