@@ -1018,7 +1018,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   let dedicatedDateText="";
   try{
    const dateWords=result.data?.words||[];
-   const dateLabelWords=dateWords.filter(word=>/^(v[o0]ting|d[a4]te|fecha|votaci[oó0]n)$/i.test(String(word.text||"").trim())&&!dateWords.some(other=>other.block_num===word.block_num&&other.par_num===word.par_num&&other.line_num===word.line_num&&/per[ií]odo|period/i.test(String(other.text||""))));
+   const dateLabelWords=goldenDiscFastPath?[]:dateWords.filter(word=>/^(v[o0]ting|d[a4]te|fecha|votaci[oó0]n)$/i.test(String(word.text||"").trim())&&!dateWords.some(other=>other.block_num===word.block_num&&other.par_num===word.par_num&&other.line_num===word.line_num&&/per[ií]odo|period/i.test(String(other.text||""))));
    if(dateLabelWords.length){
     const label=dateLabelWords.sort((a,b)=>(a.bbox?.y0||0)-(b.bbox?.y0||0))[0];
     const box=label.bbox;
