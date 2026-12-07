@@ -783,6 +783,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    parsedFields.certificateVotedHearts=isolatedHeartCount;
   }
   parsedFields.lines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const ocrLines=parsedFields.lines;
 
   const fullOcrLines=String(ocrText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
   const isGoldenDiscMainAward=/golden\s*disc\s*awards?/i.test(ocrText)&&/main\s*award/i.test(ocrText)&&/\bbts\b/i.test(ocrText);
