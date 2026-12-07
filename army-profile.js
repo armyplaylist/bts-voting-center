@@ -657,10 +657,9 @@ $("armyCertificate").addEventListener("change",async(event)=>{
      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("La lectura OCR tardó demasiado. Intenta con una captura nítida y vuelve a subirla.")),timeoutMs);})
     ]);
    }catch(error){
-    if(/tardó demasiado/i.test(error?.message||"")){
-     try{await worker.terminate();}catch(_){}
-     if(tesseractWorker===worker)tesseractWorker=null;
-    }
+    // Cualquier fallo invalida el worker actual: nunca se reutiliza un motor colgado.
+    try{await worker.terminate();}catch(_){}
+    if(tesseractWorker===worker)tesseractWorker=null;
     throw error;
    }finally{clearTimeout(timer);}
   };
@@ -693,12 +692,17 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    const mod=await import("https://cdn.jsdelivr.net/npm/tesseract.js@7/+esm");
    const createWorker=mod.createWorker||mod.default?.createWorker;
    if(typeof createWorker!=="function")throw new Error("No se pudo cargar el lector OCR. Recarga la página e inténtalo de nuevo.");
-   let initTimer;
+   let initTimer,initTimedOut=false;
    try{
+    const workerPromise=createWorker("eng",1).then(async worker=>{
+     if(initTimedOut){try{await worker.terminate();}catch(_){}return null;}
+     return worker;
+    });
     tesseractWorker=await Promise.race([
-     createWorker("eng",1),
-     new Promise((_,reject)=>{initTimer=setTimeout(()=>reject(new Error("El motor OCR tardó demasiado en iniciar. Cierra y vuelve a abrir la página e inténtalo otra vez.")),45000);})
+     workerPromise,
+     new Promise((_,reject)=>{initTimer=setTimeout(()=>{initTimedOut=true;reject(new Error("El motor OCR tardó demasiado en iniciar. Cierra y vuelve a abrir la página e inténtalo otra vez."));},45000);})
     ]);
+    if(!tesseractWorker)throw new Error("El motor OCR se reinició. Vuelve a seleccionar el certificado.");
    }finally{clearTimeout(initTimer);}
   }
 
