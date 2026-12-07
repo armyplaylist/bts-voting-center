@@ -730,22 +730,21 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   if(!hasGoldenDiscHeader(ocrText)){
    // Relee solo el encabezado; nunca vuelve a procesar el certificado completo.
    const headerOnlyText=await readCertificateRegion(.06,.12,.94,.43,6,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -");
-   if(headerOnlyText)ocrText+="\\n"+headerOnlyText;
+   if(headerOnlyText)ocrText+="\n"+headerOnlyText;
   }
   goldenDiscFastPath=hasGoldenDiscHeader(ocrText);
   if(!goldenDiscFastPath)throw new Error("No pudimos identificar el certificado 41st Golden Disc Awards · Main Award · BTS. Usa la captura completa, sin recortar.");
 
-  // Las coordenadas corresponden a las tres filas fijas del certificado nuevo.
-  // Cada región se amplía por separado para que el texto pequeño no se mezcle.
+  // Coordenadas de los campos del certificado Golden Disc.
   // Reutiliza la primera lectura. Solo amplía los campos que no aparecieron en ella.
   let usernameText="",dateText="",heartsText="";
-  const needsUsernameCrop=!/(?:\\bBTS\\b[\\s\\r\\n]+@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30})/i.test(ocrText);
-  const needsDateCrop=!/(?:20\\d{2}[.\\-/ ]\\d{1,2}[.\\-/ ]\\d{1,2}|\\d{1,2}[.\\-/ ]\\d{1,2}[.\\-/ ]20\\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+\\d{1,2},?\\s+20\\d{2})/i.test(ocrText);
-  const needsHeartsCrop=!/(?:v[o0]ted\\s*hearts|corazones\\s+votados)[\\s\\S]{0,90}\\d/i.test(ocrText);
+  const needsUsernameCrop=!/(?:\bBTS\b[\s\r\n]+@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30})/i.test(ocrText);
+  const needsDateCrop=!/(?:20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}|\d{1,2}[.\-/ ]\d{1,2}[.\-/ ]20\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2},?\s+20\d{2})/i.test(ocrText);
+  const needsHeartsCrop=!/(?:v[o0]ted\s*hearts|corazones\s+votados)[\s\S]{0,90}\d/i.test(ocrText);
   if(needsUsernameCrop)usernameText=await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
   if(needsDateCrop)dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
   if(needsHeartsCrop)heartsText=await readCertificateRegion(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");
-  ocrText+="\\n"+[usernameText,dateText,heartsText].filter(Boolean).join("\\n");
+  ocrText+="\n"+[usernameText,dateText,heartsText].filter(Boolean).join("\n");
 
   const extractCertificateFields=text=>{
    const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
