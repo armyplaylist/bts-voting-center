@@ -636,12 +636,14 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // claras: Tesseract espera texto oscuro sobre fondo claro, así que si
   // la imagen es mayormente oscura se invierten los colores antes del OCR.
   // Los certificados claros quedan intactos.
+  let isDarkCertificate=false;
   try{
    const sample=ctx.getImageData(0,0,canvas.width,canvas.height);
    let luminanceSum=0, luminanceCount=0;
    for(let p=0;p<sample.data.length;p+=4*997){luminanceSum+=.299*sample.data[p]+.587*sample.data[p+1]+.114*sample.data[p+2];luminanceCount++;}
    const meanLuminance=luminanceSum/Math.max(1,luminanceCount);
-   if(meanLuminance<120){
+   isDarkCertificate=meanLuminance<120;
+   if(isDarkCertificate){
     for(let p=0;p<sample.data.length;p+=4){sample.data[p]=255-sample.data[p];sample.data[p+1]=255-sample.data[p+1];sample.data[p+2]=255-sample.data[p+2];}
     ctx.putImageData(sample,0,0);
    }
@@ -650,8 +652,33 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // Los certificados tienen varias filas alineadas; PSM 6 evita que el OCR
   // mezcle el corazón rojo decorativo con la cifra de votos.
   if(typeof tesseractWorker.setParameters==="function")await tesseractWorker.setParameters({tessedit_pageseg_mode:"6"});
-  let result=await tesseractWorker.recognize(canvas);
-  let ocrText=(result.data.text||"").trim();
+  let result,ocrText="";
+  let goldenDiscFastPath=false;
+  if(isDarkCertificate&&sourceHeight>sourceWidth){
+   // Golden Disc: lee solo el encabezado identificador y la franja inferior
+   // que contiene BTS, usuario, fecha KST y corazones. Omite el período y el
+   // resto del cartel para reducir píxeles y tiempo de OCR.
+   const fastCanvas=document.createElement("canvas");
+   const headerTop=Math.round(canvas.height*.18),headerBottom=Math.round(canvas.height*.26);
+   const fieldsTop=Math.round(canvas.height*.57),fieldsBottom=Math.round(canvas.height*.91);
+   fastCanvas.width=canvas.width;
+   fastCanvas.height=Math.max(1,headerBottom-headerTop)+Math.max(1,fieldsBottom-fieldsTop);
+   const fastCtx=fastCanvas.getContext("2d");
+   if(!fastCtx)throw new Error("No pudimos preparar la lectura rápida del certificado.");
+   fastCtx.drawImage(canvas,0,headerTop,canvas.width,headerBottom-headerTop,0,0,canvas.width,headerBottom-headerTop);
+   fastCtx.drawImage(canvas,0,fieldsTop,canvas.width,fieldsBottom-fieldsTop,0,headerBottom-headerTop,canvas.width,fieldsBottom-fieldsTop);
+   result=await tesseractWorker.recognize(fastCanvas);
+   ocrText=(result.data.text||"").trim();
+   goldenDiscFastPath=/golden\\s*disc\\s*awards?/i.test(ocrText)&&/main\\s*award/i.test(ocrText)&&/\\bbts\\b/i.test(ocrText);
+   if(!goldenDiscFastPath){
+    // Si no corresponde al Golden Disc, conserva intacto el lector anterior.
+    result=await tesseractWorker.recognize(canvas);
+    ocrText=(result.data.text||"").trim();
+   }
+  }else{
+   result=await tesseractWorker.recognize(canvas);
+   ocrText=(result.data.text||"").trim();
+  }
   // Primero intenta leer la imagen completa. Si las etiquetas o los datos no se
   // reconocen bien, hace una segunda pasada únicamente sobre el panel de datos.
   // Así admite tipografías y diseños distintos sin duplicar el tiempo en todos
@@ -684,9 +711,23 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    return {lines,voterRaw,certificateVoterName:nameMatch?nameMatch[1].trim():null,heartLabelFound,certificateVotedHearts:count};
   };
   let parsedFields=extractCertificateFields(ocrText);
+  if(goldenDiscFastPath){
+   // En Golden Disc el usuario aparece inmediatamente debajo de BTS, sin etiqueta.
+   const fastLines=String(ocrText||"").split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+   const btsIndex=fastLines.findIndex(line=>/\\bbts\\b/i.test(line));
+   const dateIndex=btsIndex>=0?fastLines.findIndex((line,index)=>index>btsIndex&&/(?:kst|20\\d{2}[.\\-/ ]\\d{1,2}[.\\-/ ]\\d{1,2}|\\d{1,2}\\s+(?:de\\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))/i.test(line)):-1;
+   const usernameLine=btsIndex>=0?fastLines.slice(btsIndex+1,dateIndex>btsIndex?dateIndex:Math.min(fastLines.length,btsIndex+5)).find(line=>{
+    const token=line.replace(/^@/,"").trim();
+    return /^[A-Za-z0-9][A-Za-z0-9_.-]{1,30}$/.test(token)&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase())&&!/^20\\d{2}$/.test(token);
+   }):null;
+   if(usernameLine){
+    parsedFields.voterRaw=usernameLine.replace(/^@/,"").trim();
+    parsedFields.certificateVoterName=parsedFields.voterRaw;
+   }
+  }
   // Respaldo para certificados CHOEAEDOL con el nombre alineado a la derecha
   // de la etiqueta "Voter Name" (diseño pastel/filas). No acepta nombres manuales.
-  if(!parsedFields.certificateVoterName){
+  if(!parsedFields.certificateVoterName&&!goldenDiscFastPath){
    try{
     const words=result.data?.words||[];
     const voterWord=words.find(word=>/^(?:v[o0]ter|voter)$/i.test(String(word.text||"").trim())&&word.bbox);
@@ -732,7 +773,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // Segunda lectura aislada de la línea "Voted Hearts": reconoce únicamente
   // dígitos para que el corazón decorativo no se adhiera a la cifra (p. ej. 511♥).
   try{
-   const words=result.data?.words||[];
+   const words=goldenDiscFastPath?[]:(result.data?.words||[]);
    const labelWord=words.find(word=>/v[o0]ted|heart|corazones|votados/i.test(word.text||""));
    if(labelWord?.bbox&&typeof tesseractWorker.setParameters==="function"){
     const sameLine=words.filter(word=>
