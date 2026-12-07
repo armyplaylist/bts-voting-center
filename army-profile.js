@@ -8,7 +8,7 @@ const formatCertificateCount=value=>{const digits=String(value??"").replace(/\D/
 const certificateCountInput=document.getElementById("armyVotedHeartsInput");
 if(certificateCountInput){certificateCountInput.addEventListener("input",()=>{const input=certificateCountInput,start=input.selectionStart??input.value.length,before=input.value.slice(0,start).replace(/\D/g,"").length;input.value=formatCertificateCount(input.value);let pos=0,count=0;while(pos<input.value.length&&count<before){if(/\d/.test(input.value[pos]))count++;pos++;}input.setSelectionRange(pos,pos);});}
 const authBox=$("armyAuth"), dashboard=$("armyDashboard"), authForm=$("armyAuthForm");
-let currentUser=null, currentUsername="", approvedForToday=false, approvedCertificateHash=null, approvedCertificateDate=null, approvedVotedHearts=null, approvedVoterName=null, approvedTargetMember=null, tesseractWorker=null, paddleOcrWorker=null, resendLogId=null, resendVoterName=null;
+let currentUser=null, currentUsername="", approvedForToday=false, approvedCertificateHash=null, approvedCertificateDate=null, approvedVotedHearts=null, approvedVoterName=null, approvedTargetMember=null, tesseractWorker=null, paddleOcrWorker=null, resendLogId=null, resendVoterName=null, certificateOcrRunActive=false;
 const armyCountries=[["AF","Afganistán"],["AL","Albania"],["DZ","Argelia"],["AD","Andorra"],["AO","Angola"],["AG","Antigua y Barbuda"],["AR","Argentina"],["AM","Armenia"],["AU","Australia"],["AT","Austria"],["AZ","Azerbaiyán"],["BS","Bahamas"],["BH","Baréin"],["BD","Bangladés"],["BB","Barbados"],["BY","Bielorrusia"],["BE","Bélgica"],["BZ","Belice"],["BJ","Benín"],["BT","Bután"],["BO","Bolivia"],["BA","Bosnia y Herzegovina"],["BW","Botsuana"],["BR","Brasil"],["BN","Brunéi"],["BG","Bulgaria"],["BF","Burkina Faso"],["BI","Burundi"],["CV","Cabo Verde"],["KH","Camboya"],["CM","Camerún"],["CA","Canadá"],["CF","República Centroafricana"],["TD","Chad"],["CL","Chile"],["CN","China"],["CO","Colombia"],["KM","Comoras"],["CG","Congo"],["CD","República Democrática del Congo"],["CR","Costa Rica"],["CI","Costa de Marfil"],["HR","Croacia"],["CU","Cuba"],["CY","Chipre"],["CZ","Chequia"],["DK","Dinamarca"],["DJ","Yibuti"],["DM","Dominica"],["DO","República Dominicana"],["EC","Ecuador"],["EG","Egipto"],["SV","El Salvador"],["GQ","Guinea Ecuatorial"],["ER","Eritrea"],["EE","Estonia"],["SZ","Esuatini"],["ET","Etiopía"],["FJ","Fiyi"],["FI","Finlandia"],["FR","Francia"],["GA","Gabón"],["GM","Gambia"],["GE","Georgia"],["DE","Alemania"],["GH","Ghana"],["GR","Grecia"],["GD","Granada"],["GT","Guatemala"],["GN","Guinea"],["GW","Guinea-Bisáu"],["GY","Guyana"],["HT","Haití"],["HN","Honduras"],["HU","Hungría"],["IS","Islandia"],["IN","India"],["ID","Indonesia"],["IR","Irán"],["IQ","Irak"],["IE","Irlanda"],["IL","Israel"],["IT","Italia"],["JM","Jamaica"],["JP","Japón"],["JO","Jordania"],["KZ","Kazajistán"],["KE","Kenia"],["KI","Kiribati"],["KP","Corea del Norte"],["KR","Corea del Sur"],["KW","Kuwait"],["KG","Kirguistán"],["LA","Laos"],["LV","Letonia"],["LB","Líbano"],["LS","Lesoto"],["LR","Liberia"],["LY","Libia"],["LI","Liechtenstein"],["LT","Lituania"],["LU","Luxemburgo"],["MG","Madagascar"],["MW","Malaui"],["MY","Malasia"],["MV","Maldivas"],["ML","Malí"],["MT","Malta"],["MH","Islas Marshall"],["MR","Mauritania"],["MU","Mauricio"],["MX","México"],["FM","Micronesia"],["MD","Moldavia"],["MC","Mónaco"],["MN","Mongolia"],["ME","Montenegro"],["MA","Marruecos"],["MZ","Mozambique"],["MM","Myanmar"],["NA","Namibia"],["NR","Nauru"],["NP","Nepal"],["NL","Países Bajos"],["NZ","Nueva Zelanda"],["NI","Nicaragua"],["NE","Níger"],["NG","Nigeria"],["MK","Macedonia del Norte"],["NO","Noruega"],["OM","Omán"],["PK","Pakistán"],["PW","Palaos"],["PA","Panamá"],["PG","Papúa Nueva Guinea"],["PY","Paraguay"],["PE","Perú"],["PH","Filipinas"],["PL","Polonia"],["PT","Portugal"],["QA","Catar"],["RO","Rumanía"],["RU","Rusia"],["RW","Ruanda"],["KN","San Cristóbal y Nieves"],["LC","Santa Lucía"],["VC","San Vicente y las Granadinas"],["WS","Samoa"],["SM","San Marino"],["ST","Santo Tomé y Príncipe"],["SA","Arabia Saudita"],["SN","Senegal"],["RS","Serbia"],["SC","Seychelles"],["SL","Sierra Leona"],["SG","Singapur"],["SK","Eslovaquia"],["SI","Eslovenia"],["SB","Islas Salomón"],["SO","Somalia"],["ZA","Sudáfrica"],["SS","Sudán del Sur"],["ES","España"],["LK","Sri Lanka"],["SD","Sudán"],["SR","Surinam"],["SE","Suecia"],["CH","Suiza"],["SY","Siria"],["TW","Taiwán"],["TJ","Tayikistán"],["TZ","Tanzania"],["TH","Tailandia"],["TL","Timor Oriental"],["TG","Togo"],["TO","Tonga"],["TT","Trinidad y Tobago"],["TN","Túnez"],["TR","Turquía"],["TM","Turkmenistán"],["TV","Tuvalu"],["UG","Uganda"],["UA","Ucrania"],["AE","Emiratos Árabes Unidos"],["GB","Reino Unido"],["US","Estados Unidos"],["UY","Uruguay"],["UZ","Uzbekistán"],["VU","Vanuatu"],["VA","Ciudad del Vaticano"],["VE","Venezuela"],["VN","Vietnam"],["YE","Yemen"],["ZM","Zambia"],["ZW","Zimbabue"],["XK","Kosovo"]];
 const usernameEmail = (name) => "army_"+name.trim().toLowerCase()+"@accounts.invalid";
 function kstDate(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=type=>parts.find(x=>x.type===type)?.value||"";return part("year")+"-"+part("month")+"-"+part("day");}
@@ -587,8 +587,10 @@ $("armyCertificate").addEventListener("change",async(event)=>{
  const input=event.target,file=input.files?.[0];if(!file)return;
  approvedForToday=false;approvedCertificateHash=null;approvedCertificateDate=null;approvedVotedHearts=null;approvedVoterName=null;approvedTargetMember=null;$("armyDailyBlock").hidden=true;
  const clear=()=>{input.value="";};
+ if(certificateOcrRunActive){message("armyVerifyStatus","Ya hay una lectura en curso. Espera a que termine.","error");return;}
  try{if(!(await requireArmyCountryForCertificate())){clear();return;}}catch(countryError){message("armyVerifyStatus",countryError.message||"No se pudo comprobar el país de tu perfil. Intenta de nuevo.","error");clear();return;}
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){message("armyVerifyStatus","Formato no admitido. Usa JPG, PNG o WEBP de máximo 8 MB.","error");clear();return;}
+ certificateOcrRunActive=true;input.disabled=true;
  message("armyVerifyStatus","Leyendo certificado…");
  try{
   const digest=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
@@ -606,9 +608,8 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   canvas.height=Math.max(1,Math.round((rotateForPortrait?sourceWidth:sourceHeight)*scale));
   const ctx=canvas.getContext("2d",{willReadFrequently:true});
   if(!ctx)throw new Error("Tu navegador no pudo preparar la fotografía. Intenta con otro navegador.");
-  // Prepara una copia en color y elimina los elementos rojos saturados (como el corazón
-  // decorativo junto a la cifra) antes de pasar a escala de grises. Así no se confunden
-  // con un dígito adicional al final del número.
+  // Normaliza el fondo oscuro y elimina el corazón decorativo en un único
+  // recorrido de píxeles. Así evitamos recorrer la imagen completa dos veces.
   const colorCanvas=document.createElement("canvas");
   colorCanvas.width=canvas.width;colorCanvas.height=canvas.height;
   const colorCtx=colorCanvas.getContext("2d",{willReadFrequently:true});
@@ -616,36 +617,25 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   if(rotateForPortrait){colorCtx.translate(colorCanvas.width,0);colorCtx.rotate(Math.PI/2);colorCtx.drawImage(source,0,0,colorCanvas.height,colorCanvas.width);}
   else colorCtx.drawImage(source,0,0,colorCanvas.width,colorCanvas.height);
   const colorPixels=colorCtx.getImageData(0,0,colorCanvas.width,colorCanvas.height);
+  let luminanceSum=0,luminanceCount=0;
+  for(let p=0;p<colorPixels.data.length;p+=4*997){luminanceSum+=.299*colorPixels.data[p]+.587*colorPixels.data[p+1]+.114*colorPixels.data[p+2];luminanceCount++;}
+  const meanLuminance=luminanceSum/Math.max(1,luminanceCount);
+  const isDarkCertificate=meanLuminance<120;
   for(let p=0;p<colorPixels.data.length;p+=4){
    const red=colorPixels.data[p],green=colorPixels.data[p+1],blue=colorPixels.data[p+2];
    if(red>115&&red>green*1.28&&red>blue*1.18&&green<190){
     colorPixels.data[p]=255;colorPixels.data[p+1]=255;colorPixels.data[p+2]=255;
+   }else if(isDarkCertificate){
+    colorPixels.data[p]=255-red;colorPixels.data[p+1]=255-green;colorPixels.data[p+2]=255-blue;
    }
   }
   colorCtx.putImageData(colorPixels,0,0);
   ctx.filter="grayscale(1) contrast(1.25) brightness(1.04)";
   ctx.drawImage(colorCanvas,0,0);
   ctx.filter="none";
-  // El certificado nuevo de Golden Disc tiene fondo oscuro con letras
-  // claras: Tesseract espera texto oscuro sobre fondo claro, así que si
-  // la imagen es mayormente oscura se invierten los colores antes del OCR.
-  // Los certificados claros quedan intactos.
-  let isDarkCertificate=false;
-  try{
-   const sample=ctx.getImageData(0,0,canvas.width,canvas.height);
-   let luminanceSum=0, luminanceCount=0;
-   for(let p=0;p<sample.data.length;p+=4*997){luminanceSum+=.299*sample.data[p]+.587*sample.data[p+1]+.114*sample.data[p+2];luminanceCount++;}
-   const meanLuminance=luminanceSum/Math.max(1,luminanceCount);
-   isDarkCertificate=meanLuminance<120;
-   if(isDarkCertificate){
-    for(let p=0;p<sample.data.length;p+=4){sample.data[p]=255-sample.data[p];sample.data[p+1]=255-sample.data[p+1];sample.data[p+2]=255-sample.data[p+2];}
-    ctx.putImageData(sample,0,0);
-   }
-  }catch(invertError){console.warn("No se pudo invertir el certificado oscuro:",invertError);}
   bitmap.close?.();
   // Lector dedicado al certificado 41st Golden Disc Awards · Main Award · BTS.
-  // Una pasada corta para identificar la plantilla y tres recortes pequeños para
-  // usuario, fecha y corazones: evita releer la imagen completa varias veces.
+  // Una pasada inicial y recortes de respaldo solo para campos ausentes o dudosos.
   let result=null,ocrText="",goldenDiscFastPath=false;
   const recognizeWithTimeout=async(image,timeoutMs=25000)=>{
    const worker=tesseractWorker;
@@ -735,17 +725,30 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   goldenDiscFastPath=hasGoldenDiscHeader(ocrText);
   if(!goldenDiscFastPath)throw new Error("No pudimos identificar el certificado 41st Golden Disc Awards · Main Award · BTS. Usa la captura completa, sin recortar.");
 
-  // Coordenadas de los campos del certificado Golden Disc.
-  // Reutiliza la primera lectura. Solo amplía los campos que no aparecieron en ella.
+  // La primera pasada ya contiene los tres campos. Solo repetimos una zona
+  // cuando falta el dato o Tesseract indica una confianza baja (<55/100).
   let usernameText="",dateText="",heartsText="";
-  const needsUsernameCrop=!/(?:\bBTS\b[\s\r\n]+@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30})/i.test(ocrText);
-  const needsDateCrop=!/(?:20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}|\d{1,2}[.\-/ ]\d{1,2}[.\-/ ]20\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2},?\s+20\d{2})/i.test(ocrText);
-  const needsHeartsCrop=!/(?:v[o0]ted\s*hearts|corazones\s+votados)[\s\S]{0,90}\d/i.test(ocrText);
+  const lineItems=Array.isArray(result.data?.lines)?result.data.lines:[];
+  const confidenceOf=items=>{const values=items.map(item=>Number(item?.confidence)).filter(value=>Number.isFinite(value)&&value>=0);return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;};
+  const confidenceNear=(pattern,following=0,excludePeriod=false)=>{
+   const index=lineItems.findIndex(item=>pattern.test(String(item?.text||""))&&(!excludePeriod||!/(?:period|per[ií]odo)/i.test(String(item?.text||""))));
+   return index<0?null:confidenceOf(lineItems.slice(index,Math.min(lineItems.length,index+following+1)));
+  };
+  const datePattern=/(?:20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}|\d{1,2}[.\-/ ]\d{1,2}[.\-/ ]20\d{2}|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|sept|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|junio|jun|julio|jul|agosto|ago|septiembre|setiembre|octubre|oct|noviembre|nov|diciembre|dic)\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+(?:de\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de)?\s+20\d{2}|20\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2})/i;
+  const hasUsernameOnFirstPass=/(?:\bBTS\b[\s\r\n]+@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30})/i.test(ocrText);
+  const hasDateOnFirstPass=ocrText.split(/\r?\n/).some(line=>!/(?:period|per[ií]odo)/i.test(line)&&datePattern.test(line));
+  const hasHeartsOnFirstPass=/(?:v[o0]ted\s*hearts|corazones\s+votados)[\s\S]{0,90}\d/i.test(ocrText);
+  const usernameConfidence=confidenceNear(/\bBTS\b/i,1);
+  const dateConfidence=confidenceNear(datePattern,0,true);
+  const heartsConfidence=confidenceNear(/(?:v[o0]ted\s*hearts|corazones\s+votados)/i,2);
+  const lowConfidence=value=>value!==null&&value<55;
+  const needsUsernameCrop=!hasUsernameOnFirstPass||lowConfidence(usernameConfidence);
+  const needsDateCrop=!hasDateOnFirstPass||lowConfidence(dateConfidence);
+  const needsHeartsCrop=!hasHeartsOnFirstPass||lowConfidence(heartsConfidence);
   if(needsUsernameCrop)usernameText=await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
   if(needsDateCrop)dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
   if(needsHeartsCrop)heartsText=await readCertificateRegion(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");
   ocrText+="\n"+[usernameText,dateText,heartsText].filter(Boolean).join("\n");
-
   const extractCertificateFields=text=>{
    const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
    const voterLabel=/v[o0]ter\s*name|nombre\s+del\s+votante/i;
@@ -888,86 +891,11 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    return month&&validDateParts(year,month,day)?formatDate(year,month,day):null;
   };
   const ocrTextWithoutPeriod=String(ocrText||"").split(/\r?\n/).filter(line=>!/per[ií]odo|period/i.test(line)).join("\n");
-  // Lectura de fecha guiada por la posición real de la etiqueta detectada
-  // en la primera pasada. Evita depender de coordenadas fijas entre capturas
-  // Android/iOS, resoluciones y proporciones distintas del certificado.
-  let dedicatedDateText="";
-  if(goldenDiscFastPath){dedicatedDateText=ocrText;}else{
-  try{
-   const dateWords=result.data?.words||[];
-   const dateLabelWords=dateWords.filter(word=>/^(v[o0]ting|d[a4]te|fecha|votaci[oó0]n)$/i.test(String(word.text||"").trim())&&!dateWords.some(other=>other.block_num===word.block_num&&other.par_num===word.par_num&&other.line_num===word.line_num&&/per[ií]odo|period/i.test(String(other.text||""))));
-   if(dateLabelWords.length){
-    const label=dateLabelWords.sort((a,b)=>(a.bbox?.y0||0)-(b.bbox?.y0||0))[0];
-    const box=label.bbox;
-    if(box){
-     const lineHeight=Math.max(18,box.y1-box.y0);
-     const x0=Math.max(0,Math.floor(box.x0-canvas.width*.025));
-     const y0=Math.max(0,Math.floor(box.y0-lineHeight*.65));
-     const x1=canvas.width;
-     const y1=Math.min(canvas.height,Math.ceil(box.y1+lineHeight*4.2));
-     const cropWidth=Math.max(1,x1-x0),cropHeight=Math.max(1,y1-y0);
-     const scaleDate=Math.min(4,3200/cropWidth,1200/cropHeight);
-     const dateCanvas=document.createElement("canvas");
-     dateCanvas.width=Math.max(1,Math.round(cropWidth*scaleDate));
-     dateCanvas.height=Math.max(1,Math.round(cropHeight*scaleDate));
-     const dateCtx=dateCanvas.getContext("2d",{willReadFrequently:true});
-     if(dateCtx){
-      dateCtx.imageSmoothingEnabled=true;dateCtx.imageSmoothingQuality="high";
-      dateCtx.filter="grayscale(1) contrast(1.4) brightness(1.08)";
-      dateCtx.drawImage(canvas,x0,y0,cropWidth,cropHeight,0,0,dateCanvas.width,dateCanvas.height);
-      dateCtx.filter="none";
-      await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÉÍÓÚÜÑáéíóúüñ0123456789() -"});
-      const guidedResult=await tesseractWorker.recognize(dateCanvas);
-      dedicatedDateText=(guidedResult.data.text||"").trim();
-      if(!parseCertificateDate(dedicatedDateText)){
-       await tesseractWorker.setParameters({tessedit_pageseg_mode:"11",tessedit_char_whitelist:""});
-       const sparseResult=await tesseractWorker.recognize(dateCanvas);
-       dedicatedDateText+="\\n"+(sparseResult.data.text||"").trim();
-      }
-     }
-    }
-   }
-  }catch(dateOcrError){console.warn("No se pudo completar la lectura guiada de la fecha:",dateOcrError);}
-  finally{
-   if(typeof tesseractWorker.setParameters==="function")
-    await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
-  }
-  }
-  // Respaldo independiente: la lectura guiada anterior depende de que Tesseract
-  // detecte la etiqueta. Esta pasada busca texto disperso en el panel derecho y
-  // en la imagen completa, incluso cuando la etiqueta está ausente o mal leída.
-  let sparseDateText="";
-  if(!goldenDiscFastPath){
-  try{
-   const regions=[
-    {x:Math.floor(canvas.width*.38),y:Math.floor(canvas.height*.28),w:Math.ceil(canvas.width*.60),h:Math.ceil(canvas.height*.58)},
-    {x:0,y:0,w:canvas.width,h:canvas.height}
-   ];
-   await tesseractWorker.setParameters({tessedit_pageseg_mode:"11",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÉÍÓÚÜÑáéíóúüñ0123456789年年月日() -"});
-   for(const region of regions){
-    const scale=Math.min(3,3200/region.w,1800/region.h);
-    const passCanvas=document.createElement("canvas");
-    passCanvas.width=Math.max(1,Math.round(region.w*scale));
-    passCanvas.height=Math.max(1,Math.round(region.h*scale));
-    const passCtx=passCanvas.getContext("2d",{willReadFrequently:true});
-    if(!passCtx)continue;
-    passCtx.imageSmoothingEnabled=true;passCtx.imageSmoothingQuality="high";
-    passCtx.filter="grayscale(1) contrast(1.55) brightness(1.12)";
-    passCtx.drawImage(canvas,region.x,region.y,region.w,region.h,0,0,passCanvas.width,passCanvas.height);
-    passCtx.filter="none";
-    const passResult=await tesseractWorker.recognize(passCanvas);
-    const passText=(passResult.data.text||"").trim();
-    if(passText)sparseDateText+="\\n"+passText;
-    if(parseCertificateDate(passText))break;
-   }
-  }catch(sparseDateError){console.warn("Falló la pasada OCR adicional de fecha:",sparseDateError);}
-  finally{
-   if(typeof tesseractWorker.setParameters==="function")
-    await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
-  }
-  }
-  // Prioriza cualquier lectura de fecha; mantiene como último respaldo el texto general.
-  certDate=parseNamedMonthDate(dedicatedDateText)||parseNamedMonthDate(sparseDateText)||parseNamedMonthDate(dateContext)||parseNamedMonthDate(ocrText)||parseCertificateDate(dedicatedDateText)||parseCertificateDate(sparseDateText)||parseCertificateDate(dateContext)||parseCertificateDate(ocrTextWithoutPeriod)||ocrLines.filter(line=>!/per[ií]odo|period/i.test(line)).map(parseCertificateDate).find(Boolean)||null;
+  // La primera pasada ya contiene la fecha; si faltó o fue dudosa, el recorte
+  // selectivo se incorporó arriba. La validación no vuelve a ejecutar OCR.
+  const ocrTextWithoutPeriod=String(ocrText||"").split(/\r?\n/).filter(line=>!/per[ií]odo|period/i.test(line)).join("\n");
+  const dateContextWithoutPeriod=String(dateContext||"").split(/\r?\n/).filter(line=>!/per[ií]odo|period/i.test(line)).join(" ");
+  certDate=parseNamedMonthDate(dateContextWithoutPeriod)||parseNamedMonthDate(ocrTextWithoutPeriod)||parseCertificateDate(dateContextWithoutPeriod)||parseCertificateDate(ocrTextWithoutPeriod)||ocrLines.filter(line=>!/per[ií]odo|period/i.test(line)).map(parseCertificateDate).find(Boolean)||null;
   if(!certDate)throw new Error("No pudimos reconocer la fecha del certificado. El lector no pudo interpretar el día, mes y año; intenta una captura completa y nítida donde aparezca la fecha.");
   // Estructura común de extracción. Los datos se validan y registran desde
   // este objeto, sin aceptar valores introducidos manualmente por el usuario.
@@ -998,7 +926,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   $("armyDailyBlock").hidden=false;
   message("armyVerifyStatus","Certificado aprobado para @"+certificateVoterName+". Se registrará dentro de tu mismo perfil de la página.","ok");
  }catch(e){approvedForToday=false;approvedCertificateHash=null;approvedCertificateDate=null;approvedVotedHearts=null;approvedVoterName=null;approvedTargetMember=null;message("armyVerifyStatus",e.message||"No pudimos revisar el certificado.","error");}
- finally{clear();}
+ finally{clear();input.disabled=false;certificateOcrRunActive=false;}
 });
 $("armyDailyForm").addEventListener("submit",async(event)=>{
  event.preventDefault();if(!currentUser||!approvedForToday||!approvedCertificateHash||approvedVotedHearts===null){message("armyDailyMessage","Primero verifica tu certificado de hoy.");return;}if(!Number.isSafeInteger(approvedVotedHearts)||approvedVotedHearts<=0){message("armyDailyMessage","La lectura del certificado no es válida. Vuelve a subir la imagen.");return;}
