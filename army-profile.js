@@ -589,7 +589,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
  const clear=()=>{input.value="";};
  try{if(!(await requireArmyCountryForCertificate())){clear();return;}}catch(countryError){message("armyVerifyStatus",countryError.message||"No se pudo comprobar el país de tu perfil. Intenta de nuevo.","error");clear();return;}
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){message("armyVerifyStatus","Formato no admitido. Usa JPG, PNG o WEBP de máximo 8 MB.","error");clear();return;}
- message("armyVerifyStatus","Revisando formato, fecha KST y duplicados… Esto puede tardar unos segundos.");
+ message("armyVerifyStatus","Leyendo certificado…");
  try{
   const digest=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
   const candidateCertificateHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
@@ -601,8 +601,9 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    const mod=await import("https://cdn.jsdelivr.net/npm/tesseract.js@7/+esm");
    const createWorker=mod.createWorker||mod.default?.createWorker;
    if(typeof createWorker!=="function")throw new Error("No se pudo cargar el lector del certificado. Recarga la página e inténtalo de nuevo.");
-   message("armyVerifyStatus","Preparando lector OCR…");
-   tesseractWorker=await createWorker("spa+eng",1,{logger:progress=>{if(progress?.status==="loading tesseract core")message("armyVerifyStatus","Cargando motor de lectura…");else if(progress?.status==="loading language traineddata")message("armyVerifyStatus","Cargando idiomas del lector…");else if(progress?.status==="initializing tesseract")message("armyVerifyStatus","Iniciando lector…");else if(progress?.status==="recognizing text")message("armyVerifyStatus","Leyendo certificado… "+Math.round((progress.progress||0)*100)+"%");}});
+   // El estado visible permanece estable durante la carga del motor y todas las pasadas OCR.
+   // El progreso interno continúa ejecutándose; no se muestran porcentajes que reinician por cada región.
+   tesseractWorker=await createWorker("spa+eng",1);
   }
   // Normaliza orientación y mejora contraste en el propio navegador; la foto no se envía a un servidor OCR.
   const source=bitmap.image||bitmap,sourceWidth=bitmap.width,sourceHeight=bitmap.height;
