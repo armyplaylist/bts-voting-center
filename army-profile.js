@@ -809,7 +809,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
     await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
    }
   }
-  if(!parsedFields.certificateVoterName||!parsedFields.heartLabelFound||!Number.isSafeInteger(parsedFields.certificateVotedHearts)){
+  if(!goldenDiscFastPath&&(!parsedFields.certificateVoterName||!parsedFields.heartLabelFound||!Number.isSafeInteger(parsedFields.certificateVotedHearts))){
    const cropTop=Math.round(canvas.height*.43),cropBottom=Math.round(canvas.height*.80);
    const cropWidth=canvas.width,cropHeight=Math.max(1,cropBottom-cropTop);
    const cropScale=Math.min(2,2800/cropWidth);
@@ -843,7 +843,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   }
   // Segundo lector gratuito con IA local: solo se inicializa si Tesseract no reconoce el usuario.
   // PaddleOCR.js ejecuta PP-OCRv5 en el navegador; la fotografía no se envía a una API.
-  if(!parsedFields.certificateVoterName){
+  if(!goldenDiscFastPath&&!parsedFields.certificateVoterName){
    try{
     if(!paddleOcrWorker){
      const paddleModule=await import("https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm");
