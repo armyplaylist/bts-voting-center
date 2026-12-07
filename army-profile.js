@@ -601,7 +601,8 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    const mod=await import("https://cdn.jsdelivr.net/npm/tesseract.js@7/+esm");
    const createWorker=mod.createWorker||mod.default?.createWorker;
    if(typeof createWorker!=="function")throw new Error("No se pudo cargar el lector del certificado. Recarga la página e inténtalo de nuevo.");
-   tesseractWorker=await createWorker("spa+eng");
+   message("armyVerifyStatus","Preparando lector OCR…");
+   tesseractWorker=await createWorker("spa+eng",1,{logger:progress=>{if(progress?.status==="loading tesseract core")message("armyVerifyStatus","Cargando motor de lectura…");else if(progress?.status==="loading language traineddata")message("armyVerifyStatus","Cargando idiomas del lector…");else if(progress?.status==="initializing tesseract")message("armyVerifyStatus","Iniciando lector…");else if(progress?.status==="recognizing text")message("armyVerifyStatus","Leyendo certificado… "+Math.round((progress.progress||0)*100)+"%");}});
   }
   // Normaliza orientación y mejora contraste en el propio navegador; la foto no se envía a un servidor OCR.
   const source=bitmap.image||bitmap,sourceWidth=bitmap.width,sourceHeight=bitmap.height;
@@ -659,7 +660,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    // que contiene BTS, usuario, fecha KST y corazones. Omite el período y el
    // resto del cartel para reducir píxeles y tiempo de OCR.
    const fastCanvas=document.createElement("canvas");
-   const headerTop=Math.round(canvas.height*.18),headerBottom=Math.round(canvas.height*.32);
+   const headerTop=Math.round(canvas.height*.16),headerBottom=Math.round(canvas.height*.38);
    const fieldsTop=Math.round(canvas.height*.57),fieldsBottom=Math.round(canvas.height*.91);
    fastCanvas.width=canvas.width;
    fastCanvas.height=Math.max(1,headerBottom-headerTop)+Math.max(1,fieldsBottom-fieldsTop);
@@ -1015,6 +1016,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // en la primera pasada. Evita depender de coordenadas fijas entre capturas
   // Android/iOS, resoluciones y proporciones distintas del certificado.
   let dedicatedDateText="";
+  if(goldenDiscFastPath){dedicatedDateText=ocrText;}else{
   try{
    const dateWords=result.data?.words||[];
    const dateLabelWords=dateWords.filter(word=>/^(v[o0]ting|d[a4]te|fecha|votaci[oó0]n)$/i.test(String(word.text||"").trim())&&!dateWords.some(other=>other.block_num===word.block_num&&other.par_num===word.par_num&&other.line_num===word.line_num&&/per[ií]odo|period/i.test(String(other.text||""))));
@@ -1054,10 +1056,12 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    if(typeof tesseractWorker.setParameters==="function")
     await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
   }
+  }
   // Respaldo independiente: la lectura guiada anterior depende de que Tesseract
   // detecte la etiqueta. Esta pasada busca texto disperso en el panel derecho y
   // en la imagen completa, incluso cuando la etiqueta está ausente o mal leída.
   let sparseDateText="";
+  if(!goldenDiscFastPath){
   try{
    const regions=[
     {x:Math.floor(canvas.width*.38),y:Math.floor(canvas.height*.28),w:Math.ceil(canvas.width*.60),h:Math.ceil(canvas.height*.58)},
@@ -1084,6 +1088,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   finally{
    if(typeof tesseractWorker.setParameters==="function")
     await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
+  }
   }
   // Prioriza cualquier lectura de fecha; mantiene como último respaldo el texto general.
   certDate=parseNamedMonthDate(dedicatedDateText)||parseNamedMonthDate(sparseDateText)||parseNamedMonthDate(dateContext)||parseNamedMonthDate(ocrText)||parseCertificateDate(dedicatedDateText)||parseCertificateDate(sparseDateText)||parseCertificateDate(dateContext)||parseCertificateDate(ocrTextWithoutPeriod)||ocrLines.filter(line=>!/per[ií]odo|period/i.test(line)).map(parseCertificateDate).find(Boolean)||null;
