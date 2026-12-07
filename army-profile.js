@@ -632,6 +632,20 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   ctx.filter="grayscale(1) contrast(1.25) brightness(1.04)";
   ctx.drawImage(colorCanvas,0,0);
   ctx.filter="none";
+  // El certificado nuevo de Golden Disc tiene fondo oscuro con letras
+  // claras: Tesseract espera texto oscuro sobre fondo claro, así que si
+  // la imagen es mayormente oscura se invierten los colores antes del OCR.
+  // Los certificados claros quedan intactos.
+  try{
+   const sample=ctx.getImageData(0,0,canvas.width,canvas.height);
+   let luminanceSum=0, luminanceCount=0;
+   for(let p=0;p<sample.data.length;p+=4*997){luminanceSum+=.299*sample.data[p]+.587*sample.data[p+1]+.114*sample.data[p+2];luminanceCount++;}
+   const meanLuminance=luminanceSum/Math.max(1,luminanceCount);
+   if(meanLuminance<120){
+    for(let p=0;p<sample.data.length;p+=4){sample.data[p]=255-sample.data[p];sample.data[p+1]=255-sample.data[p+1];sample.data[p+2]=255-sample.data[p+2];}
+    ctx.putImageData(sample,0,0);
+   }
+  }catch(invertError){console.warn("No se pudo invertir el certificado oscuro:",invertError);}
   bitmap.close?.();
   // Los certificados tienen varias filas alineadas; PSM 6 evita que el OCR
   // mezcle el corazón rojo decorativo con la cifra de votos.
@@ -660,7 +674,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
     const label=heartLabel.exec(windowText);
     if(!label)continue;
     heartLabelFound=true;
-    const after=windowText.slice(label.index+label[0].length).replace(/^\s*[:=–-]?\s*/,"").replace(/[♥❤]/g,"").trim();
+    const after=windowText.slice(label.index+label[0].length).replace(/^\s*[:=–-|│]?\s*/,"").replace(/[♥❤]/g,"").trim();
     const number=after.match(/\b\d[\d.,\s\u00a0]*\b/);
     if(number)heartCountText=number[0].trim();
    }
@@ -943,13 +957,27 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    }
    return null;
   };
+  // El certificado nuevo de Golden Disc trae el período de votación
+  // ("2026.12.08 ~ 2027.01.03") y la fecha del voto como línea suelta
+  // ("8 de diciembre de 2026 (KST)"): la fecha con mes escrito es la
+  // del voto y tiene prioridad sobre cualquier fecha numérica del período.
+  const parseNamedMonthDate=value=>{
+   const normalized=normalizeDateText(value);
+   const named=new RegExp("\\b("+monthNames+")\\s+(\\d{1,2})\\s+(20\\d{2})\\b|\\b(\\d{1,2})\\s+(?:de\\s+)?("+monthNames+")(?:\\s+de)?\\s+(20\\d{2})\\b","i").exec(normalized);
+   if(!named)return null;
+   const monthName=named[1]||named[5];
+   const month=Number(months[monthName]||({abr:"04",ago:"08",dic:"12",janeiro:"01",fevereiro:"02",marco:"03",maio:"05",junho:"06",julho:"07",setembro:"09",outubro:"10",dezembro:"12"}[monthName]));
+   const day=Number(named[2]||named[4]),year=Number(named[3]||named[6]);
+   return month&&validDateParts(year,month,day)?formatDate(year,month,day):null;
+  };
+  const ocrTextWithoutPeriod=String(ocrText||"").split(/\r?\n/).filter(line=>!/per[ií]odo|period/i.test(line)).join("\n");
   // Lectura de fecha guiada por la posición real de la etiqueta detectada
   // en la primera pasada. Evita depender de coordenadas fijas entre capturas
   // Android/iOS, resoluciones y proporciones distintas del certificado.
   let dedicatedDateText="";
   try{
    const dateWords=result.data?.words||[];
-   const dateLabelWords=dateWords.filter(word=>/^(v[o0]ting|d[a4]te|fecha|votaci[oó0]n)$/i.test(String(word.text||"").trim()));
+   const dateLabelWords=dateWords.filter(word=>/^(v[o0]ting|d[a4]te|fecha|votaci[oó0]n)$/i.test(String(word.text||"").trim())&&!dateWords.some(other=>other.block_num===word.block_num&&other.par_num===word.par_num&&other.line_num===word.line_num&&/per[ií]odo|period/i.test(String(other.text||""))));
    if(dateLabelWords.length){
     const label=dateLabelWords.sort((a,b)=>(a.bbox?.y0||0)-(b.bbox?.y0||0))[0];
     const box=label.bbox;
@@ -1018,7 +1046,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
     await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
   }
   // Prioriza cualquier lectura de fecha; mantiene como último respaldo el texto general.
-  certDate=parseCertificateDate(dedicatedDateText)||parseCertificateDate(sparseDateText)||parseCertificateDate(dateContext)||parseCertificateDate(ocrText)||ocrLines.map(parseCertificateDate).find(Boolean)||null;
+  certDate=parseNamedMonthDate(dedicatedDateText)||parseNamedMonthDate(sparseDateText)||parseNamedMonthDate(dateContext)||parseNamedMonthDate(ocrText)||parseCertificateDate(dedicatedDateText)||parseCertificateDate(sparseDateText)||parseCertificateDate(dateContext)||parseCertificateDate(ocrTextWithoutPeriod)||ocrLines.filter(line=>!/per[ií]odo|period/i.test(line)).map(parseCertificateDate).find(Boolean)||null;
   if(!certDate)throw new Error("No pudimos reconocer la fecha del certificado. El lector no pudo interpretar el día, mes y año; intenta una captura completa y nítida donde aparezca la fecha.");
   // Estructura común de extracción. Los datos se validan y registran desde
   // este objeto, sin aceptar valores introducidos manualmente por el usuario.
