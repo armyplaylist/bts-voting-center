@@ -893,7 +893,6 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const ocrTextWithoutPeriod=String(ocrText||"").split(/\r?\n/).filter(line=>!/per[ií]odo|period/i.test(line)).join("\n");
   // La primera pasada ya contiene la fecha; si faltó o fue dudosa, el recorte
   // selectivo se incorporó arriba. La validación no vuelve a ejecutar OCR.
-  const ocrTextWithoutPeriod=String(ocrText||"").split(/\r?\n/).filter(line=>!/per[ií]odo|period/i.test(line)).join("\n");
   const dateContextWithoutPeriod=String(dateContext||"").split(/\r?\n/).filter(line=>!/per[ií]odo|period/i.test(line)).join(" ");
   certDate=parseNamedMonthDate(dateContextWithoutPeriod)||parseNamedMonthDate(ocrTextWithoutPeriod)||parseCertificateDate(dateContextWithoutPeriod)||parseCertificateDate(ocrTextWithoutPeriod)||ocrLines.filter(line=>!/per[ií]odo|period/i.test(line)).map(parseCertificateDate).find(Boolean)||null;
   if(!certDate)throw new Error("No pudimos reconocer la fecha del certificado. El lector no pudo interpretar el día, mes y año; intenta una captura completa y nítida donde aparezca la fecha.");
