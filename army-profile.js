@@ -701,11 +701,10 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   let usernameText="",dateText="",heartsText="";
   const datePattern=/(?:20\d{2}[.\-/ ]\d{1,2}[.\-/ ]\d{1,2}|\d{1,2}[.\-/ ]\d{1,2}[.\-/ ]20\d{2}|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|sept|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|junio|jun|julio|jul|agosto|ago|septiembre|setiembre|octubre|oct|noviembre|nov|diciembre|dic)\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+(?:de\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de)?\s+20\d{2}|20\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2})/i;
   // Las tres zonas enmarcadas se leen por separado. El encabezado no forma parte del OCR.
-  await Promise.all([
-   (async()=>{usernameText=await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");})(),
-   (async()=>{dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");})(),
-   (async()=>{heartsText=await readCertificateRegion(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");})()
-  ]);
+  // Un solo worker Tesseract: los tres recortes se procesan en secuencia para evitar colisiones.
+  usernameText=await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
+  dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
+  heartsText=await readCertificateRegion(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");
   ocrText=[usernameText,dateText,heartsText].join("\n");
   const extractCertificateFields=text=>{
    const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
