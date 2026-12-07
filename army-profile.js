@@ -609,9 +609,14 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const status=$("armyVerifyStatus");
   status?.insertAdjacentElement("afterend",readingPanel);
  }
+ // El panel muestra "Completado" cuando el dato cargó, en lugar del valor
+ // leído: los valores del OCR pueden salir erróneos y se revisan en el
+ // mensaje de aprobación y en el bloque diario antes de confirmar.
  const updateReadingField=(key,value,failed=false)=>{
   const target=$("armyCertificateReading_"+key);
-  if(target)target.textContent=value|| (failed?"No se pudo identificar":"Identificando…");
+  if(!target)return;
+  if(value==="Identificando…"){target.textContent=value;return;}
+  target.textContent=failed?"No se pudo identificar":"Completado";
  };
  for(const key of ["username","date","hearts"])updateReadingField(key,"Identificando…");
  try{
@@ -692,7 +697,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
     throw error;
    }finally{clearTimeout(timer);}
   };
-  const readCertificateRegion=async(x0Ratio,y0Ratio,x1Ratio,y1Ratio,psm,whitelist)=>{
+  const readCertificateRegion=async(x0Ratio,y0Ratio,x1Ratio,y1Ratio,psm,whitelist,binarize=false)=>{
    const x0=Math.max(0,Math.floor(canvas.width*x0Ratio));
    const y0=Math.max(0,Math.floor(canvas.height*y0Ratio));
    const x1=Math.min(canvas.width,Math.ceil(canvas.width*x1Ratio));
@@ -702,12 +707,23 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    const crop=document.createElement("canvas");
    crop.width=Math.max(1,Math.round(sourceWidth*scale));
    crop.height=Math.max(1,Math.round(sourceHeight*scale));
-   const cropCtx=crop.getContext("2d");
+   const cropCtx=crop.getContext("2d",{willReadFrequently:true});
    if(!cropCtx)throw new Error("No se pudo preparar una zona del certificado.");
    cropCtx.imageSmoothingEnabled=true;cropCtx.imageSmoothingQuality="high";
    cropCtx.filter="grayscale(1) contrast(1.55) brightness(1.08)";
    cropCtx.drawImage(canvas,x0,y0,sourceWidth,sourceHeight,0,0,crop.width,crop.height);
    cropCtx.filter="none";
+   if(binarize){
+    // Blanco y negro puro: las letras doradas finas se pierden en el fondo
+    // con brillos, pero con umbral sí se distinguen del fondo oscuro.
+    const pixels=cropCtx.getImageData(0,0,crop.width,crop.height);
+    for(let p=0;p<pixels.data.length;p+=4){
+     const lum=.299*pixels.data[p]+.587*pixels.data[p+1]+.114*pixels.data[p+2];
+     const v=lum>130?255:0;
+     pixels.data[p]=v;pixels.data[p+1]=v;pixels.data[p+2]=v;
+    }
+    cropCtx.putImageData(pixels,0,0);
+   }
    await setOcrMode(psm,whitelist);
    const read=await recognizeWithTimeout(crop,30000);
    return String(read.data?.text||"").trim();
@@ -742,17 +758,38 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // Las tres zonas enmarcadas se leen por separado. El encabezado no forma parte del OCR.
   // Un solo worker Tesseract: los tres recortes se procesan en secuencia para evitar colisiones.
   usernameText=await readCertificateRegion(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
+  // Segunda lectura binarizada del mismo recorte: las letras doradas finas
+  // ("ROMI7") se confunden en la primera pasada (I7→y, M→W). Se prefiere el
+  // candidato con número, que es el que conserva la forma del usuario.
+  const usernameBinarizedText=await readCertificateRegion(.27,.685,.73,.755,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-",true);
+  const pickUsernameCandidate=texts=>{
+   const found=texts.flatMap(text=>(String(text||"").match(/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/g)||[]).map(token=>token.replace(/^@/,"")))
+    .filter(token=>!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase()));
+   return found.find(token=>/\d/.test(token))||found.sort((a,b)=>b.length-a.length)[0]||"";
+  };
+  const pickedUsername=pickUsernameCandidate([usernameText,usernameBinarizedText]);
+  if(pickedUsername)usernameText=pickedUsername;
   const progressiveUsername=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
   updateReadingField("username",progressiveUsername?"@"+progressiveUsername:"",!progressiveUsername);
   dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
   const progressiveDate=dateText.replace(/\s+/g," ").trim();
   updateReadingField("date",progressiveDate||"",!progressiveDate);
-  heartsText=await readCertificateRegion(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");
-  const progressiveHearts=(heartsText.replace(/[♥❤]/g,"").match(/\d[\d.,\s\u00a0]*/g)||[])
-   .map(value=>value.replace(/[.,\s\u00a0]/g,"")).filter(value=>/^\d+$/.test(value));
-  const progressiveCount=progressiveHearts.length?Number(progressiveHearts[progressiveHearts.length-1]):NaN;
+  // La píldora se lee como línea (PSM 7), no como palabra única (PSM 8):
+  // con PSM 8 el lector devolvía solo "4" de "400". La segunda pasada
+  // binarizada recupera los dígitos dorados que se pierden en el fondo.
+  heartsText=await readCertificateRegion(.16,.81,.84,.90,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");
+  const heartsBinarizedText=await readCertificateRegion(.16,.81,.84,.90,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ",true);
+  // La cifra real es el token numérico más largo de la píldora: el OCR puede
+  // recortar dígitos ("400"→"4"), pero casi nunca inventa dígitos de más.
+  const pickHeartCount=texts=>{
+   const numbers=texts.flatMap(text=>(String(text||"").replace(/[♥❤]/g,"").match(/\d[\d.,\s\u00a0]*/g)||[]).map(value=>value.replace(/[.,\s\u00a0]/g,"")).filter(value=>/^\d+$/.test(value)));
+   if(!numbers.length)return NaN;
+   numbers.sort((a,b)=>b.length-a.length);
+   return Number(numbers[0]);
+  };
+  const progressiveCount=pickHeartCount([heartsText,heartsBinarizedText]);
   updateReadingField("hearts",Number.isSafeInteger(progressiveCount)&&progressiveCount>0?progressiveCount.toLocaleString("es-MX")+" corazones":"",!Number.isSafeInteger(progressiveCount)||progressiveCount<=0);
-  ocrText=[usernameText,dateText,heartsText].join("\n");
+  ocrText=[usernameText,dateText,heartsText,usernameBinarizedText,heartsBinarizedText].join("\n");
   const extractCertificateFields=text=>{
    const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
    const voterLabel=/v[o0]ter\s*name|nombre\s+del\s+votante/i;
@@ -786,9 +823,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    parsedFields.certificateVoterName=usernameCandidate;
   }
   // El recorte de corazones se procesa sin símbolos decorativos: 511♥ se convierte en 511.
-  const heartNumbers=(heartsText.replace(/[♥❤]/g,"").match(/\d[\d.,\s\u00a0]*/g)||[])
-   .map(value=>value.replace(/[.,\s\u00a0]/g,"")).filter(value=>/^\d+$/.test(value));
-  const isolatedHeartCount=heartNumbers.length?Number(heartNumbers[heartNumbers.length-1]):NaN;
+  const isolatedHeartCount=pickHeartCount([heartsText,heartsBinarizedText]);
   if((!Number.isSafeInteger(parsedFields.certificateVotedHearts)||parsedFields.certificateVotedHearts<=0)&&Number.isSafeInteger(isolatedHeartCount)&&isolatedHeartCount>0){
    parsedFields.heartLabelFound=true;
    parsedFields.certificateVotedHearts=isolatedHeartCount;
@@ -801,6 +836,31 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   if(cropUsername){
    parsedFields.voterRaw=cropUsername;
    parsedFields.certificateVoterName=cropUsername;
+  }
+  // Corrige confusiones del OCR (I7→y, M→W) con el nombre que esta cuenta ya
+  // registró antes: si el nombre más frecuente del historial se parece al
+  // leído (1-2 letras de diferencia), se usa el del historial. Nunca inventa
+  // un nombre nuevo ni cambia un nombre que ya coincide.
+  if(parsedFields.certificateVoterName){
+   try{
+    const {data:historyRows,error:historyError}=await supabase.from("army_heart_daily_logs").select("voter_name").eq("user_id",currentUser.id).limit(500);
+    if(!historyError&&historyRows?.length){
+     const counts=new Map();
+     for(const row of historyRows){const n=String(row.voter_name||"").trim();if(n)counts.set(n.toLowerCase(),{name:n,count:(counts.get(n.toLowerCase())?.count||0)+1});}
+     let frequentName=null,frequentCount=0;
+     for(const entry of counts.values())if(entry.count>frequentCount){frequentName=entry.name;frequentCount=entry.count;}
+     const levenshtein=(a,b)=>{
+      const dp=Array.from({length:b.length+1},(_,j)=>j);
+      for(let i=1;i<=a.length;i++){let prev=dp[0];dp[0]=i;for(let j=1;j<=b.length;j++){const tmp=dp[j];dp[j]=Math.min(dp[j]+1,dp[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=tmp;}}
+      return dp[b.length];
+     };
+     const candidate=parsedFields.certificateVoterName;
+     if(frequentName&&frequentCount>=2&&frequentName.toLowerCase()!==candidate.toLowerCase()&&levenshtein(candidate.toLowerCase(),frequentName.toLowerCase())<=2){
+      parsedFields.voterRaw=frequentName;
+      parsedFields.certificateVoterName=frequentName;
+     }
+    }
+   }catch(historyError){console.warn("No se pudo contrastar el usuario con el historial:",historyError);}
   }
   const isGoldenDiscMainAward=true; // No se lee ni valida el título de la votación.
   const voterRaw=parsedFields.voterRaw;
