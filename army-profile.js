@@ -745,11 +745,11 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   const progressiveUsername=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
   updateReadingField("username",progressiveUsername?"@"+progressiveUsername:"",!progressiveUsername);
   dateText=await readCertificateRegion(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
-  const progressiveDate=dateText.replace(/\\s+/g," ").trim();
+  const progressiveDate=dateText.replace(/\s+/g," ").trim();
   updateReadingField("date",progressiveDate||"",!progressiveDate);
   heartsText=await readCertificateRegion(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");
-  const progressiveHearts=(heartsText.replace(/[♥❤]/g,"").match(/\\d[\\d.,\\s\\u00a0]*/g)||[])
-   .map(value=>value.replace(/[.,\\s\\u00a0]/g,"")).filter(value=>/^\\d+$/.test(value));
+  const progressiveHearts=(heartsText.replace(/[♥❤]/g,"").match(/\d[\d.,\s\u00a0]*/g)||[])
+   .map(value=>value.replace(/[.,\s\u00a0]/g,"")).filter(value=>/^\d+$/.test(value));
   const progressiveCount=progressiveHearts.length?Number(progressiveHearts[progressiveHearts.length-1]):NaN;
   updateReadingField("hearts",Number.isSafeInteger(progressiveCount)&&progressiveCount>0?progressiveCount.toLocaleString("es-MX")+" corazones":"",!Number.isSafeInteger(progressiveCount)||progressiveCount<=0);
   ocrText=[usernameText,dateText,heartsText].join("\n");
