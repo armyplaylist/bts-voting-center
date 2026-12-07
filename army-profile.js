@@ -661,9 +661,24 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   let usernameText="",dateText="",heartsText="",ocrText="";
   const {data:{session},error:sessionError}=await supabase.auth.getSession();
   if(sessionError||!session?.access_token)throw new Error("Tu sesión caducó. Inicia sesión de nuevo para leer el certificado.");
-  const imageDataUrl=canvas.toDataURL("image/jpeg",0.84);
-  const imageBase64=imageDataUrl.split(",")[1]||"";
-  if(!imageBase64)throw new Error("No pudimos preparar la imagen para el lector.");
+  // Mantiene el cuerpo por debajo del límite de Vercel (4.5 MB),
+  // sin reducir la calidad más de lo necesario para leer el certificado.
+  let exportCanvas=canvas,imageDataUrl="",imageBase64="";
+  for(let attempt=0;attempt<7;attempt++){
+   const quality=attempt===0?0.84:attempt===1?0.78:0.72;
+   imageDataUrl=exportCanvas.toDataURL("image/jpeg",quality);
+   imageBase64=imageDataUrl.split(",")[1]||"";
+   if(imageBase64.length<=3800000)break;
+   const nextCanvas=document.createElement("canvas");
+   nextCanvas.width=Math.max(900,Math.round(exportCanvas.width*0.85));
+   nextCanvas.height=Math.max(900,Math.round(exportCanvas.height*0.85));
+   if(nextCanvas.width===exportCanvas.width&&nextCanvas.height===exportCanvas.height)break;
+   const nextContext=nextCanvas.getContext("2d");
+   if(!nextContext)throw new Error("No pudimos comprimir la imagen para el lector.");
+   nextContext.drawImage(exportCanvas,0,0,nextCanvas.width,nextCanvas.height);
+   exportCanvas=nextCanvas;
+  }
+  if(!imageBase64||imageBase64.length>3800000)throw new Error("La fotografía pesa demasiado. Intenta guardar una captura más ligera y vuelve a subirla.");
   const ocrResponse=await fetch("/api/gemini-ocr",{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},
