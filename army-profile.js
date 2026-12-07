@@ -682,7 +682,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   if(heartsText&&Number.isSafeInteger(Number(heartsText))&&Number(heartsText)>0)
    updateReadingField("hearts",Number(heartsText).toLocaleString("es-MX")+" corazones");
   else updateReadingField("hearts","",true);
-  ocrText=["Voter Name: "+usernameText,"Certificate Date: "+dateText,"Voted Hearts: "+heartsText].join("\\n");
+  ocrText=["Voter Name: "+usernameText,"Certificate Date: "+dateText,"Voted Hearts: "+heartsText].join("\n");
   const extractCertificateFields=text=>{
    const lines=String(text||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
    const voterLabel=/v[o0]ter\s*name|nombre\s+del\s+votante/i;
