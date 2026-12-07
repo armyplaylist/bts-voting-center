@@ -29,7 +29,7 @@ module.exports = async function handler(req, res) {
     const imageBase64 = typeof body.imageBase64 === "string" ? body.imageBase64 : "";
     const mimeType = body.mimeType;
     if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType) ||
-        !imageBase64 || imageBase64.length > 4200000 ||
+        !imageBase64 || imageBase64.length > 3800000 ||
         !/^[A-Za-z0-9+/]+={0,2}$/.test(imageBase64)) {
       return res.status(400).json({ error: "La imagen no tiene un formato válido o supera el tamaño permitido." });
     }
@@ -118,4 +118,4 @@ module.exports = async function handler(req, res) {
   }
 };
 
-module.exports.config = { api: { bodyParser: { sizeLimit: "5mb" } }, maxDuration: 30 };
+module.exports.config = { api: { bodyParser: { sizeLimit: "4mb" } }, maxDuration: 30 };
