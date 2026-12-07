@@ -603,7 +603,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    if(typeof createWorker!=="function")throw new Error("No se pudo cargar el lector del certificado. Recarga la página e inténtalo de nuevo.");
    // El estado visible permanece estable durante la carga del motor y todas las pasadas OCR.
    // El progreso interno continúa ejecutándose; no se muestran porcentajes que reinician por cada región.
-   tesseractWorker=await createWorker("spa+eng",1);
+   tesseractWorker=await Promise.race([createWorker("eng",1),new Promise((_,reject)=>setTimeout(()=>reject(new Error("El motor OCR tardó demasiado en iniciar. Cierra y vuelve a abrir la página e inténtalo otra vez.")),60000))]);
   }
   // Normaliza orientación y mejora contraste en el propio navegador; la foto no se envía a un servidor OCR.
   const source=bitmap.image||bitmap,sourceWidth=bitmap.width,sourceHeight=bitmap.height;
@@ -654,9 +654,13 @@ $("armyCertificate").addEventListener("change",async(event)=>{
   // Los certificados tienen varias filas alineadas; PSM 6 evita que el OCR
   // mezcle el corazón rojo decorativo con la cifra de votos.
   if(typeof tesseractWorker.setParameters==="function")await tesseractWorker.setParameters({tessedit_pageseg_mode:"6"});
+  const recognizeWithTimeout=async(image,timeoutMs=60000)=>{
+   try{return await Promise.race([tesseractWorker.recognize(image),new Promise((_,reject)=>setTimeout(()=>reject(new Error("La lectura OCR superó el tiempo límite. Prueba con una captura completa y nítida.")),timeoutMs))]);}
+   catch(error){if(/tiempo límite/i.test(error?.message||"")){try{await tesseractWorker.terminate();}catch(_){}tesseractWorker=null;}throw error;}
+  };
   let result,ocrText="";
   let goldenDiscFastPath=false;
-  if(isDarkCertificate&&sourceHeight>sourceWidth){
+  if(isDarkCertificate){
    // Golden Disc: lee solo el encabezado identificador y la franja inferior
    // que contiene BTS, usuario, fecha KST y corazones. Omite el período y el
    // resto del cartel para reducir píxeles y tiempo de OCR.
@@ -669,12 +673,12 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    if(!fastCtx)throw new Error("No pudimos preparar la lectura rápida del certificado.");
    fastCtx.drawImage(canvas,0,headerTop,canvas.width,headerBottom-headerTop,0,0,canvas.width,headerBottom-headerTop);
    fastCtx.drawImage(canvas,0,fieldsTop,canvas.width,fieldsBottom-fieldsTop,0,headerBottom-headerTop,canvas.width,fieldsBottom-fieldsTop);
-   result=await tesseractWorker.recognize(fastCanvas);
+   result=await recognizeWithTimeout(fastCanvas);
    ocrText=(result.data.text||"").trim();
    goldenDiscFastPath=/golden\s*disc\s*awards?/i.test(ocrText)&&/main\s*award/i.test(ocrText)&&/\bbts\b/i.test(ocrText);
    if(!goldenDiscFastPath){
     // Si no corresponde al Golden Disc, conserva intacto el lector anterior.
-    result=await tesseractWorker.recognize(canvas);
+    result=await recognizeWithTimeout(canvas);
     ocrText=(result.data.text||"").trim();
    }
   }else{
@@ -757,7 +761,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
        nameCtx.drawImage(canvas,x0,y0,canvas.width-x0,y1-y0,0,0,nameCanvas.width,nameCanvas.height);
        nameCtx.filter="none";
        await tesseractWorker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-"});
-       const nameResult=await tesseractWorker.recognize(nameCanvas);
+       const nameResult=await recognizeWithTimeout(nameCanvas,30000);
        const candidate=(nameResult.data.text||"").trim().match(/@?[A-Za-z0-9][A-Za-z0-9_.-]{1,30}/)?.[0]?.replace(/^@/,"").replace(/[._-]+$/,"");
        if(candidate){
         parsedFields.voterRaw=candidate;
@@ -791,7 +795,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
      if(numberCtx){
       numberCtx.drawImage(canvas,0,y0,canvas.width,y1-y0,0,0,canvas.width,y1-y0);
       await tesseractWorker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"0123456789"});
-      const numberResult=await tesseractWorker.recognize(numberCanvas);
+      const numberResult=await recognizeWithTimeout(numberCanvas,30000);
       const numericCandidates=(numberResult.data.text||"").match(/\d{2,}/g)||[];
       const isolatedNumber=numericCandidates.sort((a,b)=>b.length-a.length)[0];
       if(isolatedNumber){
@@ -830,7 +834,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
      cropPixels.data[p]=value;cropPixels.data[p+1]=value;cropPixels.data[p+2]=value;
     }
     cropCtx.putImageData(cropPixels,0,0);
-    const fallbackResult=await tesseractWorker.recognize(cropCanvas);
+    const fallbackResult=await recognizeWithTimeout(cropCanvas);
     const fallbackText=(fallbackResult.data.text||"").trim();
     if(fallbackText){
      const fallbackFields=extractCertificateFields(fallbackText);
