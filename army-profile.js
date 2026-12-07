@@ -734,11 +734,9 @@ $("armyCertificate").addEventListener("change",async(event)=>{
     return String(read.data?.text||"").trim();
    };
    try{
-    const [usernameText,dateText,heartsText]=await Promise.all([
-     runGoldenCrop(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-"),
-     runGoldenCrop(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -"),
-     runGoldenCrop(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ")
-    ]);
+    const usernameText=await runGoldenCrop(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-");
+    const dateText=await runGoldenCrop(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -");
+    const heartsText=await runGoldenCrop(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ");
     const usernameCandidate=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
     if(usernameCandidate&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(usernameCandidate.toUpperCase())){
      parsedFields.voterRaw=usernameCandidate;parsedFields.certificateVoterName=usernameCandidate;
