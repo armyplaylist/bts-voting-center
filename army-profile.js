@@ -717,6 +717,42 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    return {lines,voterRaw,certificateVoterName:nameMatch?nameMatch[1].trim():null,heartLabelFound,certificateVotedHearts:count};
   };
   let parsedFields=extractCertificateFields(ocrText);
+  // Lectura específica del 41st Golden Disc: separa las filas de usuario, fecha y corazones.
+  if(goldenDiscFastPath){
+   const runGoldenCrop=async(x0,y0,x1,y1,psm,whitelist)=>{
+    const sx=Math.max(0,Math.floor(canvas.width*x0)),sy=Math.max(0,Math.floor(canvas.height*y0));
+    const sw=Math.max(1,Math.min(canvas.width-sx,Math.ceil(canvas.width*x1)-sx));
+    const sh=Math.max(1,Math.min(canvas.height-sy,Math.ceil(canvas.height*y1)-sy));
+    const crop=document.createElement("canvas"),factor=Math.min(4,2600/sw,900/sh);
+    crop.width=Math.max(1,Math.round(sw*factor));crop.height=Math.max(1,Math.round(sh*factor));
+    const cropCtx=crop.getContext("2d",{willReadFrequently:true});if(!cropCtx)return "";
+    cropCtx.imageSmoothingEnabled=true;cropCtx.imageSmoothingQuality="high";
+    cropCtx.filter="grayscale(1) contrast(1.65) brightness(1.12)";
+    cropCtx.drawImage(canvas,sx,sy,sw,sh,0,0,crop.width,crop.height);cropCtx.filter="none";
+    await tesseractWorker.setParameters({tessedit_pageseg_mode:String(psm),tessedit_char_whitelist:whitelist||""});
+    const read=await recognizeWithTimeout(crop,30000);
+    return String(read.data?.text||"").trim();
+   };
+   try{
+    const [usernameText,dateText,heartsText]=await Promise.all([
+     runGoldenCrop(.27,.685,.73,.755,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._-"),
+     runGoldenCrop(.12,.745,.88,.815,7,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789() -"),
+     runGoldenCrop(.16,.81,.84,.90,8,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789♥❤| ")
+    ]);
+    const usernameCandidate=usernameText.match(/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,30})/)?.[1]||"";
+    if(usernameCandidate&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(usernameCandidate.toUpperCase())){
+     parsedFields.voterRaw=usernameCandidate;parsedFields.certificateVoterName=usernameCandidate;
+    }
+    if(dateText)ocrText+="\\n"+dateText;
+    const numberMatches=heartsText.match(/\\d[\\d.,\\s\\u00a0]*/g)||[];
+    const lastNumber=numberMatches.map(value=>value.replace(/[.,\\s\\u00a0]/g,"")).filter(value=>/^\\d+$/.test(value)).pop();
+    if(lastNumber&&Number.isSafeInteger(Number(lastNumber))&&Number(lastNumber)>0){
+     parsedFields.certificateVotedHearts=Number(lastNumber);parsedFields.heartLabelFound=true;
+    }
+    parsedFields.lines=ocrText.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+   }catch(gdaFieldsError){console.warn("No se pudo completar la lectura separada del certificado Golden Disc:",gdaFieldsError);}
+   finally{await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});}
+  }
   if(goldenDiscFastPath){
    // En Golden Disc el usuario aparece inmediatamente debajo de BTS, sin etiqueta.
    const fastLines=String(ocrText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
@@ -866,16 +902,23 @@ $("armyCertificate").addEventListener("change",async(event)=>{
     const paddleText=paddleItems.map(item=>String(item.text||"").trim()).filter(Boolean).join("\n");
     if(paddleText){
      const paddleFields=extractCertificateFields(paddleText);
-     // Exige que el texto del usuario tenga confianza suficiente; nunca se inventa ni se corrige el nombre.
-     const nameEvidence=paddleItems.find(item=>
-      paddleFields.voterRaw&&String(item.text||"").toLowerCase().includes(paddleFields.voterRaw.toLowerCase())
-     );
+     let paddleUsername=paddleFields.certificateVoterName,paddleVoterRaw=paddleFields.voterRaw;
+     if(goldenDiscFastPath){
+      const paddleLines=paddleText.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+      const btsIndex=paddleLines.findIndex(line=>/\\bbts\\b/i.test(line));
+      const dateIndex=btsIndex>=0?paddleLines.findIndex((line,index)=>index>btsIndex&&/(?:kst|20\\d{2}|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/i.test(line)):-1;
+      const possible=btsIndex>=0?paddleLines.slice(btsIndex+1,dateIndex>btsIndex?dateIndex:Math.min(paddleLines.length,btsIndex+4)).find(line=>{
+       const token=line.replace(/^@/,"").trim();
+       return /^[A-Za-z0-9][A-Za-z0-9_.-]{1,30}$/.test(token)&&!["BTS","MAIN","AWARD","GOLDEN","DISC","KST","CHOEAEDOL"].includes(token.toUpperCase());
+      }):"";
+      if(possible){paddleVoterRaw=possible.replace(/^@/,"").trim();paddleUsername=paddleVoterRaw;}
+     }
+     const nameEvidence=paddleItems.find(item=>paddleVoterRaw&&String(item.text||"").toLowerCase().includes(paddleVoterRaw.toLowerCase()));
      const confidence=Number(nameEvidence?.score??0);
-     if(paddleFields.certificateVoterName&&confidence>=0.65){
-      parsedFields.voterRaw=paddleFields.voterRaw;
-      parsedFields.certificateVoterName=paddleFields.certificateVoterName;
-      ocrText+="\n"+paddleText;
-      parsedFields.lines=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+     if(paddleUsername&&confidence>=0.45){
+      parsedFields.voterRaw=paddleVoterRaw;parsedFields.certificateVoterName=paddleUsername;
+      ocrText+="\\n"+paddleText;
+      parsedFields.lines=ocrText.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
      }
     }
    }catch(paddleError){
