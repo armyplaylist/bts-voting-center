@@ -757,6 +757,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
    }catch(gdaFieldsError){console.warn("No se pudo leer la zona de datos del certificado Golden Disc:",gdaFieldsError);}
    finally{await tesseractWorker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});}
   }
+   if(goldenDiscFastPath){
    // En Golden Disc el usuario aparece inmediatamente debajo de BTS, sin etiqueta.
    const fastLines=String(ocrText||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
    const btsIndex=fastLines.findIndex(line=>/\bbts\b/i.test(line));
