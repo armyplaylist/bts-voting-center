@@ -674,7 +674,7 @@ $("armyCertificate").addEventListener("change",async(event)=>{
     const label=heartLabel.exec(windowText);
     if(!label)continue;
     heartLabelFound=true;
-    const after=windowText.slice(label.index+label[0].length).replace(/^\s*[:=–-|│]?\s*/,"").replace(/[♥❤]/g,"").trim();
+    const after=windowText.slice(label.index+label[0].length).replace(/^\s*[:=–\-|│]?\s*/,"").replace(/[♥❤]/g,"").trim();
     const number=after.match(/\b\d[\d.,\s\u00a0]*\b/);
     if(number)heartCountText=number[0].trim();
    }
