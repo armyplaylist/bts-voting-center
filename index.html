@@ -237,7 +237,7 @@
     <div class="actions"><a class="btn" href="https://awards.hanteo.com" target="_blank" rel="noopener">WEB OFICIAL HANTEO ↗</a></div>
    </article>
   </div>
- <div class="arcade-deck" aria-hidden="true"><span class="abtn ab-green"></span><span class="abtn ab-red"></span><span class="akeys">A S D F &middot; J K L &middot; 1 2 3 &middot; START</span><span class="abtn ab-blue"></span><span class="abtn ab-yellow"></span></div></section>
+ </section>
 
 <style id="votaciones-2026">
 .vote-brand{display:flex;align-items:center;gap:12px;margin:0 0 10px}
@@ -1137,55 +1137,9 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
 <style id="final-remove-voting-card-accent">html body .cards .vote-card,html body .cards .vote-card[data-palette],html body:not(.dark-mode) .cards .vote-card[data-palette],html body.dark-mode .cards .vote-card[data-palette]{border-left:0!important;box-shadow:0 7px 20px rgba(55,35,75,.055)!important} html body .cards .vote-card::before,html body .cards .vote-card:before,html body .cards .vote-card[data-palette]::before,html body .cards .vote-card[data-palette]:before,html body:not(.dark-mode) .cards .vote-card[data-palette]::before,html body:not(.dark-mode) .cards .vote-card[data-palette]:before,html body.dark-mode .cards .vote-card[data-palette]::before,html body.dark-mode .cards .vote-card[data-palette]:before{display:none!important;content:none!important;width:0!important;background:none!important;opacity:0!important}</style>
 
 
-<style id="voting-category-labels">.campaign-type-tag{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;width:max-content;max-width:100%;padding:6px 9px;border-radius:4px;background:#eee8f4;color:#563d6b;font:800 .66rem/1.35 Arial,Helvetica,sans-serif;letter-spacing:.045em;text-transform:uppercase} .campaign-type-tag.official{background:#e7f2e9;color:#286345} .campaign-type-tag.advertising{background:#f8e9ed;color:#922d46} .campaign-type-tag.magazine{background:#e9eef9;color:#3e5686} .campaign-type-tag.ranking{background:#f1edf6;color:#67527b} .campaign-type-tag.promotional{background:#f9eee0;color:#89531e} .campaign-type-note{margin:0;padding:9px 11px;border-left:3px solid #b72d43;background:#faf5f6;color:#66545b;font-size:.76rem;line-height:1.5;font-weight:600} .classification-legend{margin:12px 0 18px;padding:12px 14px;border:1px solid #e6dfe2;border-radius:5px;background:#fff;color:#594d5d} .classification-legend summary{cursor:pointer;font-size:.82rem;font-weight:800} .classification-legend .legend-items{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px} .classification-legend p{margin:10px 0 0;color:#766e78;font-size:.77rem;line-height:1.5} body.dark-mode .campaign-type-tag{background:#3c3345;color:#eee5f7} body.dark-mode .campaign-type-tag.official{background:#203e32;color:#bce8cf} body.dark-mode .campaign-type-tag.advertising{background:#482a35;color:#ffd4df} body.dark-mode .campaign-type-tag.magazine{background:#293751;color:#d4e2ff} body.dark-mode .campaign-type-tag.ranking{background:#3b3347;color:#e8d9f6} body.dark-mode .campaign-type-tag.promotional{background:#493a28;color:#ffe0b0} body.dark-mode .campaign-type-note{background:#30272e;color:#eadce0;border-color:#dc7185} body.dark-mode .classification-legend{background:#29232e;border-color:#4b4054;color:#eee7f3} body.dark-mode .classification-legend p{color:#c3b8cb} .classification-unofficial{color:#f5dfa9;background:#40351f;border-color:#8b7444}.classification-birthday{color:#ffcbd9;background:#452b36;border-color:#8e596b}}</style>
-<details class="classification-legend" id="voting-classification">
- <summary>ℹ️ Cómo se clasifican los reconocimientos y las votaciones</summary>
- <div class="legend-items">
-  <span class="campaign-type-tag official">Premio musical oficial</span>
-  <span class="campaign-type-tag advertising">Premio de anuncios</span>
-  <span class="campaign-type-tag magazine">Premio de revista</span>
-  <span class="campaign-type-tag ranking">Ranking / encuesta</span>
-  <span class="campaign-type-tag promotional">Trofeo + campaña promocional</span>
- </div>
- <p>Los premios de anuncios y de revistas son campañas promocionales o editoriales; no son premios musicales oficiales. Los rankings y encuestas miden participación o popularidad y tampoco equivalen a una premiación oficial. La etiqueta de cada tarjeta indica el tipo de reconocimiento ofrecido.</p>
-</details>
-<script id="classify-voting-campaigns">
-(function(){
- const cards=document.querySelectorAll('.vote-card,.birthday-card');
- const officialNames=['mama','melon music awards','golden disc awards','asia artist awards','kids’ choice awards',"kids' choice awards",'aria awards','music awards japan'];
- function classify(card){
-  const title=(card.querySelector('h3,.vote-title')?.textContent||'').toLowerCase();
-  const body=(card.textContent||'').toLowerCase();
-  if(/magazine|revista|portada|cover story/.test(title+' '+body)) return {type:'magazine',label:'Premio de revista',note:'Campaña editorial o promocional: aparecer en una revista o publicación no es un premio musical oficial.'};
-  if(/the idol trophy of the year|duckad/.test(title)) return {type:'promotional',label:'Trofeo + campaña promocional',note:'Es una campaña de votación con reconocimiento promocional y publicidad; no es una ceremonia oficial de premios musicales.'};
-  if(/channel r radio awards/.test(title)) return {type:'ranking',label:'Ranking / encuesta',note:'Es una votación de una emisora de radio; no se clasifica como premio musical oficial.'};
-  if(/kdol/.test(title) || (/ranking|popularity ranking|popularidad/.test(title) && (card.dataset.bday || card.dataset.kind==='birthday'))) return {type:'ranking',label:'Ranking / encuesta',note:'Es un ranking de popularidad o participación; no equivale a un premio musical oficial.'};
-  if(card.classList.contains('birthday-card') || card.dataset.bday || card.dataset.kind==='birthday') return {type:'advertising',label:'Premio de anuncios',note:'Es una campaña promocional de cumpleaños o publicidad; no es un premio musical oficial.'};
-  if(officialNames.some(name=>title.includes(name)) || ['mama','mma','aaa','aria','kca'].includes(card.dataset.palette)) return {type:'official',label:'Premio musical oficial',note:'Votación vinculada a una ceremonia o premiación musical oficial. La categoría y las reglas dependen de la organización.'};
-  if(/magazine|revista|portada|cover story/.test(body)) return {type:'magazine',label:'Premio de revista',note:'Campaña editorial o promocional: aparecer en una revista o publicación no es un premio musical oficial.'};
-  if(/advert|anuncio|billboard|pantalla|subway ad|birthday ad|celebration ad/.test(title+' '+body)) return {type:'advertising',label:'Premio de anuncios',note:'El reconocimiento consiste en publicidad o promoción; no es un premio musical oficial.'};
-  if(/ranking|encuesta|popularity/.test(title)) return {type:'ranking',label:'Ranking / encuesta',note:'Es un ranking de popularidad o participación; no equivale a un premio musical oficial.'};
-  return null;
- }
- cards.forEach(card=>{
-  if(card.dataset.manual==='1')return;
-  if(card.querySelector('.campaign-type-tag'))return;
-  const result=classify(card);if(!result)return;
-  const tag=document.createElement('span');
-  tag.className='campaign-type-tag '+result.type;
-  tag.textContent=result.label;
-  tag.setAttribute('aria-label','Tipo de reconocimiento: '+result.label);
-  const brandRow=card.querySelector('.campaign-card-brand');
-  const anchor=brandRow||card.querySelector('.card-top')||card.querySelector('.birthday-tag')||card.querySelector('h3')||card.firstElementChild;
-  if(anchor && anchor.parentNode===card) anchor.insertAdjacentElement('afterend',tag);
-  else card.insertBefore(tag,card.firstChild);
-  const note=document.createElement('p');
-  note.className='campaign-type-note';
-  note.textContent=result.note;
-  tag.insertAdjacentElement('afterend',note);
- });
-})();
-</script>
+
+
+
 
 
 <style id="uniform-campaign-card-structure">.campaign-card-brand{display:flex;align-items:center;gap:12px;margin:0 0 13px;padding:0 0 12px;border-bottom:1px solid rgba(125,100,145,.16);min-height:54px} .campaign-card-brand .campaign-brand-logo{width:58px;height:58px;min-width:58px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #e8e0ef;border-radius:10px;background:#fff;color:#563b70;font-size:13px;font-weight:900;letter-spacing:-.04em;text-align:center} .campaign-card-brand .campaign-brand-logo img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;padding:5px;background:#fff} .campaign-card-brand .campaign-brand-logo.campaign-logo-fallback{background:#f1edf5;color:#563b70} body.dark-mode .campaign-card-brand .campaign-brand-logo{background:#fff;color:#563b70;border-color:#e8e0ef} body.dark-mode .campaign-card-brand .campaign-brand-logo img{background:#fff} .campaign-card-brand .campaign-brand-name{font-size:.78rem;font-weight:850;letter-spacing:.035em;line-height:1.25;color:inherit} .campaign-card-brand .campaign-brand-sub{display:block;margin-top:3px;font-size:.66rem;font-weight:600;opacity:.7;letter-spacing:.04em} .campaign-benefit-box{margin:14px 0;padding:12px 14px;border-radius:8px;background:#f7f4fa;border:1px solid #e8e0ef} .campaign-benefit-box h4{margin:0 0 7px!important;font-size:.72rem!important;letter-spacing:.055em;color:#654582} .campaign-benefit-box p{margin:0!important;font-size:.8rem;line-height:1.55} body.dark-mode .campaign-card-brand{border-color:rgba(210,190,225,.18)} body.dark-mode .campaign-benefit-box{background:#302938;border-color:#51445d} body.dark-mode .campaign-benefit-box h4{color:#d9c1f4}</style>
@@ -2112,6 +2066,95 @@ button#motionBtn:active, body:not(.dark-mode) button#motionBtn:active, body.dark
 }
 /* Los iconos de las esquinas del inicio siguen en #7c3aed con blanco */
 </style>
+
+<style id="contraste-botones-activos">
+/* ===== CONTRASTE DE BOTONES Y PESTAÑA ACTIVA (corrección Romi, dic 2026) =====
+   Causa raíz: reglas viejas de paleta ponían -webkit-text-fill-color:#fff
+   en los botones secundarios; en Chrome/Android el fill manda sobre color,
+   así que el texto salía blanco sobre lavanda pálida y no se veía.
+   Aquí el fill se fija igual que el color en cada botón. Los secundarios
+   pasan a morado oscuro con letra blanca, y la pestaña activa pasa a un
+   morado más claro (#8b5cf6) con letra blanca. Va después de
+   #botones-morados-funcion, así gana en cascada. */
+/* SECUNDARIOS (links a la app, guías): morado oscuro, letra blanca */
+body:not(.dark-mode) .btn.secondary, body.dark-mode .btn.secondary,
+body:not(.dark-mode) .actions .btn.secondary, body.dark-mode .actions .btn.secondary,
+body:not(.dark-mode) .vote-card[data-palette] .btn.secondary,
+body.dark-mode .vote-card[data-palette] .btn.secondary,
+body:not(.dark-mode) .birthday-card[data-palette] .btn.secondary,
+body.dark-mode .birthday-card[data-palette] .btn.secondary,
+body:not(.dark-mode) .arcade-screen .vote-card .btn.secondary,
+body.dark-mode .arcade-screen .vote-card .btn.secondary,
+body:not(.dark-mode) .vote-card[data-palette] .actions .btn.secondary,
+body.dark-mode .vote-card[data-palette] .actions .btn.secondary,
+body:not(.dark-mode) .birthday-card[data-palette] .actions .btn.secondary,
+body.dark-mode .birthday-card[data-palette] .actions .btn.secondary,
+body:not(.dark-mode) .mama-priority-notice a, body.dark-mode .mama-priority-notice a {
+  background:#4c1d95 !important; color:#fff !important;
+  -webkit-text-fill-color:#fff !important; border:0 !important;
+}
+body:not(.dark-mode) .btn.secondary:hover, body.dark-mode .btn.secondary:hover,
+body:not(.dark-mode) .actions .btn.secondary:hover, body.dark-mode .actions .btn.secondary:hover,
+body:not(.dark-mode) .vote-card[data-palette] .btn.secondary:hover,
+body.dark-mode .vote-card[data-palette] .btn.secondary:hover,
+body:not(.dark-mode) .vote-card[data-palette] .actions .btn.secondary:hover,
+body.dark-mode .vote-card[data-palette] .actions .btn.secondary:hover {
+  background:#3b0764 !important; color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+/* PESTAÑA ACTIVA DEL NAV: morado más claro, letra blanca bien visible */
+body:not(.dark-mode) nav a[aria-current="page"], body.dark-mode nav a[aria-current="page"],
+body:not(.dark-mode) nav a.active, body.dark-mode nav a.active,
+body:not(.dark-mode) nav a:hover, body.dark-mode nav a:hover,
+body:not(.dark-mode) nav a:active, body.dark-mode nav a:active {
+  background:#8b5cf6 !important; color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+/* NAV INACTIVA: lavanda clara, texto morado oscuro (fill igual que color) */
+body:not(.dark-mode) nav a, body.dark-mode nav a {
+  background:#ede9fe !important; color:#5b21b6 !important;
+  -webkit-text-fill-color:#5b21b6 !important;
+}
+/* FILTROS / PESTAÑAS ACTIVAS: mismo morado claro que el nav activo */
+body:not(.dark-mode) .filter.active, body.dark-mode .filter.active,
+body:not(.dark-mode) .birthday-filter.active, body.dark-mode .birthday-filter.active,
+body:not(.dark-mode) .filter:hover, body.dark-mode .filter:hover,
+body:not(.dark-mode) .birthday-filter:hover, body.dark-mode .birthday-filter:hover {
+  background:#8b5cf6 !important; color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+body:not(.dark-mode) .filter, body.dark-mode .filter,
+body:not(.dark-mode) .birthday-filter, body.dark-mode .birthday-filter {
+  background:#ede9fe !important; color:#5b21b6 !important;
+  -webkit-text-fill-color:#5b21b6 !important;
+}
+/* FILL IGUAL QUE COLOR EN EL RESTO DE BOTONES (nunca blanco sobre claro) */
+body:not(.dark-mode) .btn, body.dark-mode .btn,
+body:not(.dark-mode) .btn.primary, body.dark-mode .btn.primary,
+body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn,
+body:not(.dark-mode) .vote-card[data-palette] .btn, body.dark-mode .vote-card[data-palette] .btn,
+body:not(.dark-mode) .vote-card[data-palette] .actions .btn:not(.secondary),
+body.dark-mode .vote-card[data-palette] .actions .btn:not(.secondary),
+body:not(.dark-mode) .hero-share-x, body.dark-mode .hero-share-x,
+body:not(.dark-mode) .hero-share-copy, body.dark-mode .hero-share-copy,
+body:not(.dark-mode) .army-friends-copy, body.dark-mode .army-friends-copy,
+body:not(.dark-mode) .motion-btn, body.dark-mode .motion-btn,
+body:not(.dark-mode) button#motionBtn, body.dark-mode button#motionBtn,
+body:not(.dark-mode) .reset-toggle, body.dark-mode .reset-toggle,
+body:not(.dark-mode) .kst-button, body.dark-mode .kst-button,
+body:not(.dark-mode) .complete-toggle, body.dark-mode .complete-toggle,
+body:not(.dark-mode) .pixo-nextbar, body.dark-mode .pixo-nextbar,
+body:not(.dark-mode) .pixo-nextbar .pixo-next-go, body.dark-mode .pixo-nextbar .pixo-next-go,
+body:not(.dark-mode) .hero-share-icon, body.dark-mode .hero-share-icon,
+body:not(.dark-mode) .language-control, body.dark-mode .language-control {
+  -webkit-text-fill-color:#fff !important;
+}
+body:not(.dark-mode) .btn, body.dark-mode .btn,
+body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
+  color:#fff !important;
+}
+</style>
+
 <script id="pixo-skin-script">
 /* ===== PIXO MORADO — arte pixel + animaciones (vista previa aprobada) =====
    Solo añade elementos decorativos y animación. No toca contenido ni lógica. */
