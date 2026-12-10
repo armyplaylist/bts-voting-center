@@ -1613,6 +1613,204 @@ body.dark-mode .arcade-screen p, body.dark-mode .arcade-screen li, body.dark-mod
 </style>
 
 
+<style id="pixo-pc-order">
+/* ===== PC ORDENADO + BOTONES PIXEL (letras NO pixel) =====
+   Solo diseno: no cambia textos, fechas, enlaces ni logica.
+   Escritorio: una sola columna centrada de 1080px, todos los bloques
+   alineados al mismo ancho, con espaciado consistente.
+   Botones: esquinas pixeladas escalonadas + sombra pixelada.
+   Las LETRAS de los botones siguen en Nunito (legible). */
+
+/* --- botones pixel: forma escalonada, sombra pixelada, texto Nunito --- */
+body:not(.dark-mode) .btn,
+body.dark-mode .btn,
+body:not(.dark-mode) .btn.secondary,
+body.dark-mode .btn.secondary,
+body:not(.dark-mode) .hero-share-x,
+body.dark-mode .hero-share-x,
+body:not(.dark-mode) .hero-share-copy,
+body.dark-mode .hero-share-copy,
+body:not(.dark-mode) .motion-btn,
+body.dark-mode .motion-btn,
+body:not(.dark-mode) nav a,
+body.dark-mode nav a,
+body:not(.dark-mode) .filter,
+body.dark-mode .filter,
+body:not(.dark-mode) .birthday-filter,
+body.dark-mode .birthday-filter,
+body:not(.dark-mode) .pixo-nextbar,
+body.dark-mode .pixo-nextbar,
+body:not(.dark-mode) .pixo-nextbar .pixo-next-go,
+body.dark-mode .pixo-nextbar .pixo-next-go,
+body:not(.dark-mode) .mama-priority-notice a,
+body.dark-mode .mama-priority-notice a,
+body:not(.dark-mode) .mama-notice-close,
+body.dark-mode .mama-notice-close,
+body:not(.dark-mode) .kst-button,
+body.dark-mode .kst-button,
+body:not(.dark-mode) .reset-toggle,
+body.dark-mode .reset-toggle,
+body:not(.dark-mode) .complete-toggle,
+body.dark-mode .complete-toggle,
+body:not(.dark-mode) .army-friends-copy,
+body.dark-mode .army-friends-copy {
+  border-radius:0 !important;
+  clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px)) !important;
+  box-shadow:none !important;
+  filter:drop-shadow(3px 3px 0 rgba(43,17,82,.9)) !important;
+  font-family:Nunito,system-ui,sans-serif !important;
+  font-weight:800 !important;
+  letter-spacing:.01em !important;
+}
+/* La cuenta del proximo cierre es texto de boton: tambien en Nunito, no pixel */
+body:not(.dark-mode) .pixo-nextbar .pixo-next-count,
+body.dark-mode .pixo-nextbar .pixo-next-count {
+  font-family:Nunito,system-ui,sans-serif !important;
+  font-weight:900 !important;
+  font-size:.85rem !important;
+  letter-spacing:.01em !important;
+}
+body:not(.dark-mode) .btn:hover,
+body.dark-mode .btn:hover,
+body:not(.dark-mode) .hero-share-x:hover,
+body:not(.dark-mode) .hero-share-copy:hover,
+body:not(.dark-mode) .motion-btn:hover,
+body:not(.dark-mode) nav a:hover,
+body:not(.dark-mode) .birthday-filter:hover {
+  filter:drop-shadow(2px 2px 0 rgba(43,17,82,.9)) !important;
+  transform:translate(1px,1px);
+}
+body:not(.dark-mode) .btn:active,
+body.dark-mode .btn:active,
+body:not(.dark-mode) .hero-share-x:active,
+body:not(.dark-mode) .hero-share-copy:active,
+body:not(.dark-mode) .motion-btn:active,
+body:not(.dark-mode) nav a:active,
+body:not(.dark-mode) .birthday-filter:active {
+  filter:drop-shadow(0 0 0 rgba(43,17,82,0)) !important;
+  transform:translate(3px,3px);
+}
+body:not(.dark-mode) .btn:focus-visible,
+body.dark-mode .btn:focus-visible,
+body:not(.dark-mode) .hero-share-x:focus-visible,
+body:not(.dark-mode) .hero-share-copy:focus-visible,
+body:not(.dark-mode) .motion-btn:focus-visible,
+body:not(.dark-mode) nav a:focus-visible,
+body:not(.dark-mode) .birthday-filter:focus-visible {
+  outline:3px solid #a855f7 !important;
+  outline-offset:3px !important;
+}
+/* El boton redondo de la barra pasa a cuadrado pixel, mismo tamano */
+body:not(.dark-mode) .pixo-nextbar .pixo-next-go,
+body.dark-mode .pixo-nextbar .pixo-next-go {
+  border-radius:0 !important;
+  width:48px !important;
+  height:48px !important;
+}
+/* Filtros: forma pixel pero fondo claro legible */
+body:not(.dark-mode) .filter,
+body.dark-mode .filter,
+body:not(.dark-mode) .birthday-filter,
+body.dark-mode .birthday-filter {
+  border:3px solid #2b1152 !important;
+}
+
+/* --- escritorio: columna centrada, todo alineado al mismo ancho --- */
+@media (min-width:1024px) {
+  main.wrap {
+    width:min(1080px,calc(100% - 64px)) !important;
+    margin-left:auto !important;
+    margin-right:auto !important;
+    padding:32px 0 72px !important;
+  }
+  /* El aviso superior esta fuera de .wrap: que tenga el mismo ancho centrado */
+  body > .mama-priority-notice {
+    max-width:1080px !important;
+    margin:18px auto !important;
+    box-sizing:border-box !important;
+  }
+  body:not(.dark-mode) .hero {
+    padding:40px 48px 36px !important;
+  }
+  .pixo-hero-top {
+    max-width:760px !important;
+    margin:0 auto !important;
+    padding:24px 8px 8px !important;
+    text-align:center !important;
+  }
+  .pixo-concert {
+    max-width:880px !important;
+    margin:20px auto 0 !important;
+  }
+  .pixo-hero-bottom {
+    max-width:760px !important;
+    margin:0 auto !important;
+    text-align:center !important;
+  }
+  .pixo-nextbar {
+    max-width:720px !important;
+    margin:28px auto 0 !important;
+    flex-wrap:nowrap !important;
+  }
+  .hero-controls,
+  .hero-share {
+    justify-content:center !important;
+    max-width:880px !important;
+    margin-left:auto !important;
+    margin-right:auto !important;
+  }
+  body:not(.dark-mode) nav,
+  body.dark-mode nav {
+    max-width:1080px !important;
+    margin:18px auto 24px !important;
+    justify-content:center !important;
+    flex-wrap:wrap !important;
+  }
+  .profile-retirement-notice {
+    max-width:1080px !important;
+    margin:18px auto !important;
+    box-sizing:border-box !important;
+  }
+  .arcade-screen,
+  .panel {
+    margin:28px auto !important;
+  }
+  .arcade-screen {
+    padding:32px 36px 24px !important;
+  }
+  .cards {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:18px !important;
+  }
+  .vote-card,
+  .birthday-card {
+    height:100% !important;
+  }
+  footer.footer {
+    max-width:1080px !important;
+    margin:32px auto 0 !important;
+    box-sizing:border-box !important;
+  }
+}
+@media (min-width:1440px) {
+  main.wrap {
+    width:min(1120px,calc(100% - 96px)) !important;
+  }
+  body > .mama-priority-notice,
+  body:not(.dark-mode) nav,
+  .profile-retirement-notice,
+  footer.footer {
+    max-width:1120px !important;
+  }
+  .arcade-screen {
+    padding:36px 40px 28px !important;
+  }
+  .cards {
+    gap:20px !important;
+  }
+}
+</style>
+
 <script id="pixo-skin-script">
 /* ===== PIXO MORADO — arte pixel + animaciones (vista previa aprobada) =====
    Solo añade elementos decorativos y animación. No toca contenido ni lógica. */
