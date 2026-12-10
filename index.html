@@ -138,6 +138,9 @@
 
 
  <div class="hero-share" aria-label="Comparte BTS Voting Center">
+  <button class="hero-share-icon" id="shareCorner" type="button" aria-label="Compartir BTS Voting Center" title="Compartir">
+   <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+  </button>
   <a class="hero-share-x" id="shareCenter" href="https://twitter.com/intent/tweet?text=%F0%9F%92%9C%20ARMY%2C%20aqu%C3%AD%20tenemos%20las%20votaciones%20de%20BTS%20en%20un%20solo%20lugar.%20%C2%A1Comp%C3%A1rtelo%20con%20m%C3%A1s%20ARMY!%20%23BTS%20%23ARMY&url=https%3A%2F%2Fbts-voting-center.vercel.app%2F" target="_blank" rel="noopener noreferrer">𝕏 COMPARTIR CON MÁS ARMY</a>
   <button class="hero-share-copy" id="copyCenterLink" type="button">⧉ COPIAR ENLACE</button>
  </div>
@@ -1877,6 +1880,236 @@ body:not(.dark-mode) .mama-notice-close, body.dark-mode .mama-notice-close {
 #pixoNextCount { font-family:'Press Start 2P',monospace !important; font-size:.6rem !important; color:#fff !important; }
 </style>
 
+<style id="hero-esquinas">
+/* ===== ICONOS EN LAS ESQUINAS DEL INICIO =====
+   Idiomas a la izquierda, compartir a la derecha, en las esquinas
+   superiores del contenedor del inicio. Los 2 controles grandes de
+   abajo quedan fuera del flujo (solo quedan estos iconos), asi el
+   contenedor no se hace grande. Solo diseno: no cambia textos,
+   fechas, enlaces ni logica. */
+/* El heroe es el contenedor de referencia de los iconos absolutos */
+body:not(.dark-mode) .hero, body.dark-mode .hero { position:relative !important; }
+/* Espacio arriba para que los iconos no tapen el titulo */
+body:not(.dark-mode) .pixo-hero-top, body.dark-mode .pixo-hero-top { padding-top:56px !important; }
+@media (min-width:1024px) {
+  body:not(.dark-mode) .pixo-hero-top, body.dark-mode .pixo-hero-top { padding-top:28px !important; }
+}
+/* --- Idiomas: esquina superior izquierda, solo icono globo --- */
+body:not(.dark-mode) .hero .hero-controls, body.dark-mode .hero .hero-controls {
+  position:absolute !important; top:12px !important; left:12px !important; z-index:6 !important;
+  margin:0 !important; display:block !important;
+}
+body:not(.dark-mode) .hero .hero-controls .language-control,
+body.dark-mode .hero .hero-controls .language-control {
+  position:relative !important; display:flex !important; align-items:center !important; justify-content:center !important;
+  width:42px !important; height:42px !important; min-height:42px !important; padding:0 !important;
+  border:0 !important; border-radius:50% !important; background:#7c3aed !important; color:#fff !important;
+  box-shadow:0 2px 8px rgba(43,17,82,.25) !important; overflow:hidden !important; cursor:pointer !important;
+}
+body:not(.dark-mode) .hero .hero-controls .language-control .language-label,
+body.dark-mode .hero .hero-controls .language-control .language-label { display:none !important; }
+body:not(.dark-mode) .hero .hero-controls .language-control > span[aria-hidden="true"],
+body.dark-mode .hero .hero-controls .language-control > span[aria-hidden="true"] { font-size:20px !important; line-height:1 !important; }
+body:not(.dark-mode) .hero .hero-controls .language-control select,
+body.dark-mode .hero .hero-controls .language-control select {
+  position:absolute !important; inset:0 !important; width:100% !important; height:100% !important;
+  max-width:none !important; margin:0 !important; padding:0 !important; border:0 !important;
+  opacity:0 !important; cursor:pointer !important; appearance:none !important; -webkit-appearance:none !important;
+}
+body:not(.dark-mode) .hero .hero-controls .language-control:hover,
+body.dark-mode .hero .hero-controls .language-control:hover { background:#6d28d9 !important; }
+/* --- Compartir: esquina superior derecha, solo icono --- */
+body:not(.dark-mode) .hero .hero-share, body.dark-mode .hero .hero-share {
+  position:absolute !important; top:12px !important; right:12px !important; z-index:6 !important;
+  margin:0 !important; display:block !important;
+}
+/* Se esconden los 2 botones grandes de abajo; queda solo el icono */
+body:not(.dark-mode) .hero .hero-share .hero-share-x,
+body.dark-mode .hero .hero-share .hero-share-x,
+body:not(.dark-mode) .hero .hero-share .hero-share-copy,
+body.dark-mode .hero .hero-share .hero-share-copy { display:none !important; }
+body:not(.dark-mode) .hero .hero-share .hero-share-icon,
+body.dark-mode .hero .hero-share .hero-share-icon {
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  width:42px !important; height:42px !important; min-height:42px !important; padding:0 !important;
+  border:0 !important; border-radius:50% !important; background:#7c3aed !important; color:#fff !important;
+  box-shadow:0 2px 8px rgba(43,17,82,.25) !important; cursor:pointer !important;
+}
+body:not(.dark-mode) .hero .hero-share .hero-share-icon:hover,
+body.dark-mode .hero .hero-share .hero-share-icon:hover { background:#6d28d9 !important; }
+body:not(.dark-mode) .hero .hero-share .hero-share-icon:focus-visible,
+body.dark-mode .hero .hero-share .hero-share-icon:focus-visible,
+body:not(.dark-mode) .hero .hero-controls .language-control:focus-visible,
+body.dark-mode .hero .hero-controls .language-control:focus-visible { outline:3px solid #c4b5fd !important; outline-offset:2px !important; }
+@media (max-width:360px) {
+  body:not(.dark-mode) .hero .hero-controls .language-control,
+  body.dark-mode .hero .hero-controls .language-control,
+  body:not(.dark-mode) .hero .hero-share .hero-share-icon,
+  body.dark-mode .hero .hero-share .hero-share-icon { width:38px !important; height:38px !important; min-height:38px !important; }
+}
+</style>
+
+<style id="botones-morados-funcion">
+/* ===== BOTONES POR FUNCION: tonos morados distintos, con contraste =====
+   Revierte el "todos del mismo morado #7c3aed" (PR #26) por decision de
+   Romi. Cada funcion tiene su tono; letras blancas sobre morados
+   oscuros, morado oscuro sobre lavandas claras. Esquina redondeada
+   12px y finos, como antes. Este bloque va despues de
+   #botones-morados y #hero-esquinas, asi gana en cascada. */
+/* VOTAR: morado intenso oscuro, letras blancas */
+body:not(.dark-mode) .btn, body.dark-mode .btn,
+body:not(.dark-mode) .btn.primary, body.dark-mode .btn.primary,
+body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
+  background:#5b21b6 !important; color:#fff !important; border:0 !important;
+}
+body:not(.dark-mode) .btn:hover, body.dark-mode .btn:hover,
+body:not(.dark-mode) .btn.primary:hover, body.dark-mode .btn.primary:hover {
+  background:#4c1d95 !important;
+}
+body:not(.dark-mode) .btn:active, body.dark-mode .btn:active,
+body:not(.dark-mode) .btn.primary:active, body.dark-mode .btn.primary:active {
+  background:#3b0764 !important;
+}
+/* GUIAS / COMO VOTAR (secundario): lavanda clara, texto morado oscuro */
+body:not(.dark-mode) .btn.secondary, body.dark-mode .btn.secondary,
+body:not(.dark-mode) .mama-priority-notice a, body.dark-mode .mama-priority-notice a {
+  background:#e9d5ff !important; color:#4c1d95 !important;
+  border:1px solid #c4b5fd !important;
+}
+body:not(.dark-mode) .btn.secondary:hover, body.dark-mode .btn.secondary:hover,
+body:not(.dark-mode) .mama-priority-notice a:hover, body.dark-mode .mama-priority-notice a:hover {
+  background:#ddd6fe !important; color:#4c1d95 !important;
+}
+/* COMPARTIR (X): morado medio, letras blancas */
+body:not(.dark-mode) .hero-share-x, body.dark-mode .hero-share-x {
+  background:#7c3aed !important; color:#fff !important; border:0 !important;
+}
+/* COPIAR ENLACE: morado oscuro, letras blancas */
+body:not(.dark-mode) .hero-share-copy, body.dark-mode .hero-share-copy,
+body:not(.dark-mode) .army-friends-copy, body.dark-mode .army-friends-copy {
+  background:#4c1d95 !important; color:#fff !important; border:0 !important;
+}
+body:not(.dark-mode) .hero-share-copy:hover, body.dark-mode .hero-share-copy:hover,
+body:not(.dark-mode) .army-friends-copy:hover, body.dark-mode .army-friends-copy:hover {
+  background:#3b0764 !important;
+}
+/* ANIMACION: violeta vivo, letras blancas */
+body:not(.dark-mode) .motion-btn, body.dark-mode .motion-btn,
+body:not(.dark-mode) .reset-toggle, body.dark-mode .reset-toggle {
+  background:#9333ea !important; color:#fff !important; border:0 !important;
+}
+body:not(.dark-mode) .motion-btn:hover, body.dark-mode .motion-btn:hover,
+body:not(.dark-mode) .reset-toggle:hover, body.dark-mode .reset-toggle:hover {
+  background:#7e22ce !important;
+}
+/* NAVEGACION: inactiva lavanda muy clara con texto morado oscuro; activa morado medio */
+body:not(.dark-mode) nav a, body.dark-mode nav a {
+  background:#ede9fe !important; color:#5b21b6 !important; border:0 !important;
+}
+body:not(.dark-mode) nav a:hover, body.dark-mode nav a:hover,
+body:not(.dark-mode) nav a.active, body.dark-mode nav a.active {
+  background:#7c3aed !important; color:#fff !important;
+}
+/* FILTROS: inactivos lavanda clara con texto oscuro; activos morado intenso */
+body:not(.dark-mode) .filter, body.dark-mode .filter,
+body:not(.dark-mode) .birthday-filter, body.dark-mode .birthday-filter {
+  background:#ede9fe !important; color:#5b21b6 !important; border:0 !important;
+}
+body:not(.dark-mode) .filter.active, body.dark-mode .filter.active,
+body:not(.dark-mode) .birthday-filter.active, body.dark-mode .birthday-filter.active,
+body:not(.dark-mode) .filter:hover, body.dark-mode .filter:hover,
+body:not(.dark-mode) .birthday-filter:hover, body.dark-mode .birthday-filter:hover {
+  background:#6d28d9 !important; color:#fff !important;
+}
+/* BARRA DE PROXIMO CIERRE: morado intenso, texto blanco, flecha en morado oscuro */
+body:not(.dark-mode) .pixo-nextbar, body.dark-mode .pixo-nextbar {
+  background:#6d28d9 !important; color:#fff !important; border:0 !important;
+}
+body:not(.dark-mode) .pixo-nextbar:hover, body.dark-mode .pixo-nextbar:hover {
+  background:#5b21b6 !important;
+}
+body:not(.dark-mode) .pixo-nextbar .pixo-next-go, body.dark-mode .pixo-nextbar .pixo-next-go {
+  background:#4c1d95 !important; color:#fff !important;
+}
+/* BOTON KST: morado medio, letras blancas */
+body:not(.dark-mode) .kst-button, body.dark-mode .kst-button {
+  background:#7c3aed !important; color:#fff !important; border:0 !important;
+}
+/* COMPLETAR / MARCAR: morado intenso, letras blancas */
+body:not(.dark-mode) .complete-toggle, body.dark-mode .complete-toggle {
+  background:#6d28d9 !important; color:#fff !important; border:0 !important;
+}
+body:not(.dark-mode) .complete-toggle:hover, body.dark-mode .complete-toggle:hover {
+  background:#5b21b6 !important;
+}
+/* --- Ganan a las reglas de paleta por tarjeta: las tarjetas de votacion
+   llevan data-palette y su regla .vote-card[data-palette] .btn (#7c3aed)
+   tiene mas especificidad que body .btn; estas van con data-palette --- */
+body:not(.dark-mode) .vote-card[data-palette] .btn,
+body.dark-mode .vote-card[data-palette] .btn,
+body:not(.dark-mode) .birthday-card[data-palette] .btn,
+body.dark-mode .birthday-card[data-palette] .btn,
+body:not(.dark-mode) .arcade-screen .vote-card .btn,
+body.dark-mode .arcade-screen .vote-card .btn {
+  background:#5b21b6 !important; color:#fff !important; border:0 !important;
+}
+body:not(.dark-mode) .vote-card[data-palette] .btn.secondary,
+body.dark-mode .vote-card[data-palette] .btn.secondary,
+body:not(.dark-mode) .birthday-card[data-palette] .btn.secondary,
+body.dark-mode .birthday-card[data-palette] .btn.secondary,
+body:not(.dark-mode) .arcade-screen .vote-card .btn.secondary,
+body.dark-mode .arcade-screen .vote-card .btn.secondary {
+  background:#e9d5ff !important; color:#4c1d95 !important;
+  border:1px solid #c4b5fd !important;
+}
+body:not(.dark-mode) .vote-card[data-palette] .btn:hover,
+body.dark-mode .vote-card[data-palette] .btn:hover,
+body:not(.dark-mode) .arcade-screen .vote-card .btn:hover,
+body.dark-mode .arcade-screen .vote-card .btn:hover {
+  background:#4c1d95 !important;
+}
+body:not(.dark-mode) .vote-card[data-palette] .btn.secondary:hover,
+body.dark-mode .vote-card[data-palette] .btn.secondary:hover,
+body:not(.dark-mode) .arcade-screen .vote-card .btn.secondary:hover,
+body.dark-mode .arcade-screen .vote-card .btn.secondary:hover {
+  background:#ddd6fe !important; color:#4c1d95 !important;
+}
+/* --- Tambien con .actions: la regla de paleta .vote-card[data-palette]
+   .actions .btn:not(.secondary) tiene (0,6,1); estas la igualan y ganan
+   por ir despues en el archivo --- */
+body:not(.dark-mode) .vote-card[data-palette] .actions .btn:not(.secondary),
+body.dark-mode .vote-card[data-palette] .actions .btn:not(.secondary),
+body:not(.dark-mode) .birthday-card[data-palette] .actions .btn:not(.secondary),
+body.dark-mode .birthday-card[data-palette] .actions .btn:not(.secondary) {
+  background:#5b21b6 !important; color:#fff !important; border:0 !important;
+}
+body:not(.dark-mode) .vote-card[data-palette] .actions .btn.secondary,
+body.dark-mode .vote-card[data-palette] .actions .btn.secondary,
+body:not(.dark-mode) .birthday-card[data-palette] .actions .btn.secondary,
+body.dark-mode .birthday-card[data-palette] .actions .btn.secondary {
+  background:#e9d5ff !important; color:#4c1d95 !important;
+  border:1px solid #c4b5fd !important;
+}
+body:not(.dark-mode) .vote-card[data-palette] .actions .btn:not(.secondary):hover,
+body.dark-mode .vote-card[data-palette] .actions .btn:not(.secondary):hover {
+  background:#4c1d95 !important;
+}
+body:not(.dark-mode) .vote-card[data-palette] .actions .btn.secondary:hover,
+body.dark-mode .vote-card[data-palette] .actions .btn.secondary:hover {
+  background:#ddd6fe !important; color:#4c1d95 !important;
+}
+/* --- Animacion: por id, para ganar a las reglas button:not(...) del sistema --- */
+button#motionBtn, body:not(.dark-mode) button#motionBtn, body.dark-mode button#motionBtn {
+  background:#9333ea !important; color:#fff !important; border:0 !important;
+}
+button#motionBtn:hover, body:not(.dark-mode) button#motionBtn:hover, body.dark-mode button#motionBtn:hover {
+  background:#7e22ce !important;
+}
+button#motionBtn:active, body:not(.dark-mode) button#motionBtn:active, body.dark-mode button#motionBtn:active {
+  background:#6b21a8 !important;
+}
+/* Los iconos de las esquinas del inicio siguen en #7c3aed con blanco */
+</style>
 <script id="pixo-skin-script">
 /* ===== PIXO MORADO — arte pixel + animaciones (vista previa aprobada) =====
    Solo añade elementos decorativos y animación. No toca contenido ni lógica. */
@@ -2107,6 +2340,29 @@ window.addEventListener("popstate", function(){ setTimeout(armVisiblePanel, 30);
 })();
 </script>
 
+<script>
+/* Icono de compartir en la esquina del inicio: compartir nativo si existe,
+   si no, copiar el enlace (misma URL que el boton grande de antes). */
+(function(){
+  var btn = document.getElementById('shareCorner');
+  if(!btn) return;
+  var url = 'https://bts-voting-center.vercel.app/';
+  var text = '\uD83D\uDC9C ARMY, aqu\u00ED tenemos las votaciones de BTS en un solo lugar. \u00A1Comp\u00E1rtelo con m\u00E1s ARMY! #BTS #ARMY';
+  btn.addEventListener('click', async function(){
+    var done = function(){ btn.setAttribute('aria-label','Enlace copiado'); setTimeout(function(){ btn.setAttribute('aria-label','Compartir BTS Voting Center'); }, 2000); };
+    try {
+      if(navigator.share){ await navigator.share({title:'BTS Voting Center', text:text, url:url}); return; }
+    } catch(e){ if(e && e.name === 'AbortError') return; }
+    try {
+      if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(url); done(); return; }
+    } catch(e){}
+    var f = document.createElement('textarea'); f.value = url; f.setAttribute('readonly','');
+    f.style.position = 'fixed'; f.style.opacity = '0'; document.body.appendChild(f); f.select();
+    try { document.execCommand('copy'); done(); } catch(e){}
+    document.body.removeChild(f);
+  });
+})();
+</script>
 </body>
 </html>
 
