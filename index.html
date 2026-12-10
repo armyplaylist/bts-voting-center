@@ -123,10 +123,6 @@
 <style id="gda-copy-black-light-only">.gda-collection-alert p{color:#000!important}</style>
 </head>
 <body>
-<aside class="mama-priority-notice" role="status" aria-label="Anuncio prioritario">
- <div class="mama-priority-copy"><strong>PRIORIDAD ARMY · GOLDEN DISC AWARDS</strong><span>💜 ¡La votación ya está abierta en CHOEAEDOL! Vota cada día por BTS con Daily Hearts antes de las 23:30 KST, por los banners de las fanbases en la comunidad BTS. Cada aporte cuenta.</span><a href="#official-voting">VER VOTACIÓN DE GDA ↗</a></div>
- <button class="mama-notice-close" type="button" aria-label="Cerrar anuncio" onclick="this.closest('.mama-priority-notice').remove()">×</button>
-</aside>
 <main class="wrap">
 <header class="hero" id="top">
   <div class="era">💜 ARIRANG ERA · 2026 ❤️</div>
@@ -1683,7 +1679,7 @@ body.dark-mode .birthday-filter {
     box-sizing:border-box !important;
   }
   body:not(.dark-mode) .hero {
-    padding:40px 48px 36px !important;
+    padding:32px 48px 36px !important;
   }
   .pixo-hero-top {
     max-width:760px !important;
@@ -1846,9 +1842,9 @@ body:not(.dark-mode) .mama-notice-close, body.dark-mode .mama-notice-close {
 /* El heroe es el contenedor de referencia de los iconos absolutos */
 body:not(.dark-mode) .hero, body.dark-mode .hero { position:relative !important; }
 /* Espacio arriba para que los iconos no tapen el titulo */
-body:not(.dark-mode) .pixo-hero-top, body.dark-mode .pixo-hero-top { padding-top:56px !important; }
+body:not(.dark-mode) .pixo-hero-top, body.dark-mode .pixo-hero-top { padding-top:44px !important; }
 @media (min-width:1024px) {
-  body:not(.dark-mode) .pixo-hero-top, body.dark-mode .pixo-hero-top { padding-top:28px !important; }
+  body:not(.dark-mode) .pixo-hero-top, body.dark-mode .pixo-hero-top { padding-top:20px !important; }
 }
 /* --- Idiomas: esquina superior izquierda, solo icono globo --- */
 body:not(.dark-mode) .hero .hero-controls, body.dark-mode .hero .hero-controls {
@@ -2262,7 +2258,7 @@ if(hero){
   else hero.appendChild(heroBottom);
 
   var bar = document.createElement("a");
-  bar.className = "pixo-nextbar"; bar.href = "#official-voting";
+  bar.className = "pixo-nextbar"; bar.href = "#duckad-itoty-2026"; bar.setAttribute("data-panel", "unofficial-voting"); bar.setAttribute("data-target", "duckad-itoty-2026"); bar.setAttribute("aria-label", "Ir a la votación de DuckAD");
   bar.innerHTML = '<span class="pixo-next-label">Próximo cierre</span>'
     + '<span class="pixo-next-main">DuckAD<small>Cierra el lunes 14 de diciembre</small></span>'
     + '<span class="pixo-next-count" id="pixoNextCount">—</span>'
@@ -2339,10 +2335,20 @@ if(nav){
 if(typeof bar !== "undefined" && bar){
   bar.addEventListener("click", function(ev){
     ev.preventDefault();
-    keepScroll(function(){
-      history.pushState(null, "", "#official-voting");
-      window.dispatchEvent(new Event("hashchange"));
-    });
+    /* Flecha del proximo cierre: abre el panel de esa votacion y baja hasta su tarjeta (no al inicio). Cada barra lleva data-panel/data-target a su votacion. */
+    var panel = bar.getAttribute("data-panel") || "unofficial-voting";
+    var targetId = bar.getAttribute("data-target") || "duckad-itoty-2026";
+    history.pushState(null, "", "#" + panel);
+    window.dispatchEvent(new Event("hashchange"));
+    var go = function(){
+      var card = document.getElementById(targetId);
+      if(card){
+        var smooth = document.documentElement.getAttribute("data-motion") !== "off" && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        card.scrollIntoView({behavior: smooth ? "smooth" : "auto", block: "start"});
+      }
+    };
+    if(window.requestAnimationFrame) requestAnimationFrame(function(){ setTimeout(go, 60); });
+    else setTimeout(go, 80);
   });
 }
 
