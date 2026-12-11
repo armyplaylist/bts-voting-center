@@ -1305,6 +1305,34 @@ function updateLocalScheduleTimes(){
   el.textContent='('+(el.dataset.localLabel||'tu hora local')+': '+timeFmt.format(kstDate(a))+'–'+timeFmt.format(kstDate(b))+')';
  });
 }
+
+function updateStaticScheduleFormats(){
+ const hour12=!!(timeFormatSelect&&timeFormatSelect.value==='12');
+ const fmtTime=(h,m,sec,suffix)=>{
+  h=Number(h);
+  if(suffix){const pm=/p/i.test(suffix); if(pm&&h<12)h+=12; if(!pm&&h===12)h=0;}
+  const tail=':'+m+(sec?':'+sec:'');
+  if(!hour12)return String(h).padStart(2,'0')+tail;
+  const suffix12=h>=12?'p. m.':'a. m.'; const h12=h%12||12;
+  return h12+tail+' '+suffix12;
+ };
+ const convert=(text)=>text
+  .replace(/\b(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\. m\.|p\. m\.)?\s*([–—-])\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\. m\.|p\. m\.)?/g,(all,h1,m1,s1,suf1,dash,h2,m2,s2,suf2)=>fmtTime(h1,m1,s1,suf1||suf2)+dash+fmtTime(h2,m2,s2,suf2||suf1))
+  .replace(/\b(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\. m\.|p\. m\.)/g,(all,h,m,sec,suf)=>fmtTime(h,m,sec,suf))
+  .replace(/\b(0\d|1[3-9]|2[0-3]):([0-5]\d)(?::([0-5]\d))?\b/g,(all,h,m,sec)=>fmtTime(h,m,sec,null));
+ document.querySelectorAll('.vote-card,.home-whosfandom-alert').forEach(root=>{
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){
+   const parent=node.parentElement;
+   if(!parent||parent.closest('.local-time,.vote-countdown,script,style,select'))return NodeFilter.FILTER_REJECT;
+   return /\d{1,2}:\d{2}/.test(node.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+  }});
+  const nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(node=>{
+   if(node.__originalScheduleText===undefined)node.__originalScheduleText=node.nodeValue;
+   node.nodeValue=convert(node.__originalScheduleText);
+  });
+ });
+}
 function updateLocalTimes(){
  const tz=tzSelect.value,now=new Date();
  document.getElementById('localNow').textContent=fmt(now,tz,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
@@ -1318,6 +1346,7 @@ function updateLocalTimes(){
   if(key==='gda')detail+=' Caducidad Daily Hearts local: <strong>'+fmt(new Date('2026-11-02T14:30:00Z'),tz,{hour:'2-digit',minute:'2-digit'})+'</strong>.';
   el.innerHTML='<strong>'+s.label+':</strong> '+(s.instant?fmt(new Date(s.instant),s.zone||tz,{hour:'2-digit',minute:'2-digit'}):localDateLabel(s.date,tz))+' · '+detail;
  });
+ updateStaticScheduleFormats();
  updateLocalScheduleTimes();
  updateVoteCountdowns();
 }
@@ -1430,7 +1459,7 @@ document.getElementById('copyCenterLink')?.addEventListener('click',async()=>{
  }
 });
 if(tzSelect) tzSelect.addEventListener('change',()=>{try{localStorage.setItem(timezoneStorageKey,tzSelect.value);}catch(e){}updateLocalTimes();addCalendarReminders();window.refreshBirthdayCalendarLinks?.();});
-if(timeFormatSelect) timeFormatSelect.addEventListener('change',updateLocalTimes);
+if(timeFormatSelect){try{timeFormatSelect.value=localStorage.getItem('bts-time-format')||'24';}catch(e){timeFormatSelect.value='24';} timeFormatSelect.addEventListener('change',()=>{try{localStorage.setItem('bts-time-format',timeFormatSelect.value);}catch(e){}updateLocalTimes();});}
 if(tzSelect && timeFormatSelect){ addCalendarReminders(); updateLocalTimes(); } /* Secciones retiradas: sin selector de zona horaria no hay horas locales que actualizar. */
 window.__btsRegisterSecondTick(()=>{updateVoteCountdowns();updateResetCountdowns();});
 updateResetCountdowns();
