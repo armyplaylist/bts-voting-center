@@ -1333,6 +1333,17 @@ function updateStaticScheduleFormats(){
   });
  });
 }
+
+function sortVoteCardsByClose(){
+ document.querySelectorAll('.cards').forEach(container=>{
+  const cards=[...container.querySelectorAll(':scope > .vote-card')];
+  cards.sort((a,b)=>{
+   const ca=a.querySelector('.vote-countdown[data-close]'); const cb=b.querySelector('.vote-countdown[data-close]');
+   const ta=ca?Date.parse(ca.dataset.close):Infinity; const tb=cb?Date.parse(cb.dataset.close):Infinity;
+   return ta-tb;
+  }).forEach(card=>container.appendChild(card));
+ });
+}
 function updateLocalTimes(){
  const tz=tzSelect.value,now=new Date();
  document.getElementById('localNow').textContent=fmt(now,tz,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
@@ -1460,6 +1471,7 @@ document.getElementById('copyCenterLink')?.addEventListener('click',async()=>{
 });
 if(tzSelect) tzSelect.addEventListener('change',()=>{try{localStorage.setItem(timezoneStorageKey,tzSelect.value);}catch(e){}updateLocalTimes();addCalendarReminders();window.refreshBirthdayCalendarLinks?.();});
 if(timeFormatSelect){try{timeFormatSelect.value=localStorage.getItem('bts-time-format')||'24';}catch(e){timeFormatSelect.value='24';} timeFormatSelect.addEventListener('change',()=>{try{localStorage.setItem('bts-time-format',timeFormatSelect.value);}catch(e){}updateLocalTimes();});}
+sortVoteCardsByClose();
 if(tzSelect && timeFormatSelect){ addCalendarReminders(); updateLocalTimes(); }
 window.addEventListener('popstate',()=>setTimeout(updateLocalTimes,80));
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>setTimeout(updateLocalTimes,80))); /* Secciones retiradas: sin selector de zona horaria no hay horas locales que actualizar. */
@@ -2357,19 +2369,31 @@ if(hero){
   if(heroControls) hero.insertBefore(heroBottom, heroControls);
   else hero.appendChild(heroBottom);
 
+  var nextCandidates = Array.from(document.querySelectorAll('.vote-countdown[data-close]:not([data-mode="open"])'))
+    .map(function(el){ return {el:el, card:el.closest('.vote-card'), target:Date.parse(el.dataset.close)}; })
+    .filter(function(x){ return x.card && x.target > Date.now(); })
+    .sort(function(a,b){ return a.target-b.target; });
+  var nextVote = nextCandidates[0];
   var bar = document.createElement("a");
-  bar.className = "pixo-nextbar"; bar.href = "#duckad-itoty-2026"; bar.setAttribute("data-panel", "unofficial-voting"); bar.setAttribute("data-target", "duckad-itoty-2026"); bar.setAttribute("aria-label", "Ir a la votación de DuckAD");
+  bar.className = "pixo-nextbar";
+  var nextTitle = nextVote ? (nextVote.card.querySelector('.vote-title')||{}).textContent.trim() : 'Sin votaciones activas';
+  var nextPanel = nextVote && nextVote.card.closest('section.panel') ? nextVote.card.closest('section.panel').id : '';
+  if(nextVote){ bar.href = "#" + nextVote.card.id; bar.setAttribute("data-panel", nextPanel); bar.setAttribute("data-target", nextVote.card.id); bar.setAttribute("aria-label", "Ir a la votación " + nextTitle); }
   bar.innerHTML = '<span class="pixo-next-label">Próximo cierre</span>'
-    + '<span class="pixo-next-main">DuckAD<small>Cierra el lunes 14 de diciembre</small></span>'
+    + '<span class="pixo-next-main"></span>'
     + '<span class="pixo-next-count" id="pixoNextCount">—</span>'
     + '<span class="pixo-next-go" aria-hidden="true">→</span>';
+  var nextMain = bar.querySelector('.pixo-next-main');
+  nextMain.textContent = nextTitle;
+  var nextSmall = document.createElement('small'); nextMain.appendChild(nextSmall);
   var controls = hero.querySelector(".hero-controls");
   if(controls) hero.insertBefore(bar, controls);
   else hero.appendChild(bar);
-  var target = Date.parse("2026-12-14T23:59:59+09:00");
+  var target = nextVote ? nextVote.target : 0;
   var tick = function(){
     var el = document.getElementById("pixoNextCount"); if(!el) return;
     var diff = target - Date.now();
+    if(nextSmall && target){ var fmtSel=document.getElementById('timeFormatSelect'); var hour12=!!(fmtSel&&fmtSel.value==='12'); nextSmall.textContent='Cierra el '+new Intl.DateTimeFormat('es-MX',{timeZone:'Asia/Seoul',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:hour12}).format(new Date(target))+' KST'; }
     if(diff <= 0){ el.textContent = "¡Ya cerró!"; return; }
     var s = Math.floor(diff/1000);
     el.textContent = Math.floor(s/86400)+"d "+Math.floor(s%86400/3600)+"h "+Math.floor(s%3600/60)+"m "+("0"+(s%60)).slice(-2)+"s";
