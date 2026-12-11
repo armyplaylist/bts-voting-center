@@ -1460,7 +1460,9 @@ document.getElementById('copyCenterLink')?.addEventListener('click',async()=>{
 });
 if(tzSelect) tzSelect.addEventListener('change',()=>{try{localStorage.setItem(timezoneStorageKey,tzSelect.value);}catch(e){}updateLocalTimes();addCalendarReminders();window.refreshBirthdayCalendarLinks?.();});
 if(timeFormatSelect){try{timeFormatSelect.value=localStorage.getItem('bts-time-format')||'24';}catch(e){timeFormatSelect.value='24';} timeFormatSelect.addEventListener('change',()=>{try{localStorage.setItem('bts-time-format',timeFormatSelect.value);}catch(e){}updateLocalTimes();});}
-if(tzSelect && timeFormatSelect){ addCalendarReminders(); updateLocalTimes(); } /* Secciones retiradas: sin selector de zona horaria no hay horas locales que actualizar. */
+if(tzSelect && timeFormatSelect){ addCalendarReminders(); updateLocalTimes(); }
+window.addEventListener('popstate',()=>setTimeout(updateLocalTimes,80));
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>setTimeout(updateLocalTimes,80))); /* Secciones retiradas: sin selector de zona horaria no hay horas locales que actualizar. */
 window.__btsRegisterSecondTick(()=>{updateVoteCountdowns();updateResetCountdowns();});
 updateResetCountdowns();
 window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();updateResetCountdowns();});
