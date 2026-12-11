@@ -83,25 +83,6 @@
  const target=new Date('2026-12-14T23:59:59+09:00').getTime();
  const ids=['itoty-days','itoty-hours','itoty-minutes'];
  const pad=n=>String(n).padStart(2,'0');
-function updateLocalScheduleTimes(){
- if(!tzSelect)return;
- const tz=tzSelect.value||Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
- const hour12=!!(timeFormatSelect&&timeFormatSelect.value==='12');
- const timeFmt=new Intl.DateTimeFormat('es-MX',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12});
- const dateTimeFmt=new Intl.DateTimeFormat('es-MX',{timeZone:tz,weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12});
- const kstDate=(hhmm)=>new Date('2026-12-11T'+hhmm+':00+09:00');
- document.querySelectorAll('[data-local-instant]').forEach(el=>{
-  const d=new Date(el.dataset.localInstant);
-  el.textContent=(el.dataset.localLabel||'Tu hora local')+': '+dateTimeFmt.format(d);
- });
- document.querySelectorAll('[data-local-kst-time]').forEach(el=>{
-  el.textContent='('+(el.dataset.localLabel||'tu hora local')+': '+timeFmt.format(kstDate(el.dataset.localKstTime))+')';
- });
- document.querySelectorAll('[data-local-kst-range]').forEach(el=>{
-  const [a,b]=el.dataset.localKstRange.split('|');
-  el.textContent='('+(el.dataset.localLabel||'tu hora local')+': '+timeFmt.format(kstDate(a))+'–'+timeFmt.format(kstDate(b))+')';
- });
-}
 
  function tick(){
   const box=document.getElementById('itoty-countdown');if(!box)return;
@@ -1304,6 +1285,25 @@ function addCalendarReminders(){
 function localDateLabel(iso,tz){
  const [y,m,d]=iso.split('-').map(Number),utc=new Date(Date.UTC(y,m-1,d,12));
  return fmt(utc,tz,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+function updateLocalScheduleTimes(){
+ if(!tzSelect)return;
+ const tz=tzSelect.value||Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+ const hour12=!!(timeFormatSelect&&timeFormatSelect.value==='12');
+ const timeFmt=new Intl.DateTimeFormat('es-MX',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12});
+ const dateTimeFmt=new Intl.DateTimeFormat('es-MX',{timeZone:tz,weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12});
+ const kstDate=(hhmm)=>new Date('2026-12-11T'+hhmm+':00+09:00');
+ document.querySelectorAll('[data-local-instant]').forEach(el=>{
+  const d=new Date(el.dataset.localInstant);
+  el.textContent=(el.dataset.localLabel||'Tu hora local')+': '+dateTimeFmt.format(d);
+ });
+ document.querySelectorAll('[data-local-kst-time]').forEach(el=>{
+  el.textContent='('+(el.dataset.localLabel||'tu hora local')+': '+timeFmt.format(kstDate(el.dataset.localKstTime))+')';
+ });
+ document.querySelectorAll('[data-local-kst-range]').forEach(el=>{
+  const [a,b]=el.dataset.localKstRange.split('|');
+  el.textContent='('+(el.dataset.localLabel||'tu hora local')+': '+timeFmt.format(kstDate(a))+'–'+timeFmt.format(kstDate(b))+')';
+ });
 }
 function updateLocalTimes(){
  const tz=tzSelect.value,now=new Date();
