@@ -1328,6 +1328,7 @@ function updateStaticScheduleFormats(){
   }});
   const nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);
   nodes.forEach(node=>{
+   if(node.parentElement)node.parentElement.setAttribute('data-no-translate','');
    if(node.__originalScheduleText===undefined)node.__originalScheduleText=node.nodeValue;
    node.nodeValue=convert(node.__originalScheduleText);
   });
@@ -1887,7 +1888,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
  }
  function collect(root){
   const out=[];
-  const addText=n=>{if(n.nodeValue.trim()&&!(n.parentElement&&n.parentElement.closest('[data-countdown],[data-reset-countdown],.bday-countdown,[data-birthday],#gdaCollectionCountdown')))out.push(n);};
+  const addText=n=>{if(n.nodeValue.trim()&&!(n.parentElement&&n.parentElement.closest('[data-countdown],[data-reset-countdown],.bday-countdown,[data-birthday],#gdaCollectionCountdown,[data-no-translate]')))out.push(n);};
   const addElement=el=>{
    if(!el||el.nodeType!==Node.ELEMENT_NODE||/^(SCRIPT|STYLE|NOSCRIPT)$/i.test(el.tagName))return;
    for(const attr of translatableAttributes){const value=el.getAttribute(attr);if(value&&value.trim()){const node=getAttributeNode(el,attr,value);out.push(node);}}
@@ -1896,7 +1897,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
   if(root.nodeType===Node.TEXT_NODE)addText(root);
   else if(root.nodeType===Node.ELEMENT_NODE){
    addElement(root);
-   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!(n.parentElement&&n.parentElement.closest('[data-countdown],[data-reset-countdown],.bday-countdown,[data-birthday],#gdaCollectionCountdown'))?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!(n.parentElement&&n.parentElement.closest('[data-countdown],[data-reset-countdown],.bday-countdown,[data-birthday],#gdaCollectionCountdown,[data-no-translate]'))?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
    let n;while((n=w.nextNode()))out.push(n);
    if(root.querySelectorAll)root.querySelectorAll('*').forEach(addElement);
   }
@@ -1962,7 +1963,7 @@ window.addEventListener('bts-language-change',()=>{updateVoteCountdowns();update
  select.addEventListener('change',()=>{apply(select.value,true);window.dispatchEvent(new Event('bts-language-change'));});
  observer=new MutationObserver(records=>{
   for(const record of records){
-   if(record.type==='characterData'&&record.target.nodeType===Node.TEXT_NODE&&record.target.nodeValue.trim()&&!attributeNodes.has(record.target)){
+   if(record.type==='characterData'&&record.target.nodeType===Node.TEXT_NODE&&record.target.nodeValue.trim()&&!attributeNodes.has(record.target)&&!(record.target.parentElement&&record.target.parentElement.closest('[data-no-translate]'))){
     if(!originals.has(record.target))originals.set(record.target,record.target.nodeValue);
     pending.add(record.target);
    }
