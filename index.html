@@ -2720,6 +2720,692 @@ body.dark-mode #army.arcade-screen{background:linear-gradient(#ffffff,#fbf8ff)!i
 @media(prefers-reduced-motion:reduce){#army .army-cert-chevron,#army .army-cert-accordion-panel{transition:none}}
 </style>
 
+<style id="mi-perfil-lavender-reference">
+/* Mi Perfil: referencia lavanda suave enviada por Romi. Solo presentación;
+   todo el alcance queda dentro de #army para no tocar el resto del sitio. */
+#army.arcade-screen{
+  --army-ink:#34106f;
+  --army-ink-soft:#5b4390;
+  --army-muted:#7a6a9d;
+  --army-vivid:#7c3aed;
+  --army-vivid-dark:#6425d6;
+  --army-lav:#eee9ff;
+  --army-lav-soft:#f5f1ff;
+  --army-lav-panel:#f1ebff;
+  --army-lav-line:#ded2fb;
+  --army-card-shadow:0 18px 42px rgba(91,42,168,.13),0 3px 10px rgba(91,42,168,.07);
+  overflow:hidden;
+  padding:clamp(16px,3vw,30px)!important;
+  border:1px solid rgba(255,255,255,.82)!important;
+  outline:0!important;
+  border-radius:30px!important;
+  background:
+    radial-gradient(560px 300px at 105% -5%,rgba(196,181,253,.52),transparent 68%),
+    radial-gradient(480px 340px at -12% 42%,rgba(221,214,254,.58),transparent 70%),
+    linear-gradient(155deg,#f4efff 0%,#e9e2ff 48%,#ded2ff 100%)!important;
+  box-shadow:0 24px 58px rgba(76,29,149,.18)!important;
+  color:var(--army-ink)!important;
+  font-family:Nunito,"DM Sans",system-ui,sans-serif;
+}
+#army *,#army *::before,#army *::after{box-sizing:border-box}
+#army .section-head{
+  margin:0 2px 18px;
+  padding:2px 2px 0;
+  border:0;
+}
+#army .section-head h2{
+  margin:0;
+  color:var(--army-ink)!important;
+  font-family:Nunito,"DM Sans",system-ui,sans-serif!important;
+  font-size:clamp(1.45rem,4.6vw,2.15rem)!important;
+  font-weight:900;
+  line-height:1.12!important;
+  letter-spacing:-.025em;
+  text-shadow:none!important;
+}
+#army .section-head p{
+  margin-top:6px;
+  color:var(--army-muted)!important;
+  font-size:.95rem;
+  font-weight:700;
+}
+#army .army-intro{
+  margin:0 0 18px;
+  padding:16px 18px;
+  border:1px solid rgba(255,255,255,.9);
+  border-left:1px solid rgba(255,255,255,.9);
+  border-radius:22px;
+  background:rgba(255,255,255,.72);
+  box-shadow:0 12px 30px rgba(91,42,168,.09);
+  color:var(--army-ink);
+  font-size:.94rem;
+}
+#army .army-intro strong{color:var(--army-ink);font-weight:900}
+#army .army-intro span{color:var(--army-muted);font-size:.88rem;font-weight:700}
+#army .army-dashboard{
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+#army .army-auth,
+#army .army-block,
+#army .army-friends-panel,
+#army .army-history-panel,
+#army .army-edit-profile{
+  border:1px solid rgba(255,255,255,.96);
+  border-radius:24px;
+  background:#fff;
+  box-shadow:var(--army-card-shadow);
+  color:var(--army-ink);
+}
+#army .army-auth{padding:clamp(20px,4vw,30px)}
+#army .army-block{padding:clamp(19px,3.6vw,28px)}
+#army .army-friends-panel,
+#army .army-history-panel{margin:18px 0;padding:clamp(19px,3.6vw,28px)}
+#army .army-edit-profile{margin:18px 0;padding:clamp(18px,3.4vw,26px)}
+#army .army-block + .army-block{margin-top:18px}
+#army h3,
+#army h4,
+#army strong{color:var(--army-ink)}
+#army .army-auth-copy h3,
+#army .army-block > h3,
+#army .army-friends-heading h3{
+  position:relative;
+  margin:0 0 18px;
+  padding-left:16px;
+  color:var(--army-ink);
+  font-family:Nunito,"DM Sans",system-ui,sans-serif;
+  font-size:clamp(1.28rem,4vw,1.65rem);
+  font-weight:900;
+  line-height:1.18;
+  letter-spacing:-.02em;
+}
+#army .army-auth-copy h3::before,
+#army .army-block > h3::before,
+#army .army-friends-heading h3::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:.08em;
+  width:6px;
+  height:1.02em;
+  border-radius:999px;
+  background:linear-gradient(180deg,#8b5cf6,#6d28d9);
+}
+#army .army-global-ranking > h3{
+  padding-left:0;
+  margin-bottom:16px;
+  font-size:clamp(1.55rem,5vw,2.05rem);
+  letter-spacing:-.03em;
+}
+#army .army-global-ranking > h3::before{display:none}
+#army .army-auth-copy p,
+#army .army-block > p,
+#army .army-friends-heading p,
+#army .army-muted{
+  color:var(--army-muted);
+  font-weight:700;
+  line-height:1.5;
+}
+#army .btn,
+#army button.btn{
+  min-height:46px;
+  padding:11px 18px;
+  border:1px solid transparent!important;
+  border-radius:999px!important;
+  background:linear-gradient(135deg,#8b5cf6,#6d28d9)!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  box-shadow:0 10px 22px rgba(109,40,217,.24)!important;
+  font-family:Nunito,"DM Sans",system-ui,sans-serif;
+  font-size:.9rem;
+  font-weight:900;
+  letter-spacing:0;
+  text-shadow:none!important;
+}
+#army .btn.secondary{
+  border-color:var(--army-lav-line)!important;
+  background:var(--army-lav)!important;
+  color:var(--army-ink)!important;
+  -webkit-text-fill-color:var(--army-ink)!important;
+  box-shadow:none!important;
+}
+#army .btn:hover{filter:brightness(1.04)}
+#army .btn:focus-visible,
+#army button:focus-visible,
+#army input:focus-visible,
+#army select:focus-visible,
+#army .army-upload:focus-within{
+  outline:3px solid rgba(139,92,246,.42)!important;
+  outline-offset:2px;
+}
+#army input:not([type="radio"]):not([type="file"]),
+#army select{
+  min-height:50px;
+  padding:12px 15px;
+  border:1px solid var(--army-lav-line);
+  border-radius:16px;
+  background:var(--army-lav-soft);
+  color:var(--army-ink);
+  font-family:Nunito,"DM Sans",system-ui,sans-serif;
+  font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+}
+#army label{color:var(--army-ink-soft);font-weight:850}
+#army .army-message{color:#9d2c57;font-weight:800}
+
+/* Encabezado del perfil como tarjeta blanca continua. */
+#army .army-ig-profile{
+  margin:0;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.96);
+  border-bottom:0;
+  border-radius:24px 24px 0 0;
+  background:#fff;
+  box-shadow:var(--army-card-shadow);
+}
+#army .army-ig-cover{
+  height:clamp(138px,30vw,205px);
+  border-radius:0;
+  background:
+    radial-gradient(420px 190px at 88% 0%,rgba(255,255,255,.72),transparent 64%),
+    linear-gradient(125deg,#ddd0ff 0%,#b79bf7 52%,#7c3aed 100%);
+  box-shadow:none;
+}
+#army .army-ig-cover::after{
+  border-radius:0;
+  background:linear-gradient(180deg,transparent 48%,rgba(76,29,149,.20));
+}
+#army .army-ig-avatar-row{height:66px;padding-left:22px;background:#fff}
+#army .army-ig-avatar{
+  top:-57px;
+  left:22px;
+  width:112px;
+  height:112px;
+  border:6px solid #fff;
+  background:var(--army-lav);
+  color:var(--army-vivid-dark);
+  box-shadow:0 14px 30px rgba(91,42,168,.22);
+}
+#army .army-profile-head{
+  align-items:flex-start;
+  margin:0 0 18px;
+  padding:2px clamp(19px,3.6vw,28px) clamp(19px,3.6vw,26px);
+  border:1px solid rgba(255,255,255,.96);
+  border-top:0;
+  border-radius:0 0 24px 24px;
+  background:#fff;
+  box-shadow:var(--army-card-shadow);
+}
+#army .army-eyebrow{color:var(--army-vivid);letter-spacing:.14em}
+#army .army-profile-head h3{
+  margin:4px 0 5px;
+  color:var(--army-ink);
+  font-family:Nunito,"DM Sans",system-ui,sans-serif;
+  font-size:clamp(1.35rem,4vw,1.8rem);
+  font-weight:900;
+  letter-spacing:-.025em;
+}
+#army .army-profile-head p{color:var(--army-muted);font-weight:700}
+#army .army-profile-head .army-country-current{color:var(--army-ink-soft);font-weight:850}
+#army .army-profile-actions{
+  gap:8px;
+  padding:8px 2px 4px;
+}
+#army .army-profile-actions .btn{
+  min-height:40px!important;
+  padding:9px 15px!important;
+  border:1px solid var(--army-lav-line)!important;
+  background:var(--army-lav)!important;
+  color:var(--army-ink)!important;
+  -webkit-text-fill-color:var(--army-ink)!important;
+  box-shadow:none!important;
+  font-size:.8rem!important;
+}
+#army .army-profile-actions .btn.is-selected{
+  border-color:transparent!important;
+  background:linear-gradient(135deg,#8b5cf6,#6d28d9)!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  box-shadow:0 9px 20px rgba(109,40,217,.24)!important;
+}
+#army .army-edit-close{
+  width:40px;
+  height:40px;
+  border:1px solid var(--army-lav-line);
+  border-radius:50%;
+  background:var(--army-lav);
+  color:var(--army-ink);
+  font-size:1.35rem;
+  font-weight:900;
+  cursor:pointer;
+}
+#army .army-country-form{
+  max-width:none;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+#army .army-ig-photo-edit > div{
+  border:1px solid var(--army-lav-line);
+  border-radius:18px;
+  background:var(--army-lav-soft);
+}
+
+/* Friends e historial con la misma superficie suave. */
+#army .army-friends-heading,
+#army .army-history-panel .army-friends-heading{
+  padding-bottom:14px;
+  border-bottom:1px solid #eee8ff;
+}
+#army .army-friends-heading h3{margin-bottom:6px}
+#army .army-friends-heading p{margin:0 0 4px 16px}
+#army .army-friends-form{border-bottom:1px solid #eee8ff}
+#army .army-friends-list-head{color:var(--army-ink);font-size:.95rem;font-weight:900}
+#army #armyFriendsList > .army-friend-card{
+  border:1px solid var(--army-lav-line);
+  border-radius:22px;
+  background:linear-gradient(150deg,#fff,#f4efff);
+  box-shadow:0 16px 34px rgba(91,42,168,.15);
+  color:var(--army-ink);
+}
+#army .army-friend-card strong{color:var(--army-ink)}
+#army .army-friend-copy{
+  border:1px solid var(--army-lav-line);
+  border-radius:999px;
+  background:var(--army-lav);
+  color:var(--army-ink);
+  font-family:Nunito,"DM Sans",system-ui,sans-serif;
+  font-weight:900;
+}
+#army .army-friends-coverflow-arrow{
+  border:1px solid var(--army-lav-line);
+  border-radius:50%;
+  background:#fff;
+  color:var(--army-vivid-dark);
+  box-shadow:0 10px 24px rgba(91,42,168,.16);
+}
+#army .army-history-panel .army-history-section{padding-top:18px}
+#army .army-history-section h4{
+  margin:18px 0 10px;
+  color:var(--army-ink);
+  font-size:1.02rem;
+  font-weight:900;
+}
+#army .army-history{display:grid;gap:9px}
+#army .army-history-item{
+  padding:13px 15px;
+  border:1px solid #e9e1ff;
+  border-radius:16px;
+  background:var(--army-lav-soft);
+  color:var(--army-ink-soft);
+  font-size:.88rem;
+  font-weight:750;
+}
+#army .army-history-item strong{color:var(--army-vivid-dark)}
+#army .army-delete-certificate{
+  border:1px solid #e4d8ff;
+  border-radius:999px;
+  background:#fff;
+  color:#7c2d5d;
+  font-family:Nunito,"DM Sans",system-ui,sans-serif;
+  font-weight:900;
+  cursor:pointer;
+}
+#army .army-weekly-chart{
+  border:1px solid #e9e1ff;
+  border-radius:20px;
+  background:linear-gradient(180deg,#fbfaff,#f3eeff);
+}
+#army .army-chart-bar{
+  border-radius:999px 999px 6px 6px;
+  background:linear-gradient(180deg,#a78bfa,#6d28d9)!important;
+  box-shadow:0 7px 16px rgba(109,40,217,.22);
+}
+#army .army-chart-day strong,
+#army .army-chart-day small{color:var(--army-muted)}
+
+/* Ranking: píldoras, panel lavanda interior y mapa de puntos morados. */
+#army .army-global-ranking{margin-top:0}
+#army .army-ranking-filter{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+  margin:0 0 18px;
+}
+#army .army-ranking-filter button{
+  min-width:0;
+  min-height:54px;
+  padding:12px 10px;
+  border:0;
+  border-radius:999px;
+  background:var(--army-lav);
+  color:var(--army-ink);
+  box-shadow:none;
+  font-family:Nunito,"DM Sans",system-ui,sans-serif;
+  font-size:clamp(.88rem,3.4vw,1.05rem);
+  font-weight:900;
+  letter-spacing:-.01em;
+}
+#army .army-ranking-filter button.is-active{
+  border:0;
+  background:linear-gradient(135deg,#8b5cf6,#6d28d9);
+  color:#fff;
+  box-shadow:0 12px 26px rgba(109,40,217,.28);
+}
+#army #armyRankingCaption{
+  position:relative;
+  margin:0;
+  padding:20px 132px 8px 36px;
+  border:1px solid #e6dcff;
+  border-bottom:0;
+  border-radius:22px 22px 0 0;
+  background:linear-gradient(180deg,#f4efff,#efe8ff);
+  color:var(--army-muted);
+  font-size:.82rem;
+  font-weight:750;
+  line-height:1.35;
+}
+#army #armyRankingCaption::before{
+  content:"Ranking Global";
+  display:block;
+  margin:0 0 5px -18px;
+  padding-left:18px;
+  border-left:6px solid var(--army-vivid);
+  color:var(--army-ink);
+  font-size:clamp(1.28rem,4.4vw,1.65rem);
+  font-weight:900;
+  line-height:1.15;
+  letter-spacing:-.025em;
+}
+#army #armyRankingCaption::after{
+  content:"◎  Por país  ⌄";
+  position:absolute;
+  top:18px;
+  right:16px;
+  padding:9px 13px;
+  border-radius:999px;
+  background:#e4d9ff;
+  color:var(--army-ink);
+  font-size:.82rem;
+  font-weight:900;
+  line-height:1;
+  white-space:nowrap;
+}
+#army .army-world-map{
+  margin:0;
+  padding:8px clamp(8px,2.5vw,22px) 2px;
+  border:1px solid #e6dcff;
+  border-top:0;
+  border-bottom:0;
+  border-radius:0;
+  background:linear-gradient(180deg,#efe8ff,#f3eeff);
+  box-shadow:none;
+}
+#army .army-map-dots circle{fill:#7c3aed;opacity:.58}
+#army .army-map-halo{
+  fill:rgba(139,92,246,calc(.18 + var(--marker-glow)*.30));
+}
+#army .army-map-pin{
+  fill:#8b5cf6;
+  stroke:#fff;
+  stroke-width:2;
+  filter:drop-shadow(0 0 calc(4px + var(--marker-glow)*9px) rgba(124,58,237,.72));
+}
+#army .army-global-country-ranking{
+  margin:0;
+  padding:8px;
+  border:1px solid #e6dcff;
+  border-top:0;
+  border-radius:0 0 22px 22px;
+  background:linear-gradient(180deg,#f3eeff,#eee7ff);
+  box-shadow:none;
+}
+#army .army-global-country-ranking li{
+  gap:10px;
+  margin:0;
+  padding:13px 14px;
+  border:0;
+  border-radius:16px;
+  color:var(--army-ink);
+  font-size:clamp(.96rem,3.7vw,1.08rem);
+  font-weight:900;
+}
+#army .army-global-country-ranking li + li{margin-top:6px;background:rgba(255,255,255,.48)}
+#army .army-global-country-ranking li:first-child{
+  background:#e5dcff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75);
+}
+#army .army-global-country-ranking li:first-child::before{
+  content:"🏆";
+  flex:none;
+  font-size:1.35rem;
+  line-height:1;
+  filter:drop-shadow(0 4px 7px rgba(109,40,217,.22));
+}
+#army .army-global-country-name{
+  color:var(--army-ink);
+  font-weight:900;
+  letter-spacing:-.015em;
+}
+#army .army-country-bomb{margin-left:auto}
+#army .army-global-country-count{
+  flex:none;
+  padding-left:14px;
+  border-left:1px solid #cdbcf7;
+  color:var(--army-ink);
+  font-weight:900;
+  white-space:nowrap;
+}
+#army .army-global-country-count::before{
+  content:"👥 ";
+  font-size:.92em;
+}
+#army .army-global-country-ranking li.army-muted{
+  justify-content:center;
+  background:rgba(255,255,255,.52);
+  color:var(--army-muted);
+  font-size:.92rem;
+}
+#army .army-global-country-ranking li.army-muted::before{display:none}
+
+/* Certificados: opciones, subida y acordeón como la referencia. */
+#army .army-mnet-block{margin-top:18px}
+#army .army-mnet-categories{
+  grid-template-columns:1fr;
+  gap:11px;
+  margin:0 0 18px;
+}
+#army .army-mnet-categories legend{
+  margin:0 0 3px;
+  color:var(--army-ink);
+  font-size:1rem;
+  font-weight:900;
+}
+#army .army-mnet-categories label{
+  min-height:60px;
+  gap:15px;
+  padding:14px 18px;
+  border:1px solid #e1d5fb;
+  border-radius:18px;
+  background:linear-gradient(180deg,#f6f2ff,#f0eaff);
+  color:var(--army-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+  font-size:clamp(.94rem,3.7vw,1.06rem);
+  font-weight:900;
+  letter-spacing:.005em;
+}
+#army .army-mnet-categories label:hover{border-color:#c4b5fd;background:#efe8ff}
+#army .army-mnet-categories label:has(input:checked){
+  border-color:#8b5cf6;
+  background:#e7ddff;
+  color:var(--army-ink);
+  box-shadow:0 0 0 3px rgba(139,92,246,.16),0 10px 22px rgba(109,40,217,.12);
+}
+#army .army-mnet-categories label:has(input:checked) span{color:var(--army-ink)}
+#army .army-mnet-categories input{
+  width:27px;
+  height:27px;
+  margin:0;
+  border:2px solid #8b5cf6;
+  accent-color:#6d28d9;
+  cursor:pointer;
+}
+#army .army-upload{
+  display:grid;
+  grid-template-columns:72px minmax(0,1fr);
+  grid-template-areas:"icon title" "icon detail";
+  column-gap:18px;
+  row-gap:3px;
+  align-items:center;
+  min-height:104px;
+  padding:20px 22px;
+  border:2px dashed #a78bfa;
+  border-radius:20px;
+  background:linear-gradient(180deg,#fff,#faf7ff);
+  color:var(--army-ink);
+  box-shadow:inset 0 1px 0 #fff;
+}
+#army .army-upload:hover,
+#army .army-upload:focus-within{
+  border-color:#7c3aed;
+  background:#f5f0ff;
+}
+#army .army-upload > span{
+  grid-area:icon;
+  display:grid;
+  place-items:center;
+  width:72px;
+  height:72px;
+  border-right:1px solid #ddd0fb;
+  border-radius:0;
+  background:transparent;
+  color:var(--army-vivid-dark);
+  font-size:0;
+}
+#army .army-upload > span::before{
+  content:"☁";
+  font-size:3.15rem;
+  font-weight:400;
+  line-height:1;
+}
+#army .army-upload > span::after{
+  content:"↑";
+  margin-top:-31px;
+  font-size:1.15rem;
+  font-weight:900;
+  line-height:1;
+}
+#army .army-upload strong{
+  grid-area:title;
+  align-self:end;
+  color:var(--army-ink);
+  font-size:clamp(1rem,4vw,1.18rem);
+  font-weight:900;
+  line-height:1.25;
+}
+#army .army-upload small{
+  grid-area:detail;
+  align-self:start;
+  margin:0;
+  color:var(--army-muted);
+  font-size:.86rem;
+  font-weight:700;
+}
+#army .army-mnet-uploading{
+  border:1px solid var(--army-lav-line);
+  border-radius:18px;
+  background:var(--army-lav-soft);
+  color:var(--army-ink);
+  font-weight:900;
+}
+#army .army-mnet-confirm{
+  border:0;
+  border-radius:20px;
+  background:var(--army-lav-soft);
+  box-shadow:none;
+}
+#army .army-mnet-notice{background:rgba(52,16,111,.42);backdrop-filter:blur(5px)}
+#army .army-mnet-notice-box{
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:26px;
+  background:#fff;
+  box-shadow:0 28px 70px rgba(52,16,111,.30);
+}
+#army .army-mnet-notice-box p{color:var(--army-ink)}
+#army .army-mnet-own{margin-top:18px}
+#army .army-cert-accordion-toggle{
+  min-height:62px;
+  padding:14px 18px 14px 52px;
+  position:relative;
+  border:1px solid #e1d5fb;
+  border-radius:18px;
+  background:linear-gradient(180deg,#f1ebff,#e9e1ff);
+  color:var(--army-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+  font-family:Nunito,"DM Sans",system-ui,sans-serif;
+  font-size:clamp(.98rem,3.8vw,1.08rem);
+  font-weight:900;
+}
+#army .army-cert-accordion-toggle::before{
+  content:"☰";
+  position:absolute;
+  left:18px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--army-vivid-dark);
+  font-size:1.45rem;
+  font-weight:900;
+  line-height:1;
+}
+#army .army-cert-chevron{color:var(--army-vivid-dark);font-size:1.55rem}
+#army .army-cert-accordion-inner .army-history{padding-top:12px}
+
+@media(min-width:761px){
+  #army .army-mnet-categories{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #army .army-mnet-categories label{min-height:68px}
+  #army .army-profile-head{align-items:center}
+}
+@media(max-width:560px){
+  #army.arcade-screen{padding:14px!important;border-radius:26px!important}
+  #army .army-block,
+  #army .army-friends-panel,
+  #army .army-history-panel,
+  #army .army-edit-profile{padding:19px 16px;border-radius:24px}
+  #army .army-profile-head{padding:2px 16px 19px}
+  #army .army-ig-avatar{left:16px;width:104px;height:104px;top:-52px}
+  #army .army-ig-avatar-row{height:60px;padding-left:16px}
+  #army #armyRankingCaption{padding:18px 112px 7px 32px}
+  #army #armyRankingCaption::before{margin-left:-16px;padding-left:16px}
+  #army #armyRankingCaption::after{top:16px;right:12px;padding:8px 10px;font-size:.76rem}
+  #army .army-upload{grid-template-columns:58px minmax(0,1fr);column-gap:14px;padding:18px 16px}
+  #army .army-upload > span{width:58px;height:64px}
+  #army .army-upload > span::before{font-size:2.65rem}
+  #army .army-upload > span::after{margin-top:-27px}
+  #army .army-global-country-ranking li{padding:12px 11px;gap:8px}
+  #army .army-global-country-count{padding-left:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  #army .army-map-halo,
+  #army .army-country-bomb,
+  #army .army-cert-chevron,
+  #army .army-cert-accordion-panel{animation:none!important;transition:none!important}
+}
+html[data-motion="off"] #army .army-map-halo,
+html[data-motion="off"] #army .army-country-bomb{animation:none!important}
+html[data-motion="off"] #army .army-cert-chevron,
+html[data-motion="off"] #army .army-cert-accordion-panel{transition:none!important}
+body.dark-mode #army.arcade-screen{
+  background:
+    radial-gradient(560px 300px at 105% -5%,rgba(196,181,253,.52),transparent 68%),
+    radial-gradient(480px 340px at -12% 42%,rgba(221,214,254,.58),transparent 70%),
+    linear-gradient(155deg,#f4efff 0%,#e9e2ff 48%,#ded2ff 100%)!important;
+  color:var(--army-ink)!important;
+}
+</style>
+
 <script type="module" id="army-profile-loader">
 (() => {
   const profile = document.getElementById("army");
