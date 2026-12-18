@@ -539,29 +539,19 @@ async function loadHistory(){
  const memberBox=$("armyMemberVotes");memberBox.innerHTML="<strong>Recuento de votos por miembro</strong>";
  for(const item of memberTotals){const card=document.createElement("div");card.className="army-member-vote";const name=document.createElement("span");name.textContent=item.name;const total=document.createElement("b");total.textContent=item.total.toLocaleString("es-MX");card.append(name,total);memberBox.append(card);}
  const today=kstDate();
- $("armyHistory").innerHTML="";
- if(!(logs||[]).length)$("armyHistory").innerHTML='<p class="army-muted">Aún no hay certificados en tu historial.</p>';
- const makeHistoryRow=log=>{
+ const historyBox=$("armyHistory");historyBox.innerHTML="";
+ if(!(logs||[]).length){
+  historyBox.innerHTML='<p class="army-muted">Aún no hay certificados en tu historial.</p>';
+ }else{
+  const totalVotes=(logs||[]).reduce((n,x)=>n+Number(x.voted_hearts||0),0);
+  const dates=(logs||[]).map(x=>x.log_date).filter(Boolean).sort();
+  const firstDate=dates[0],lastDate=dates[dates.length-1];
+  const period=firstDate===lastDate?prettyKstDate(firstDate):prettyKstDate(firstDate)+" – "+prettyKstDate(lastDate);
   const row=document.createElement("div");row.className="army-history-item";
-  const left=document.createElement("span");left.textContent=prettyKstDate(log.log_date)+(log.voter_name?" · @"+log.voter_name:"")+" · "+(log.target_member||"BTS");
-  const right=document.createElement("strong");right.textContent=(log.voted_hearts||0).toLocaleString("es-MX")+" votos";
-  row.append(left,right);
-  if(log.log_date!==today){
-   const actions=document.createElement("div");actions.className="army-history-actions";
-   const remove=document.createElement("button");remove.type="button";remove.className="army-delete-certificate";remove.textContent="Eliminar certificado";remove.addEventListener("click",async()=>{
-    if(!window.confirm("¿Eliminar este certificado del historial? Esta acción no se puede deshacer y los totales se recalcularán sin este registro."))return;
-    remove.disabled=true;remove.textContent="Eliminando…";
-    try{
-     const {data:deleted,error}=await supabase.from("army_heart_daily_logs").delete().eq("id",log.id).eq("user_id",currentUser.id).select("id");
-     if(error)throw error;if(!deleted?.length)throw new Error("No se pudo eliminar el registro. Actualiza el historial e inténtalo de nuevo.");
-     await loadHistory();
-     try{await loadCountryMap();}catch(mapError){console.warn("No se pudo actualizar el ranking tras eliminar el certificado:",mapError);}
-    }catch(error){remove.disabled=false;remove.textContent="Eliminar certificado";window.alert(error.message||"No se pudo eliminar el certificado.");}
-   });actions.append(remove);row.append(actions);
-  }
-  return row;
- };
- for(const log of logs||[])$("armyHistory").append(makeHistoryRow(log));
+  const summary=document.createElement("span");
+  summary.textContent="Choeaedol · Votos totales: "+totalVotes.toLocaleString("es-MX")+" · Periodo: "+period;
+  row.append(summary);historyBox.append(row);
+ }
  const chart=$("armyWeeklyChart");chart.innerHTML="";
  const todayDate=new Date(today+"T12:00:00Z"), week=[];
  for(let i=6;i>=0;i--){const d=new Date(todayDate);d.setUTCDate(d.getUTCDate()-i);week.push(d.toISOString().slice(0,10));}
