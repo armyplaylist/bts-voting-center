@@ -1100,8 +1100,8 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
 
 
 <section class="panel army-panel arcade-screen" id="army" aria-labelledby="army-heading">
- <div class="section-head"><div><h2 id="army-heading">ARMY · TU PERFIL</h2><p>Registra tus certificados de Mnet Plus.</p></div></div>
- <div class="army-intro"><strong>Lleva tu registro de votación.</strong><span>Sube tus certificados de Mnet Plus.</span></div>
+ <div class="section-head"><div><h2 id="army-heading">ARMY · TU PERFIL</h2><p>Registra tus certificados de votación.</p></div></div>
+ <div class="army-intro"><strong>Lleva tu registro de votación.</strong><span>Sube tus certificados de Mnet Plus, coogoong y Whosfan.</span></div>
  <div class="army-auth" id="armyAuth">
   <div class="army-auth-copy"><h3>Entra a tu cuenta ARMY</h3><p>Usa un nombre de usuario y contraseña. No necesitas correo electrónico.</p></div>
   <form id="armyAuthForm" class="army-form">
@@ -1177,6 +1177,11 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
   </section>
   <section class="army-block army-mnet-block" id="armyCoogoongBlock" aria-labelledby="armyCoogoongTitle">
    <h3 id="armyCoogoongTitle">Certificados de coogoong</h3>
+   <fieldset class="army-mnet-categories">
+    <legend>Categoría del certificado</legend>
+    <label><input type="radio" name="armyCoogoongCategory" value="global_popular_artist"><span>GLOBAL POPULAR ARTIST</span></label>
+    <label><input type="radio" name="armyCoogoongCategory" value="hanteo_top_10"><span>HANTEO TOP 10</span></label>
+   </fieldset>
    <label class="army-upload" for="armyCoogoongCertificate"><span>＋</span><strong>Seleccionar certificado de coogoong</strong><small>JPG, PNG o WEBP · No se almacena</small><input id="armyCoogoongCertificate" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Subir certificado de coogoong"></label>
    <p class="army-mnet-uploading" id="armyCoogoongUploading" role="status" aria-live="polite" hidden>Subiendo certificado…</p>
    <div class="army-block army-mnet-confirm" id="armyCoogoongConfirmBlock" hidden>
@@ -1193,6 +1198,32 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
    <div class="army-mnet-own army-cert-accordion">
     <h4><button type="button" class="army-cert-accordion-toggle" aria-expanded="false" aria-controls="armyCoogoongHistoryPanel"><span>Mis certificados de coogoong <span id="armyCoogoongHistoryCount">(0)</span></span><span class="army-cert-chevron" aria-hidden="true">⌄</span></button></h4>
     <div id="armyCoogoongHistoryPanel" class="army-cert-accordion-panel" aria-hidden="true"><div class="army-cert-accordion-inner"><div id="armyCoogoongHistory" class="army-history"><p class="army-muted">Aún no has registrado certificados de coogoong.</p></div></div></div>
+   </div>
+  </section>
+  <section class="army-block army-mnet-block" id="armyWhosfanBlock" aria-labelledby="armyWhosfanTitle">
+   <h3 id="armyWhosfanTitle">Certificados de Whosfan</h3>
+   <fieldset class="army-mnet-categories">
+    <legend>Categoría del certificado</legend>
+    <label><input type="radio" name="armyWhosfanCategory" value="global_popular_artist"><span>GLOBAL POPULAR ARTIST</span></label>
+    <label><input type="radio" name="armyWhosfanCategory" value="hanteo_top_10"><span>HANTEO TOP 10</span></label>
+    <label><input type="radio" name="armyWhosfanCategory" value="forbes_korea_best_kpop_artist"><span>Forbes Korea Best K-POP Artist</span></label>
+   </fieldset>
+   <label class="army-upload" for="armyWhosfanCertificate"><span>＋</span><strong>Seleccionar certificado de Whosfan</strong><small>JPG, PNG o WEBP · No se almacena</small><input id="armyWhosfanCertificate" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Subir certificado de Whosfan"></label>
+   <p class="army-mnet-uploading" id="armyWhosfanUploading" role="status" aria-live="polite" hidden>Subiendo certificado…</p>
+   <div class="army-block army-mnet-confirm" id="armyWhosfanConfirmBlock" hidden>
+    <form id="armyWhosfanForm">
+     <button class="btn" type="submit" id="armyWhosfanSubmit">Confirmar registro</button>
+    </form>
+   </div>
+   <div class="army-mnet-notice" id="armyWhosfanNotice" hidden>
+    <div class="army-mnet-notice-box" role="dialog" aria-modal="true" aria-labelledby="armyWhosfanNoticeText">
+     <p id="armyWhosfanNoticeText">Gracias por votar</p>
+     <button type="button" class="btn" id="armyWhosfanNoticeClose">Cerrar</button>
+    </div>
+   </div>
+   <div class="army-mnet-own army-cert-accordion">
+    <h4><button type="button" class="army-cert-accordion-toggle" aria-expanded="false" aria-controls="armyWhosfanHistoryPanel"><span>Mis certificados de Whosfan <span id="armyWhosfanHistoryCount">(0)</span></span><span class="army-cert-chevron" aria-hidden="true">⌄</span></button></h4>
+    <div id="armyWhosfanHistoryPanel" class="army-cert-accordion-panel" aria-hidden="true"><div class="army-cert-accordion-inner"><div id="armyWhosfanHistory" class="army-history"><p class="army-muted">Aún no has registrado certificados de Whosfan.</p></div></div></div>
    </div>
   </section>
    </div>

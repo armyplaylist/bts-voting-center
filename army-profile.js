@@ -4,7 +4,7 @@ const SUPABASE_KEY = "sb_publishable_YcuXmeEyELRoHV8AFdwi2A_AYfDDPKC";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
 const authBox=$("armyAuth"), dashboard=$("armyDashboard"), authForm=$("armyAuthForm");
-let currentUser=null, currentUsername="", tesseractWorker=null, certificateOcrRunActive=false, approvedMnetCertificate=null, mnetStorageReady=true, approvedCoogoongCertificate=null;
+let currentUser=null, currentUsername="", tesseractWorker=null, certificateOcrRunActive=false, approvedMnetCertificate=null, mnetStorageReady=true, approvedCoogoongCertificate=null, approvedWhosfanCertificate=null;
 const armyCountries=[["AF","Afganistán"],["AL","Albania"],["DZ","Argelia"],["AD","Andorra"],["AO","Angola"],["AG","Antigua y Barbuda"],["AR","Argentina"],["AM","Armenia"],["AU","Australia"],["AT","Austria"],["AZ","Azerbaiyán"],["BS","Bahamas"],["BH","Baréin"],["BD","Bangladés"],["BB","Barbados"],["BY","Bielorrusia"],["BE","Bélgica"],["BZ","Belice"],["BJ","Benín"],["BT","Bután"],["BO","Bolivia"],["BA","Bosnia y Herzegovina"],["BW","Botsuana"],["BR","Brasil"],["BN","Brunéi"],["BG","Bulgaria"],["BF","Burkina Faso"],["BI","Burundi"],["CV","Cabo Verde"],["KH","Camboya"],["CM","Camerún"],["CA","Canadá"],["CF","República Centroafricana"],["TD","Chad"],["CL","Chile"],["CN","China"],["CO","Colombia"],["KM","Comoras"],["CG","Congo"],["CD","República Democrática del Congo"],["CR","Costa Rica"],["CI","Costa de Marfil"],["HR","Croacia"],["CU","Cuba"],["CY","Chipre"],["CZ","Chequia"],["DK","Dinamarca"],["DJ","Yibuti"],["DM","Dominica"],["DO","República Dominicana"],["EC","Ecuador"],["EG","Egipto"],["SV","El Salvador"],["GQ","Guinea Ecuatorial"],["ER","Eritrea"],["EE","Estonia"],["SZ","Esuatini"],["ET","Etiopía"],["FJ","Fiyi"],["FI","Finlandia"],["FR","Francia"],["GA","Gabón"],["GM","Gambia"],["GE","Georgia"],["DE","Alemania"],["GH","Ghana"],["GR","Grecia"],["GD","Granada"],["GT","Guatemala"],["GN","Guinea"],["GW","Guinea-Bisáu"],["GY","Guyana"],["HT","Haití"],["HN","Honduras"],["HU","Hungría"],["IS","Islandia"],["IN","India"],["ID","Indonesia"],["IR","Irán"],["IQ","Irak"],["IE","Irlanda"],["IL","Israel"],["IT","Italia"],["JM","Jamaica"],["JP","Japón"],["JO","Jordania"],["KZ","Kazajistán"],["KE","Kenia"],["KI","Kiribati"],["KP","Corea del Norte"],["KR","Corea del Sur"],["KW","Kuwait"],["KG","Kirguistán"],["LA","Laos"],["LV","Letonia"],["LB","Líbano"],["LS","Lesoto"],["LR","Liberia"],["LY","Libia"],["LI","Liechtenstein"],["LT","Lituania"],["LU","Luxemburgo"],["MG","Madagascar"],["MW","Malaui"],["MY","Malasia"],["MV","Maldivas"],["ML","Malí"],["MT","Malta"],["MH","Islas Marshall"],["MR","Mauritania"],["MU","Mauricio"],["MX","México"],["FM","Micronesia"],["MD","Moldavia"],["MC","Mónaco"],["MN","Mongolia"],["ME","Montenegro"],["MA","Marruecos"],["MZ","Mozambique"],["MM","Myanmar"],["NA","Namibia"],["NR","Nauru"],["NP","Nepal"],["NL","Países Bajos"],["NZ","Nueva Zelanda"],["NI","Nicaragua"],["NE","Níger"],["NG","Nigeria"],["MK","Macedonia del Norte"],["NO","Noruega"],["OM","Omán"],["PK","Pakistán"],["PW","Palaos"],["PA","Panamá"],["PG","Papúa Nueva Guinea"],["PY","Paraguay"],["PE","Perú"],["PH","Filipinas"],["PL","Polonia"],["PT","Portugal"],["QA","Catar"],["RO","Rumanía"],["RU","Rusia"],["RW","Ruanda"],["KN","San Cristóbal y Nieves"],["LC","Santa Lucía"],["VC","San Vicente y las Granadinas"],["WS","Samoa"],["SM","San Marino"],["ST","Santo Tomé y Príncipe"],["SA","Arabia Saudita"],["SN","Senegal"],["RS","Serbia"],["SC","Seychelles"],["SL","Sierra Leona"],["SG","Singapur"],["SK","Eslovaquia"],["SI","Eslovenia"],["SB","Islas Salomón"],["SO","Somalia"],["ZA","Sudáfrica"],["SS","Sudán del Sur"],["ES","España"],["LK","Sri Lanka"],["SD","Sudán"],["SR","Surinam"],["SE","Suecia"],["CH","Suiza"],["SY","Siria"],["TW","Taiwán"],["TJ","Tayikistán"],["TZ","Tanzania"],["TH","Tailandia"],["TL","Timor Oriental"],["TG","Togo"],["TO","Tonga"],["TT","Trinidad y Tobago"],["TN","Túnez"],["TR","Turquía"],["TM","Turkmenistán"],["TV","Tuvalu"],["UG","Uganda"],["UA","Ucrania"],["AE","Emiratos Árabes Unidos"],["GB","Reino Unido"],["US","Estados Unidos"],["UY","Uruguay"],["UZ","Uzbekistán"],["VU","Vanuatu"],["VA","Ciudad del Vaticano"],["VE","Venezuela"],["VN","Vietnam"],["YE","Yemen"],["ZM","Zambia"],["ZW","Zimbabue"],["XK","Kosovo"]];
 const usernameEmail = (name) => "army_"+name.trim().toLowerCase()+"@accounts.invalid";
 function kstDate(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=type=>parts.find(x=>x.type===type)?.value||"";return part("year")+"-"+part("month")+"-"+part("day");}
@@ -18,6 +18,13 @@ const MNET_CATEGORIES=[
  {id:"forbes_korea_best_kpop_artist",label:"Forbes Korea Best K-POP Artist"}
 ];
 const mnetCategoryLabel=id=>MNET_CATEGORIES.find(category=>category.id===id)?.label||id||"Mnet Plus";
+const COOGOONG_CATEGORIES=[
+ {id:"global_popular_artist",label:"GLOBAL POPULAR ARTIST"},
+ {id:"hanteo_top_10",label:"HANTEO TOP 10"}
+];
+const coogoongCategoryLabel=id=>COOGOONG_CATEGORIES.find(category=>category.id===id)?.label||"";
+const WHOSFAN_CATEGORIES=MNET_CATEGORIES;
+const whosfanCategoryLabel=id=>WHOSFAN_CATEGORIES.find(category=>category.id===id)?.label||id||"Whosfan";
 const isMnetStorageMissing=error=>{
  const text=[error?.code,error?.message,error?.details,error?.hint].join(" ").toLowerCase();
  return error?.code==="42P01"||error?.code==="PGRST202"||error?.code==="PGRST205"||text.includes("army_mnet_plus_certificates")||text.includes("get_mnet_plus_")||text.includes("schema cache");
@@ -25,6 +32,14 @@ const isMnetStorageMissing=error=>{
 const isCoogoongStorageMissing=error=>{
  const text=[error?.code,error?.message,error?.details,error?.hint].join(" ").toLowerCase();
  return error?.code==="42P01"||error?.code==="PGRST202"||error?.code==="PGRST205"||text.includes("army_coogoong_certificates")||text.includes("get_coogoong_")||text.includes("schema cache");
+};
+const isCoogoongCategoryMissing=error=>{
+ const text=[error?.code,error?.message,error?.details,error?.hint].join(" ").toLowerCase();
+ return text.includes("category")&&(text.includes("does not exist")||text.includes("could not find")||error?.code==="42703"||error?.code==="PGRST204");
+};
+const isWhosfanStorageMissing=error=>{
+ const text=[error?.code,error?.message,error?.details,error?.hint].join(" ").toLowerCase();
+ return error?.code==="42P01"||error?.code==="PGRST202"||error?.code==="PGRST205"||text.includes("army_whosfan_certificates")||text.includes("get_whosfan_")||text.includes("schema cache");
 };
 const stopCertificateOcrWorker=worker=>{
  if(tesseractWorker===worker)tesseractWorker=null;
@@ -292,7 +307,8 @@ function renderCoogoongHistory(rows,unavailable=false){
   const item=document.createElement("div");item.className="army-history-item";
   const left=document.createElement("span");
   const votes=Number(row.votes||0);
-  left.textContent=prettyKstDate(row.log_date)+" · "+votes.toLocaleString("es-MX")+(votes===1?" voto":" votos");
+  const categoryLabel=coogoongCategoryLabel(row.category);
+  left.textContent=(categoryLabel?categoryLabel+" · ":"")+prettyKstDate(row.log_date)+" · "+votes.toLocaleString("es-MX")+(votes===1?" voto":" votos");
   const right=document.createElement("strong");right.textContent=row.country_code?armyFlag(row.country_code):"";
   item.append(left,right);
   const actions=document.createElement("div");actions.className="army-history-actions";
@@ -315,11 +331,17 @@ function renderCoogoongHistory(rows,unavailable=false){
 }
 async function loadCoogoong(){
  if(!currentUser)return;
- const [rankingResult,historyResult]=await Promise.allSettled([
+ const [rankingResult,initialHistoryResult]=await Promise.allSettled([
   supabase.rpc("get_coogoong_country_ranking"),
-  supabase.from("army_coogoong_certificates").select("id,nickname,votes,country_code,log_date,participation_at,submitted_at").eq("user_id",currentUser.id).order("submitted_at",{ascending:false}).limit(100)
+  supabase.from("army_coogoong_certificates").select("id,category,nickname,votes,country_code,log_date,participation_at,submitted_at").eq("user_id",currentUser.id).order("submitted_at",{ascending:false}).limit(100)
  ]);
  const resultError=result=>result.status==="rejected"?result.reason:(result.value?.error||null);
+ let historyResult=initialHistoryResult;
+ if(isCoogoongCategoryMissing(resultError(historyResult))){
+  historyResult=await Promise.allSettled([
+   supabase.from("army_coogoong_certificates").select("id,nickname,votes,country_code,log_date,participation_at,submitted_at").eq("user_id",currentUser.id).order("submitted_at",{ascending:false}).limit(100)
+  ]).then(results=>results[0]);
+ }
  const rankingError=resultError(rankingResult),historyError=resultError(historyResult);
  const errors=[rankingError,historyError].filter(Boolean);
  if(errors.some(error=>!isCoogoongStorageMissing(error)))console.warn("No se pudo cargar todo coogoong:",errors);
@@ -327,6 +349,52 @@ async function loadCoogoong(){
  armyRankingState.coogoong={rows:coogoongRankingRows,unavailable:isCoogoongStorageMissing(rankingError)};
  renderArmyGlobalRanking();
  renderCoogoongHistory(historyResult.status==="fulfilled"&&!historyResult.value.error?historyResult.value.data||[]:[],isCoogoongStorageMissing(historyError));
+}
+function renderWhosfanHistory(rows,unavailable=false){
+ const count=$("armyWhosfanHistoryCount");if(count)count.textContent="("+(rows?.length||0)+")";
+ const list=$("armyWhosfanHistory");if(!list)return;
+ list.innerHTML="";
+ if(!rows?.length){
+  list.innerHTML='<p class="army-muted">'+(unavailable?"El registro de Whosfan aún no está activado en la base de datos.":"Aún no has registrado certificados de Whosfan.")+"</p>";
+  return;
+ }
+ for(const row of rows){
+  const item=document.createElement("div");item.className="army-history-item";
+  const left=document.createElement("span");
+  left.textContent=whosfanCategoryLabel(row.category)+" · "+prettyKstDate(row.log_date);
+  const right=document.createElement("strong");right.textContent=row.country_code?armyFlag(row.country_code):"";
+  item.append(left,right);
+  const actions=document.createElement("div");actions.className="army-history-actions";
+  const remove=document.createElement("button");remove.type="button";remove.className="army-delete-certificate";remove.textContent="Eliminar certificado";
+  remove.addEventListener("click",async()=>{
+   if(!window.confirm("¿Eliminar este certificado de Whosfan? El ranking global por país se recalculará sin este registro."))return;
+   remove.disabled=true;remove.textContent="Eliminando…";
+   try{
+    const {data:deleted,error}=await supabase.from("army_whosfan_certificates").delete().eq("id",row.id).eq("user_id",currentUser.id).select("id");
+    if(error)throw error;
+    if(!deleted?.length)throw new Error("No se pudo eliminar el registro. Actualiza la página e inténtalo de nuevo.");
+    await loadWhosfan();
+   }catch(error){
+    remove.disabled=false;remove.textContent="Eliminar certificado";
+    window.alert(isWhosfanStorageMissing(error)?"El registro de Whosfan aún no está activado en la base de datos.":(error.message||"No se pudo eliminar el certificado."));
+   }
+  });
+  actions.append(remove);item.append(actions);list.append(item);
+ }
+}
+async function loadWhosfan(){
+ if(!currentUser)return;
+ const [rankingResult,historyResult]=await Promise.allSettled([
+  supabase.rpc("get_whosfan_country_ranking"),
+  supabase.from("army_whosfan_certificates").select("id,category,nickname,votes,country_code,log_date,voted_at,submitted_at").eq("user_id",currentUser.id).order("submitted_at",{ascending:false}).limit(100)
+ ]);
+ const resultError=result=>result.status==="rejected"?result.reason:(result.value?.error||null);
+ const rankingError=resultError(rankingResult),historyError=resultError(historyResult);
+ const errors=[rankingError,historyError].filter(Boolean);
+ if(errors.some(error=>!isWhosfanStorageMissing(error)))console.warn("No se pudo cargar todo Whosfan:",errors);
+ armyRankingState.whosfan={rows:rankingResult.status==="fulfilled"&&!rankingResult.value.error?rankingResult.value.data||[]:[],unavailable:isWhosfanStorageMissing(rankingError)};
+ renderArmyGlobalRanking();
+ renderWhosfanHistory(historyResult.status==="fulfilled"&&!historyResult.value.error?historyResult.value.data||[]:[],isWhosfanStorageMissing(historyError));
 }
 $("armyEditProfileToggle").addEventListener("click",()=>{
  const form=$("armyEditProfileForm"),open=form.hidden;
@@ -593,6 +661,7 @@ async function loadProfile(){
  }
  try{await loadMnetPlus();}catch(mnetError){console.warn("No se pudo cargar Mnet Plus:",mnetError);}
  try{await loadCoogoong();}catch(coogoongError){console.warn("No se pudo cargar coogoong:",coogoongError);}
+ try{await loadWhosfan();}catch(whosfanError){console.warn("No se pudo cargar Whosfan:",whosfanError);}
 }
 async function loadHistory(){
  const [{data:profile,error:pErr},{data:logs,error:lErr}] = await Promise.all([
@@ -633,11 +702,12 @@ window.__btsRegisterSecondTick?.(()=>{
  const currentDate=kstDate();
  if(currentDate===lastArmyKstDate)return;
  lastArmyKstDate=currentDate;
- approvedMnetCertificate=null;approvedCoogoongCertificate=null;
+ approvedMnetCertificate=null;approvedCoogoongCertificate=null;approvedWhosfanCertificate=null;
  $("armyWeeklyChart").innerHTML="";if($("armyMnetDailyBlock"))$("armyMnetDailyBlock").hidden=true;if($("armyMnetCertificate"))$("armyMnetCertificate").value="";
  if($("armyCoogoongConfirmBlock"))$("armyCoogoongConfirmBlock").hidden=true;if($("armyCoogoongCertificate"))$("armyCoogoongCertificate").value="";
+ if($("armyWhosfanConfirmBlock"))$("armyWhosfanConfirmBlock").hidden=true;if($("armyWhosfanCertificate"))$("armyWhosfanCertificate").value="";
  if(currentUser){
-  Promise.allSettled([loadHistory(),loadMnetPlus(),loadCoogoong()]).then(results=>results.forEach(result=>{if(result.status==="rejected")console.warn("No se pudo actualizar el resumen diario KST:",result.reason);}));
+  Promise.allSettled([loadHistory(),loadMnetPlus(),loadCoogoong(),loadWhosfan()]).then(results=>results.forEach(result=>{if(result.status==="rejected")console.warn("No se pudo actualizar el resumen diario KST:",result.reason);}));
  }
 });
 async function showSession(session){
@@ -679,7 +749,7 @@ $("armySignupButton").addEventListener("click",async()=>{
  }catch(e){message("armyAuthMessage",e.message||"No pudimos crear la cuenta.");}
  finally{setAuthMode(false);}
 });
-$("armyLogoutButton").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;currentUsername="";approvedMnetCertificate=null;approvedCoogoongCertificate=null;if($("armyMnetDailyBlock"))$("armyMnetDailyBlock").hidden=true;if($("armyCoogoongConfirmBlock"))$("armyCoogoongConfirmBlock").hidden=true;dashboard.hidden=true;authBox.hidden=false;message("armyAuthMessage","Has cerrado sesión.");});
+$("armyLogoutButton").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;currentUsername="";approvedMnetCertificate=null;approvedCoogoongCertificate=null;approvedWhosfanCertificate=null;if($("armyMnetDailyBlock"))$("armyMnetDailyBlock").hidden=true;if($("armyCoogoongConfirmBlock"))$("armyCoogoongConfirmBlock").hidden=true;if($("armyWhosfanConfirmBlock"))$("armyWhosfanConfirmBlock").hidden=true;dashboard.hidden=true;authBox.hidden=false;message("armyAuthMessage","Has cerrado sesión.");});
 async function getArmyCountry(appLabel="Mnet Plus"){
  if(!currentUser)throw new Error("Inicia sesión para registrar tu certificado de "+appLabel+".");
  const {data:profile,error}=await supabase.from("army_profiles").select("country_code").eq("user_id",currentUser.id).maybeSingle();
@@ -908,6 +978,12 @@ const hideCoogoongNotice=()=>{const notice=$("armyCoogoongNotice");if(notice)not
 $("armyCoogoongNoticeClose")?.addEventListener("click",hideCoogoongNotice);
 $("armyCoogoongNotice")?.addEventListener("click",event=>{if(event.target===event.currentTarget)hideCoogoongNotice();});
 const setCoogoongUploading=uploading=>{const el=$("armyCoogoongUploading");if(el)el.hidden=!uploading;};
+document.querySelectorAll('input[name="armyCoogoongCategory"]').forEach(input=>{
+ input.addEventListener("change",()=>{
+  if(!approvedCoogoongCertificate||!input.checked)return;
+  approvedCoogoongCertificate.category=input.value;
+ });
+});
 async function readCoogoongRegion(canvas,x0Ratio,y0Ratio,x1Ratio,y1Ratio,targetWidth,mode="contrast"){
  const x0=Math.max(0,Math.floor(canvas.width*x0Ratio)),y0=Math.max(0,Math.floor(canvas.height*y0Ratio));
  const x1=Math.min(canvas.width,Math.ceil(canvas.width*x1Ratio)),y1=Math.min(canvas.height,Math.ceil(canvas.height*y1Ratio));
@@ -953,6 +1029,8 @@ $("armyCoogoongCertificate")?.addEventListener("change",async(event)=>{
  approvedCoogoongCertificate=null;$("armyCoogoongConfirmBlock").hidden=true;
  const clear=()=>{input.value="";};
  if(certificateOcrRunActive){showCoogoongNotice("Espera a que termine la subida anterior.");clear();return;}
+ const category=document.querySelector('input[name="armyCoogoongCategory"]:checked')?.value||"";
+ if(!category){showCoogoongNotice("Elige la categoría de tu certificado.");clear();return;}
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showCoogoongNotice("Usa una imagen JPG, PNG o WEBP.");clear();return;}
  let countryCode="";
  try{
@@ -1000,6 +1078,7 @@ $("armyCoogoongCertificate")?.addEventListener("change",async(event)=>{
   bitmap.close?.();
   if(!isCompleteCoogoongRead(parsed))throw new Error("No pudimos procesar tu certificado. Sube la imagen completa y nítida.");
   approvedCoogoongCertificate={
+   category,
    nickname:parsed.nickname,
    votes:parsed.votes,
    participationAt:parsed.participationAt,
@@ -1025,6 +1104,7 @@ $("armyCoogoongForm")?.addEventListener("submit",async(event)=>{
   if(!countryCode)throw new Error("Selecciona tu país en Editar perfil para registrar tu certificado.");
   const {error}=await supabase.from("army_coogoong_certificates").insert({
    user_id:currentUser.id,
+   category:approved.category,
    nickname:approved.nickname,
    votes:approved.votes,
    participation_at:approved.participationAt,
@@ -1034,7 +1114,7 @@ $("armyCoogoongForm")?.addEventListener("submit",async(event)=>{
   });
   if(error){
    if(error.code==="23505")throw new Error("Este certificado ya fue registrado.");
-   if(isCoogoongStorageMissing(error))throw new Error("El registro aún no está activado.");
+   if(isCoogoongStorageMissing(error)||isCoogoongCategoryMissing(error))throw new Error("El registro aún no está activado.");
    throw error;
   }
   approvedCoogoongCertificate=null;
@@ -1045,6 +1125,207 @@ $("armyCoogoongForm")?.addEventListener("submit",async(event)=>{
   showCoogoongNotice(error.message||"No pudimos guardar tu registro.");
  }finally{
   $("armyCoogoongSubmit").disabled=false;setCoogoongUploading(false);
+ }
+});
+
+// whosfan-parse-start
+function parseWhosfanCertificateText(text){
+ const source=String(text||"");
+ const normalized=source.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const upper=normalized.toUpperCase();
+ const spacedUpper=upper.replace(/[^A-Z0-9]+/g," ").replace(/\s+/g," ").trim();
+ const compact=upper.toLowerCase().replace(/0/g,"o").replace(/[^a-z]/g,"");
+ const hasWhosfan=/WHOSFAN\s*2[.,]0/.test(upper)||compact.includes("whosfan");
+ const hasBts=/\bBTS\b/.test(upper)||spacedUpper.split(" ").includes("BTS");
+ const hasMisVotos=/MIS\s+VOTOS?\b/.test(upper);
+ const hasVotasteLabel=/VOTASTE\s+EL\b/.test(upper);
+ const hasNombreLabel=/\bNOMBRE\b/.test(upper);
+ const hasEmitidoLabel=/EMITIDO\s+EL\b/.test(upper);
+ let category=null;
+ if(spacedUpper.includes("FORBES KOREA")||spacedUpper.includes("BEST K POP ARTIST"))category="forbes_korea_best_kpop_artist";
+ else if(spacedUpper.includes("GLOBAL POPULAR ARTIST"))category="global_popular_artist";
+ else if(/HANTEO TOP 1[0O]\b/.test(spacedUpper))category="hanteo_top_10";
+ const votesMatch=normalized.match(/([\d][\d.,]{0,9})\s*v[o0]t[o0]s?\b/i);
+ const votesValue=votesMatch?parseInt(votesMatch[1].replace(/[.,]/g,""),10):null;
+ const dateTimeMatch=normalized.match(/\b(\d{2}|\d{4})\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*(\d{1,2})[ \t]+(\d{1,2})\s*[:;.]\s*(\d{2})(?:\s*[:;.]\s*(\d{2}))?(?:[ \t]+([A-Za-z0-9][A-Za-z0-9._-]{1,59}))?/);
+ let votedAt=null,logDate=null,nickname="";
+ if(dateTimeMatch){
+  const rawYear=+dateTimeMatch[1],year=rawYear<100?2000+rawYear:rawYear;
+  const month=+dateTimeMatch[2],day=+dateTimeMatch[3],hour=+dateTimeMatch[4],minute=+dateTimeMatch[5],second=+(dateTimeMatch[6]||"00");
+  if(year>=2024&&year<=2030&&month>=1&&month<=12&&day>=1&&day<=31&&hour<=23&&minute<=59&&second<=59){
+   const localDate=new Date(year,month-1,day,hour,minute,second);
+   if(localDate.getFullYear()===year&&localDate.getMonth()===month-1&&localDate.getDate()===day&&localDate.getTime()<=Date.now()+36*60*60*1000){
+    const pad=value=>String(value).padStart(2,"0");
+    logDate=year+"-"+pad(month)+"-"+pad(day);
+    votedAt=localDate.toISOString();
+   }
+  }
+  nickname=dateTimeMatch[7]||"";
+ }
+ if(!nickname){
+  const nicknameMatch=normalized.match(/\bnombre\s*[:\-]?[ \t]*\r?\n[ \t]*([A-Za-z0-9][A-Za-z0-9._-]{1,59})\b/i)
+   ||normalized.match(/\bnombre\s*[:\-][ \t]*([A-Za-z0-9][A-Za-z0-9._-]{1,59})\b/i);
+  if(nicknameMatch)nickname=nicknameMatch[1];
+ }
+ if(!nickname){
+  const lines=normalized.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const labelIndex=lines.findIndex(line=>/^nombre$/i.test(line));
+  if(labelIndex>=0&&lines[labelIndex+1])nickname=lines[labelIndex+1].split(/\s+/)[0];
+ }
+ nickname=String(nickname||"").replace(/[^A-Za-z0-9._-]/g,"").slice(0,60);
+ if(["bts","este","emitido","mis","nombre","votaste","votos"].includes(nickname.toLowerCase()))nickname="";
+ const issuedMatch=normalized.match(/emitido\s+el\s*:?\s*(\d{4})\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*(\d{1,2})/i);
+ let issuedDate=null;
+ if(issuedMatch){
+  const year=+issuedMatch[1],month=+issuedMatch[2],day=+issuedMatch[3];
+  if(year>=2024&&year<=2030&&month>=1&&month<=12&&day>=1&&day<=31){
+   const pad=value=>String(value).padStart(2,"0");
+   issuedDate=year+"-"+pad(month)+"-"+pad(day);
+  }
+ }
+ return {
+  hasWhosfan,hasBts,hasMisVotos,hasVotasteLabel,hasNombreLabel,hasEmitidoLabel,category,
+  votes:(votesValue&&votesValue>=1&&votesValue<=1000000)?votesValue:null,
+  nickname:(nickname.replace(/[^A-Za-z0-9]/g,"").length>=2)?nickname:"",
+  votedAt,logDate,issuedDate
+ };
+}
+function mergeWhosfanReads(reads){
+ const merged={hasWhosfan:false,hasBts:false,hasMisVotos:false,hasVotasteLabel:false,hasNombreLabel:false,hasEmitidoLabel:false,category:null,votes:null,nickname:"",votedAt:null,logDate:null,issuedDate:null};
+ for(const read of reads){
+  merged.hasWhosfan=merged.hasWhosfan||read.hasWhosfan;
+  merged.hasBts=merged.hasBts||read.hasBts;
+  merged.hasMisVotos=merged.hasMisVotos||read.hasMisVotos;
+  merged.hasVotasteLabel=merged.hasVotasteLabel||read.hasVotasteLabel;
+  merged.hasNombreLabel=merged.hasNombreLabel||read.hasNombreLabel;
+  merged.hasEmitidoLabel=merged.hasEmitidoLabel||read.hasEmitidoLabel;
+  if(!merged.category&&read.category)merged.category=read.category;
+  if(!merged.votes&&read.votes)merged.votes=read.votes;
+  if(!merged.nickname&&read.nickname)merged.nickname=read.nickname;
+  if(!merged.votedAt&&read.votedAt){merged.votedAt=read.votedAt;merged.logDate=read.logDate;}
+  if(!merged.issuedDate&&read.issuedDate)merged.issuedDate=read.issuedDate;
+ }
+ return merged;
+}
+const isCompleteWhosfanRead=read=>Boolean((read.hasWhosfan||(read.hasVotasteLabel&&read.hasNombreLabel&&read.hasEmitidoLabel))&&read.hasBts&&read.votes&&read.nickname&&read.votedAt&&read.issuedDate);
+// whosfan-parse-end
+
+const showWhosfanNotice=text=>{const notice=$("armyWhosfanNotice");if(!notice)return;$("armyWhosfanNoticeText").textContent=text;notice.hidden=false;$("armyWhosfanNoticeClose")?.focus();};
+const hideWhosfanNotice=()=>{const notice=$("armyWhosfanNotice");if(notice)notice.hidden=true;};
+$("armyWhosfanNoticeClose")?.addEventListener("click",hideWhosfanNotice);
+$("armyWhosfanNotice")?.addEventListener("click",event=>{if(event.target===event.currentTarget)hideWhosfanNotice();});
+const setWhosfanUploading=uploading=>{const el=$("armyWhosfanUploading");if(el)el.hidden=!uploading;};
+document.querySelectorAll('input[name="armyWhosfanCategory"]').forEach(input=>{
+ input.addEventListener("change",()=>{
+  if(!approvedWhosfanCertificate||!input.checked)return;
+  approvedWhosfanCertificate.category=input.value;
+ });
+});
+$("armyWhosfanCertificate")?.addEventListener("change",async(event)=>{
+ const input=event.target,file=input.files?.[0];if(!file)return;
+ approvedWhosfanCertificate=null;$("armyWhosfanConfirmBlock").hidden=true;
+ const clear=()=>{input.value="";};
+ if(certificateOcrRunActive){showWhosfanNotice("Espera a que termine la subida anterior.");clear();return;}
+ const selectedCategory=document.querySelector('input[name="armyWhosfanCategory"]:checked')?.value||"";
+ if(!selectedCategory){showWhosfanNotice("Elige la categoría de tu certificado.");clear();return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showWhosfanNotice("Usa una imagen JPG, PNG o WEBP.");clear();return;}
+ let countryCode="";
+ try{
+  countryCode=await getArmyCountry("Whosfan");
+  if(!countryCode){
+   $("armyEditProfileForm").hidden=false;$("armyEditProfilePanel").hidden=false;$("armyHomePanel").hidden=true;
+   $("armyEditProfileToggle").setAttribute("aria-expanded","true");
+   showWhosfanNotice("Selecciona tu país en Editar perfil para registrar tu certificado.");
+   $("armyCountrySelect").focus({preventScroll:true});clear();return;
+  }
+ }catch(countryError){
+  showWhosfanNotice("No pudimos comprobar tu país. Intenta de nuevo.");clear();return;
+ }
+ certificateOcrRunActive=true;input.disabled=true;
+ setWhosfanUploading(true);
+ try{
+  const digest=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+  const certificateHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+  let bitmap=null,bitmapUrl=null;
+  try{if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file);}catch(_){}
+  if(!bitmap){bitmapUrl=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight,image,close(){URL.revokeObjectURL(bitmapUrl);}});image.onerror=()=>reject(new Error("El navegador no pudo abrir esta imagen. Prueba guardarla como JPG o PNG."));image.src=bitmapUrl;});}
+  const source=bitmap.image||bitmap,sourceWidth=bitmap.width,sourceHeight=bitmap.height;
+  await setCertificateOcrMode(6,"");
+  const attempts=[
+   [0,0,1,.16,1400,"binary"],
+   [0,.48,1,.70,1400,"contrast"],
+   [0,.68,1,1,2000,"binary"],
+   [0,0,1,1,1600,"binary"],
+   [0,.68,1,1,1600,"stretch"],
+   [.48,.70,1,.84,1400,"binary"],
+   [0,0,1,.16,1400,"contrast"],
+   [0,0,1,1,1600,"contrast"]
+  ];
+  const rotations=sourceWidth>sourceHeight?[90,0,-90]:[0];
+  let parsed=null;
+  for(const rotation of rotations){
+   const canvas=buildCoogoongCanvas(source,sourceWidth,sourceHeight,rotation);
+   const reads=[];
+   for(const [x0Ratio,y0Ratio,x1Ratio,y1Ratio,targetWidth,mode] of attempts){
+    reads.push(parseWhosfanCertificateText(await readCoogoongRegion(canvas,x0Ratio,y0Ratio,x1Ratio,y1Ratio,targetWidth,mode)));
+    parsed=mergeWhosfanReads(reads);
+    if(isCompleteWhosfanRead(parsed))break;
+   }
+   if(isCompleteWhosfanRead(parsed))break;
+  }
+  bitmap.close?.();
+  if(!isCompleteWhosfanRead(parsed))throw new Error("No pudimos procesar tu certificado. Sube la imagen completa y nítida.");
+  const category=parsed.category||selectedCategory;
+  document.querySelectorAll('input[name="armyWhosfanCategory"]').forEach(option=>{option.checked=option.value===category;});
+  approvedWhosfanCertificate={
+   category,
+   nickname:parsed.nickname,
+   votes:parsed.votes,
+   votedAt:parsed.votedAt,
+   logDate:parsed.logDate,
+   issuedDate:parsed.issuedDate,
+   certificateHash,
+   countryCode
+  };
+  $("armyWhosfanConfirmBlock").hidden=false;
+ }catch(error){
+  approvedWhosfanCertificate=null;$("armyWhosfanConfirmBlock").hidden=true;
+  showWhosfanNotice(error.message||"No pudimos procesar tu certificado.");
+ }finally{
+  clear();input.disabled=false;certificateOcrRunActive=false;setWhosfanUploading(false);
+ }
+});
+$("armyWhosfanForm")?.addEventListener("submit",async(event)=>{
+ event.preventDefault();
+ if(!currentUser||!approvedWhosfanCertificate){showWhosfanNotice("Primero sube tu certificado.");return;}
+ const approved=approvedWhosfanCertificate;
+ $("armyWhosfanSubmit").disabled=true;setWhosfanUploading(true);
+ try{
+  const countryCode=await getArmyCountry("Whosfan");
+  if(!countryCode)throw new Error("Selecciona tu país en Editar perfil para registrar tu certificado.");
+  const {error}=await supabase.from("army_whosfan_certificates").insert({
+   user_id:currentUser.id,
+   category:approved.category,
+   nickname:approved.nickname,
+   votes:approved.votes,
+   voted_at:approved.votedAt,
+   log_date:approved.logDate,
+   certificate_sha256:approved.certificateHash,
+   country_code:countryCode
+  });
+  if(error){
+   if(error.code==="23505")throw new Error("Este certificado ya fue registrado.");
+   if(isWhosfanStorageMissing(error))throw new Error("El registro aún no está activado.");
+   throw error;
+  }
+  approvedWhosfanCertificate=null;
+  $("armyWhosfanConfirmBlock").hidden=true;$("armyWhosfanCertificate").value="";
+  showWhosfanNotice("Gracias por votar");
+  await loadWhosfan();
+ }catch(error){
+  showWhosfanNotice(error.message||"No pudimos guardar tu registro.");
+ }finally{
+  $("armyWhosfanSubmit").disabled=false;setWhosfanUploading(false);
  }
 });
 
