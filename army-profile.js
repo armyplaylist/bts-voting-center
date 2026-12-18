@@ -274,7 +274,7 @@ function renderMnetHistory(rows,unavailable=false){
     const {data:deleted,error}=await supabase.from("army_mnet_plus_certificates").delete().eq("id",row.id).eq("user_id",currentUser.id).select("id");
     if(error)throw error;
     if(!deleted?.length)throw new Error("No se pudo eliminar el registro. Actualiza la página e inténtalo de nuevo.");
-    await loadMnetPlus();
+    await loadMnetPlus();await loadCertificateHistory();
    }catch(error){
     remove.disabled=false;remove.textContent="Eliminar certificado";
     window.alert(isMnetStorageMissing(error)?"El registro de Mnet Plus aún no está activado en la base de datos.":(error.message||"No se pudo eliminar el certificado."));
@@ -323,7 +323,7 @@ function renderCoogoongHistory(rows,unavailable=false){
     const {data:deleted,error}=await supabase.from("army_coogoong_certificates").delete().eq("id",row.id).eq("user_id",currentUser.id).select("id");
     if(error)throw error;
     if(!deleted?.length)throw new Error("No se pudo eliminar el registro. Actualiza la página e inténtalo de nuevo.");
-    await loadCoogoong();
+    await loadCoogoong();await loadCertificateHistory();
    }catch(error){
     remove.disabled=false;remove.textContent="Eliminar certificado";
     window.alert(isCoogoongStorageMissing(error)?"El registro de coogoong aún no está activado en la base de datos.":(error.message||"No se pudo eliminar el certificado."));
@@ -376,7 +376,7 @@ function renderWhosfanHistory(rows,unavailable=false){
     const {data:deleted,error}=await supabase.from("army_whosfan_certificates").delete().eq("id",row.id).eq("user_id",currentUser.id).select("id");
     if(error)throw error;
     if(!deleted?.length)throw new Error("No se pudo eliminar el registro. Actualiza la página e inténtalo de nuevo.");
-    await loadWhosfan();
+    await loadWhosfan();await loadCertificateHistory();
    }catch(error){
     remove.disabled=false;remove.textContent="Eliminar certificado";
     window.alert(isWhosfanStorageMissing(error)?"El registro de Whosfan aún no está activado en la base de datos.":(error.message||"No se pudo eliminar el certificado."));
@@ -665,6 +665,7 @@ async function loadProfile(){
  try{await loadMnetPlus();}catch(mnetError){console.warn("No se pudo cargar Mnet Plus:",mnetError);}
  try{await loadCoogoong();}catch(coogoongError){console.warn("No se pudo cargar coogoong:",coogoongError);}
  try{await loadWhosfan();}catch(whosfanError){console.warn("No se pudo cargar Whosfan:",whosfanError);}
+ try{await loadCertificateHistory();}catch(certHistoryError){console.warn("No se pudo cargar el historial de certificados:",certHistoryError);}
 }
 async function loadHistory(){
  const [{data:profile,error:pErr},{data:logs,error:lErr}] = await Promise.all([
@@ -700,6 +701,38 @@ async function loadHistory(){
   day.append(value,bar,label);chart.append(day);
  });
 }
+async function loadCertificateHistory(){
+ const box=$("armyCertificateHistory");if(!box||!currentUser)return;
+ const apps=[
+  {table:"army_mnet_plus_certificates",label:"Mnet Plus"},
+  {table:"army_coogoong_certificates",label:"coogoong"},
+  {table:"army_whosfan_certificates",label:"Whosfan"}
+ ];
+ const results=await Promise.all(apps.map(app=>supabase.from(app.table).select("category,log_date").eq("user_id",currentUser.id).order("log_date",{ascending:false}).limit(500)));
+ const byDay=new Map();
+ results.forEach((result,appIndex)=>{
+  if(result.error){console.warn("No se pudo cargar el historial de certificados de "+apps[appIndex].label+":",result.error);return;}
+  (result.data||[]).forEach(row=>{
+   if(!row.log_date)return;
+   if(!byDay.has(row.log_date))byDay.set(row.log_date,[0,0,0]);
+   byDay.get(row.log_date)[appIndex]++;
+  });
+ });
+ box.innerHTML="";
+ const days=[...byDay.keys()].sort().reverse();
+ if(!days.length){
+  box.innerHTML='<p class="army-muted">Aún no hay certificados registrados.</p>';
+  return;
+ }
+ days.forEach(day=>{
+  const counts=byDay.get(day);
+  const parts=apps.map((app,i)=>counts[i]?app.label+" "+counts[i]:null).filter(Boolean);
+  const row=document.createElement("div");row.className="army-history-item";
+  const text=document.createElement("span");
+  text.textContent=prettyKstDate(day)+" · "+parts.join(" · ");
+  row.append(text);box.append(row);
+ });
+}
 let lastArmyKstDate=kstDate();
 function updateRankingResetCountdown(){
  const el=$("armyRankingResetCountdown");if(!el)return;
@@ -719,7 +752,7 @@ window.__btsRegisterSecondTick?.(()=>{
  if($("armyCoogoongConfirmBlock"))$("armyCoogoongConfirmBlock").hidden=true;if($("armyCoogoongCertificate"))$("armyCoogoongCertificate").value="";
  if($("armyWhosfanConfirmBlock"))$("armyWhosfanConfirmBlock").hidden=true;if($("armyWhosfanCertificate"))$("armyWhosfanCertificate").value="";
  if(currentUser){
-  Promise.allSettled([loadHistory(),loadMnetPlus(),loadCoogoong(),loadWhosfan()]).then(results=>results.forEach(result=>{if(result.status==="rejected")console.warn("No se pudo actualizar el resumen diario KST:",result.reason);}));
+  Promise.allSettled([loadHistory(),loadMnetPlus(),loadCoogoong(),loadWhosfan(),loadCertificateHistory()]).then(results=>results.forEach(result=>{if(result.status==="rejected")console.warn("No se pudo actualizar el resumen diario KST:",result.reason);}));
  }
 });
 async function showSession(session){
@@ -930,7 +963,7 @@ $("armyMnetForm")?.addEventListener("submit",async(event)=>{
   approvedMnetCertificate=null;
   $("armyMnetDailyBlock").hidden=true;$("armyMnetCertificate").value="";
   showMnetNotice("Gracias por votar");
-  await loadMnetPlus();
+  await loadMnetPlus();await loadCertificateHistory();
  }catch(error){
   showMnetNotice(error.message||"No pudimos guardar tu registro.");
  }finally{
@@ -1139,7 +1172,7 @@ $("armyCoogoongForm")?.addEventListener("submit",async(event)=>{
   approvedCoogoongCertificate=null;
   $("armyCoogoongConfirmBlock").hidden=true;$("armyCoogoongCertificate").value="";
   showCoogoongNotice("Gracias por votar");
-  await loadCoogoong();
+  await loadCoogoong();await loadCertificateHistory();
  }catch(error){
   showCoogoongNotice(error.message||"No pudimos guardar tu registro.");
  }finally{
@@ -1343,7 +1376,7 @@ $("armyWhosfanForm")?.addEventListener("submit",async(event)=>{
   approvedWhosfanCertificate=null;
   $("armyWhosfanConfirmBlock").hidden=true;$("armyWhosfanCertificate").value="";
   showWhosfanNotice("Gracias por votar");
-  await loadWhosfan();
+  await loadWhosfan();await loadCertificateHistory();
  }catch(error){
   showWhosfanNotice(error.message||"No pudimos guardar tu registro.");
  }finally{
