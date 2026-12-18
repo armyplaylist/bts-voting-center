@@ -4,7 +4,7 @@ const SUPABASE_KEY = "sb_publishable_YcuXmeEyELRoHV8AFdwi2A_AYfDDPKC";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
 const authBox=$("armyAuth"), dashboard=$("armyDashboard"), authForm=$("armyAuthForm");
-let currentUser=null, currentUsername="", tesseractWorker=null, certificateOcrRunActive=false, approvedMnetCertificate=null, mnetStorageReady=true;
+let currentUser=null, currentUsername="", tesseractWorker=null, certificateOcrRunActive=false, approvedMnetCertificate=null, mnetStorageReady=true, approvedCoogoongCertificate=null;
 const armyCountries=[["AF","Afganistán"],["AL","Albania"],["DZ","Argelia"],["AD","Andorra"],["AO","Angola"],["AG","Antigua y Barbuda"],["AR","Argentina"],["AM","Armenia"],["AU","Australia"],["AT","Austria"],["AZ","Azerbaiyán"],["BS","Bahamas"],["BH","Baréin"],["BD","Bangladés"],["BB","Barbados"],["BY","Bielorrusia"],["BE","Bélgica"],["BZ","Belice"],["BJ","Benín"],["BT","Bután"],["BO","Bolivia"],["BA","Bosnia y Herzegovina"],["BW","Botsuana"],["BR","Brasil"],["BN","Brunéi"],["BG","Bulgaria"],["BF","Burkina Faso"],["BI","Burundi"],["CV","Cabo Verde"],["KH","Camboya"],["CM","Camerún"],["CA","Canadá"],["CF","República Centroafricana"],["TD","Chad"],["CL","Chile"],["CN","China"],["CO","Colombia"],["KM","Comoras"],["CG","Congo"],["CD","República Democrática del Congo"],["CR","Costa Rica"],["CI","Costa de Marfil"],["HR","Croacia"],["CU","Cuba"],["CY","Chipre"],["CZ","Chequia"],["DK","Dinamarca"],["DJ","Yibuti"],["DM","Dominica"],["DO","República Dominicana"],["EC","Ecuador"],["EG","Egipto"],["SV","El Salvador"],["GQ","Guinea Ecuatorial"],["ER","Eritrea"],["EE","Estonia"],["SZ","Esuatini"],["ET","Etiopía"],["FJ","Fiyi"],["FI","Finlandia"],["FR","Francia"],["GA","Gabón"],["GM","Gambia"],["GE","Georgia"],["DE","Alemania"],["GH","Ghana"],["GR","Grecia"],["GD","Granada"],["GT","Guatemala"],["GN","Guinea"],["GW","Guinea-Bisáu"],["GY","Guyana"],["HT","Haití"],["HN","Honduras"],["HU","Hungría"],["IS","Islandia"],["IN","India"],["ID","Indonesia"],["IR","Irán"],["IQ","Irak"],["IE","Irlanda"],["IL","Israel"],["IT","Italia"],["JM","Jamaica"],["JP","Japón"],["JO","Jordania"],["KZ","Kazajistán"],["KE","Kenia"],["KI","Kiribati"],["KP","Corea del Norte"],["KR","Corea del Sur"],["KW","Kuwait"],["KG","Kirguistán"],["LA","Laos"],["LV","Letonia"],["LB","Líbano"],["LS","Lesoto"],["LR","Liberia"],["LY","Libia"],["LI","Liechtenstein"],["LT","Lituania"],["LU","Luxemburgo"],["MG","Madagascar"],["MW","Malaui"],["MY","Malasia"],["MV","Maldivas"],["ML","Malí"],["MT","Malta"],["MH","Islas Marshall"],["MR","Mauritania"],["MU","Mauricio"],["MX","México"],["FM","Micronesia"],["MD","Moldavia"],["MC","Mónaco"],["MN","Mongolia"],["ME","Montenegro"],["MA","Marruecos"],["MZ","Mozambique"],["MM","Myanmar"],["NA","Namibia"],["NR","Nauru"],["NP","Nepal"],["NL","Países Bajos"],["NZ","Nueva Zelanda"],["NI","Nicaragua"],["NE","Níger"],["NG","Nigeria"],["MK","Macedonia del Norte"],["NO","Noruega"],["OM","Omán"],["PK","Pakistán"],["PW","Palaos"],["PA","Panamá"],["PG","Papúa Nueva Guinea"],["PY","Paraguay"],["PE","Perú"],["PH","Filipinas"],["PL","Polonia"],["PT","Portugal"],["QA","Catar"],["RO","Rumanía"],["RU","Rusia"],["RW","Ruanda"],["KN","San Cristóbal y Nieves"],["LC","Santa Lucía"],["VC","San Vicente y las Granadinas"],["WS","Samoa"],["SM","San Marino"],["ST","Santo Tomé y Príncipe"],["SA","Arabia Saudita"],["SN","Senegal"],["RS","Serbia"],["SC","Seychelles"],["SL","Sierra Leona"],["SG","Singapur"],["SK","Eslovaquia"],["SI","Eslovenia"],["SB","Islas Salomón"],["SO","Somalia"],["ZA","Sudáfrica"],["SS","Sudán del Sur"],["ES","España"],["LK","Sri Lanka"],["SD","Sudán"],["SR","Surinam"],["SE","Suecia"],["CH","Suiza"],["SY","Siria"],["TW","Taiwán"],["TJ","Tayikistán"],["TZ","Tanzania"],["TH","Tailandia"],["TL","Timor Oriental"],["TG","Togo"],["TO","Tonga"],["TT","Trinidad y Tobago"],["TN","Túnez"],["TR","Turquía"],["TM","Turkmenistán"],["TV","Tuvalu"],["UG","Uganda"],["UA","Ucrania"],["AE","Emiratos Árabes Unidos"],["GB","Reino Unido"],["US","Estados Unidos"],["UY","Uruguay"],["UZ","Uzbekistán"],["VU","Vanuatu"],["VA","Ciudad del Vaticano"],["VE","Venezuela"],["VN","Vietnam"],["YE","Yemen"],["ZM","Zambia"],["ZW","Zimbabue"],["XK","Kosovo"]];
 const usernameEmail = (name) => "army_"+name.trim().toLowerCase()+"@accounts.invalid";
 function kstDate(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=type=>parts.find(x=>x.type===type)?.value||"";return part("year")+"-"+part("month")+"-"+part("day");}
@@ -21,6 +21,10 @@ const mnetCategoryLabel=id=>MNET_CATEGORIES.find(category=>category.id===id)?.la
 const isMnetStorageMissing=error=>{
  const text=[error?.code,error?.message,error?.details,error?.hint].join(" ").toLowerCase();
  return error?.code==="42P01"||error?.code==="PGRST202"||error?.code==="PGRST205"||text.includes("army_mnet_plus_certificates")||text.includes("get_mnet_plus_")||text.includes("schema cache");
+};
+const isCoogoongStorageMissing=error=>{
+ const text=[error?.code,error?.message,error?.details,error?.hint].join(" ").toLowerCase();
+ return error?.code==="42P01"||error?.code==="PGRST202"||error?.code==="PGRST205"||text.includes("army_coogoong_certificates")||text.includes("get_coogoong_")||text.includes("schema cache");
 };
 const stopCertificateOcrWorker=worker=>{
  if(tesseractWorker===worker)tesseractWorker=null;
@@ -159,8 +163,8 @@ function fillCountryOptions(){
  if(select.options.length>1)return;
  for(const [code,name] of armyCountries){const option=document.createElement("option");option.value=code;option.textContent=name;select.append(option);}
 }
-function renderMnetCountryRanking(rows,unavailable=false){
- const list=$("armyMnetCountryRanking");if(!list)return;
+function renderCountryRanking(listId,rows,unavailable=false){
+ const list=$(listId);if(!list)return;
  list.innerHTML="";
  const ranking=(rows||[])
   .filter(row=>/^[A-Z]{2}$/.test(row.country_code||""))
@@ -189,6 +193,8 @@ function renderMnetCountryRanking(rows,unavailable=false){
   li.append(name,bomb,count);list.append(li);
  });
 }
+const renderMnetCountryRanking=(rows,unavailable=false)=>renderCountryRanking("armyMnetCountryRanking",rows,unavailable);
+const renderCoogoongCountryRanking=(rows,unavailable=false)=>renderCountryRanking("armyCoogoongCountryRanking",rows,unavailable);
 function renderMnetHistory(rows,unavailable=false){
  const list=$("armyMnetHistory");if(!list)return;
  list.innerHTML="";
@@ -233,6 +239,51 @@ async function loadMnetPlus(){
  if(errors.some(error=>!isMnetStorageMissing(error)))console.warn("No se pudo cargar todo Mnet Plus:",errors);
  renderMnetCountryRanking(rankingResult.status==="fulfilled"&&!rankingResult.value.error?rankingResult.value.data||[]:[],isMnetStorageMissing(rankingError));
  renderMnetHistory(historyResult.status==="fulfilled"&&!historyResult.value.error?historyResult.value.data||[]:[],isMnetStorageMissing(historyError));
+}
+function renderCoogoongHistory(rows,unavailable=false){
+ const list=$("armyCoogoongHistory");if(!list)return;
+ list.innerHTML="";
+ if(!rows?.length){
+  list.innerHTML='<p class="army-muted">'+(unavailable?"El registro de coogoong aún no está activado en la base de datos.":"Aún no has registrado certificados de coogoong.")+"</p>";
+  return;
+ }
+ for(const row of rows){
+  const item=document.createElement("div");item.className="army-history-item";
+  const left=document.createElement("span");
+  const votes=Number(row.votes||0);
+  left.textContent=prettyKstDate(row.log_date)+" · "+votes.toLocaleString("es-MX")+(votes===1?" voto":" votos");
+  const right=document.createElement("strong");right.textContent=row.country_code?armyFlag(row.country_code):"";
+  item.append(left,right);
+  const actions=document.createElement("div");actions.className="army-history-actions";
+  const remove=document.createElement("button");remove.type="button";remove.className="army-delete-certificate";remove.textContent="Eliminar certificado";
+  remove.addEventListener("click",async()=>{
+   if(!window.confirm("¿Eliminar este certificado de coogoong? El ranking coogoong por país se recalculará sin este registro."))return;
+   remove.disabled=true;remove.textContent="Eliminando…";
+   try{
+    const {data:deleted,error}=await supabase.from("army_coogoong_certificates").delete().eq("id",row.id).eq("user_id",currentUser.id).select("id");
+    if(error)throw error;
+    if(!deleted?.length)throw new Error("No se pudo eliminar el registro. Actualiza la página e inténtalo de nuevo.");
+    await loadCoogoong();
+   }catch(error){
+    remove.disabled=false;remove.textContent="Eliminar certificado";
+    window.alert(isCoogoongStorageMissing(error)?"El registro de coogoong aún no está activado en la base de datos.":(error.message||"No se pudo eliminar el certificado."));
+   }
+  });
+  actions.append(remove);item.append(actions);list.append(item);
+ }
+}
+async function loadCoogoong(){
+ if(!currentUser)return;
+ const [rankingResult,historyResult]=await Promise.allSettled([
+  supabase.rpc("get_coogoong_country_ranking"),
+  supabase.from("army_coogoong_certificates").select("id,nickname,votes,country_code,log_date,participation_at,submitted_at").eq("user_id",currentUser.id).order("submitted_at",{ascending:false}).limit(100)
+ ]);
+ const resultError=result=>result.status==="rejected"?result.reason:(result.value?.error||null);
+ const rankingError=resultError(rankingResult),historyError=resultError(historyResult);
+ const errors=[rankingError,historyError].filter(Boolean);
+ if(errors.some(error=>!isCoogoongStorageMissing(error)))console.warn("No se pudo cargar todo coogoong:",errors);
+ renderCoogoongCountryRanking(rankingResult.status==="fulfilled"&&!rankingResult.value.error?rankingResult.value.data||[]:[],isCoogoongStorageMissing(rankingError));
+ renderCoogoongHistory(historyResult.status==="fulfilled"&&!historyResult.value.error?historyResult.value.data||[]:[],isCoogoongStorageMissing(historyError));
 }
 $("armyEditProfileToggle").addEventListener("click",()=>{
  const form=$("armyEditProfileForm"),open=form.hidden;
@@ -498,6 +549,7 @@ async function loadProfile(){
   dashboardNotice().textContent="Tu sesión está activa. No pudimos cargar el historial de votos; puedes volver a intentarlo actualizando la página.";
  }
  try{await loadMnetPlus();}catch(mnetError){console.warn("No se pudo cargar Mnet Plus:",mnetError);}
+ try{await loadCoogoong();}catch(coogoongError){console.warn("No se pudo cargar coogoong:",coogoongError);}
 }
 async function loadHistory(){
  const [{data:profile,error:pErr},{data:logs,error:lErr}] = await Promise.all([
@@ -538,10 +590,11 @@ window.__btsRegisterSecondTick?.(()=>{
  const currentDate=kstDate();
  if(currentDate===lastArmyKstDate)return;
  lastArmyKstDate=currentDate;
- approvedMnetCertificate=null;
+ approvedMnetCertificate=null;approvedCoogoongCertificate=null;
  $("armyWeeklyChart").innerHTML="";if($("armyMnetDailyBlock"))$("armyMnetDailyBlock").hidden=true;if($("armyMnetCertificate"))$("armyMnetCertificate").value="";
+ if($("armyCoogoongConfirmBlock"))$("armyCoogoongConfirmBlock").hidden=true;if($("armyCoogoongCertificate"))$("armyCoogoongCertificate").value="";
  if(currentUser){
-  Promise.allSettled([loadHistory(),loadMnetPlus()]).then(results=>results.forEach(result=>{if(result.status==="rejected")console.warn("No se pudo actualizar el resumen diario KST:",result.reason);}));
+  Promise.allSettled([loadHistory(),loadMnetPlus(),loadCoogoong()]).then(results=>results.forEach(result=>{if(result.status==="rejected")console.warn("No se pudo actualizar el resumen diario KST:",result.reason);}));
  }
 });
 async function showSession(session){
@@ -583,9 +636,9 @@ $("armySignupButton").addEventListener("click",async()=>{
  }catch(e){message("armyAuthMessage",e.message||"No pudimos crear la cuenta.");}
  finally{setAuthMode(false);}
 });
-$("armyLogoutButton").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;currentUsername="";approvedMnetCertificate=null;if($("armyMnetDailyBlock"))$("armyMnetDailyBlock").hidden=true;dashboard.hidden=true;authBox.hidden=false;message("armyAuthMessage","Has cerrado sesión.");});
-async function getArmyCountryForMnet(){
- if(!currentUser)throw new Error("Inicia sesión para registrar tu certificado de Mnet Plus.");
+$("armyLogoutButton").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;currentUsername="";approvedMnetCertificate=null;approvedCoogoongCertificate=null;if($("armyMnetDailyBlock"))$("armyMnetDailyBlock").hidden=true;if($("armyCoogoongConfirmBlock"))$("armyCoogoongConfirmBlock").hidden=true;dashboard.hidden=true;authBox.hidden=false;message("armyAuthMessage","Has cerrado sesión.");});
+async function getArmyCountry(appLabel="Mnet Plus"){
+ if(!currentUser)throw new Error("Inicia sesión para registrar tu certificado de "+appLabel+".");
  const {data:profile,error}=await supabase.from("army_profiles").select("country_code").eq("user_id",currentUser.id).maybeSingle();
  if(error)throw error;
  const countryCode=profile?.country_code||"";
@@ -649,7 +702,7 @@ $("armyMnetCertificate")?.addEventListener("change",async(event)=>{
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){showMnetNotice("Usa una imagen JPG, PNG o WEBP de máximo 8 MB.");clear();return;}
  let countryCode="";
  try{
-  countryCode=await getArmyCountryForMnet();
+  countryCode=await getArmyCountry();
   if(!countryCode){
    $("armyEditProfileForm").hidden=false;$("armyEditProfilePanel").hidden=false;$("armyHomePanel").hidden=true;
    $("armyEditProfileToggle").setAttribute("aria-expanded","true");
@@ -731,7 +784,7 @@ $("armyMnetForm")?.addEventListener("submit",async(event)=>{
  const approved=approvedMnetCertificate;
  $("armyMnetSubmit").disabled=true;setMnetUploading(true);
  try{
-  const countryCode=await getArmyCountryForMnet();
+  const countryCode=await getArmyCountry();
   if(!countryCode)throw new Error("Selecciona tu país en Editar perfil para registrar tu certificado.");
   const {error}=await supabase.from("army_mnet_plus_certificates").insert({
    user_id:currentUser.id,
@@ -754,6 +807,176 @@ $("armyMnetForm")?.addEventListener("submit",async(event)=>{
   showMnetNotice(error.message||"No pudimos guardar tu registro.");
  }finally{
   $("armyMnetSubmit").disabled=false;setMnetUploading(false);
+ }
+});
+
+// coogoong-parse-start
+function parseCoogoongCertificateText(text){
+ const source=String(text||"");
+ const normalized=source.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const letters=normalized.toLowerCase().replace(/[^a-z]/g,"");
+ const hasApp=letters.includes("coogoong")||/coo+g+o+ng/.test(letters);
+ const hasBts=/\bBTS\b/.test(normalized);
+ const votesMatch=normalized.match(/([\d][\d.,]{0,9})\s*votos?\b/i);
+ const votesValue=votesMatch?parseInt(votesMatch[1].replace(/[.,]/g,""),10):null;
+ let nickname="";
+ const nicknameMatch=normalized.match(/apodo\s*[:\-]?\s*([^\n\r]+)/i);
+ if(nicknameMatch){
+  nickname=nicknameMatch[1].replace(/[^A-Za-z0-9._\- ]/g," ").replace(/\s+/g," ").trim().slice(0,60).trim();
+ }
+ const dateMatch=normalized.match(/(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+ let participationAt=null,logDate=null;
+ if(dateMatch){
+  const year=+dateMatch[1],month=+dateMatch[2],day=+dateMatch[3],hour=+dateMatch[4],minute=+dateMatch[5],second=+(dateMatch[6]||"00");
+  if(year>=2024&&year<=2030&&month>=1&&month<=12&&day>=1&&day<=31&&hour<=23&&minute<=59&&second<=59){
+   const pad=value=>String(value).padStart(2,"0");
+   const candidateDate=year+"-"+pad(month)+"-"+pad(day);
+   const candidateAt=candidateDate+"T"+pad(hour)+":"+pad(minute)+":"+pad(second)+"+09:00";
+   const parsed=new Date(candidateAt);
+   if(!isNaN(parsed)&&parsed.getTime()<=Date.now()+36*60*60*1000){logDate=candidateDate;participationAt=candidateAt;}
+  }
+ }
+ return {
+  hasApp,
+  hasBts,
+  votes:(votesValue&&votesValue>=1&&votesValue<=1000000)?votesValue:null,
+  nickname:(nickname.replace(/[^A-Za-z0-9]/g,"").length>=2)?nickname:"",
+  participationAt,
+  logDate
+ };
+}
+function mergeCoogoongReads(reads){
+ const merged={hasApp:false,hasBts:false,votes:null,nickname:"",participationAt:null,logDate:null};
+ for(const read of reads){
+  merged.hasApp=merged.hasApp||read.hasApp;
+  merged.hasBts=merged.hasBts||read.hasBts;
+  if(!merged.votes&&read.votes)merged.votes=read.votes;
+  if(!merged.nickname&&read.nickname)merged.nickname=read.nickname;
+  if(!merged.participationAt&&read.participationAt){merged.participationAt=read.participationAt;merged.logDate=read.logDate;}
+ }
+ return merged;
+}
+const isCompleteCoogoongRead=read=>Boolean(read.hasApp&&read.hasBts&&read.votes&&read.nickname&&read.participationAt);
+// coogoong-parse-end
+
+const showCoogoongNotice=text=>{const notice=$("armyCoogoongNotice");if(!notice)return;$("armyCoogoongNoticeText").textContent=text;notice.hidden=false;$("armyCoogoongNoticeClose")?.focus();};
+const hideCoogoongNotice=()=>{const notice=$("armyCoogoongNotice");if(notice)notice.hidden=true;};
+$("armyCoogoongNoticeClose")?.addEventListener("click",hideCoogoongNotice);
+$("armyCoogoongNotice")?.addEventListener("click",event=>{if(event.target===event.currentTarget)hideCoogoongNotice();});
+const setCoogoongUploading=uploading=>{const el=$("armyCoogoongUploading");if(el)el.hidden=!uploading;};
+async function readCoogoongRegion(canvas,x0Ratio,y0Ratio,x1Ratio,y1Ratio,targetWidth){
+ const x0=Math.max(0,Math.floor(canvas.width*x0Ratio)),y0=Math.max(0,Math.floor(canvas.height*y0Ratio));
+ const x1=Math.min(canvas.width,Math.ceil(canvas.width*x1Ratio)),y1=Math.min(canvas.height,Math.ceil(canvas.height*y1Ratio));
+ const sourceCropWidth=Math.max(1,x1-x0),sourceCropHeight=Math.max(1,y1-y0);
+ const padding=24;
+ const targetHeight=Math.max(1,Math.round(sourceCropHeight*(targetWidth/sourceCropWidth)));
+ const crop=document.createElement("canvas");
+ crop.width=targetWidth+padding*2;crop.height=targetHeight+padding*2;
+ const cropCtx=crop.getContext("2d",{willReadFrequently:true});
+ if(!cropCtx)throw new Error("No pudimos procesar tu certificado.");
+ cropCtx.fillStyle="#fff";cropCtx.fillRect(0,0,crop.width,crop.height);
+ cropCtx.imageSmoothingEnabled=true;cropCtx.imageSmoothingQuality="high";
+ cropCtx.filter="grayscale(1) contrast(1.55) brightness(1.08)";
+ cropCtx.drawImage(canvas,x0,y0,sourceCropWidth,sourceCropHeight,padding,padding,targetWidth,targetHeight);
+ cropCtx.filter="none";
+ const read=await recognizeCertificateImage(crop,30000);
+ return read?.data?.text||"";
+}
+$("armyCoogoongCertificate")?.addEventListener("change",async(event)=>{
+ const input=event.target,file=input.files?.[0];if(!file)return;
+ approvedCoogoongCertificate=null;$("armyCoogoongConfirmBlock").hidden=true;
+ const clear=()=>{input.value="";};
+ if(certificateOcrRunActive){showCoogoongNotice("Espera a que termine la subida anterior.");clear();return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){showCoogoongNotice("Usa una imagen JPG, PNG o WEBP de máximo 8 MB.");clear();return;}
+ let countryCode="";
+ try{
+  countryCode=await getArmyCountry("coogoong");
+  if(!countryCode){
+   $("armyEditProfileForm").hidden=false;$("armyEditProfilePanel").hidden=false;$("armyHomePanel").hidden=true;
+   $("armyEditProfileToggle").setAttribute("aria-expanded","true");
+   showCoogoongNotice("Selecciona tu país en Editar perfil para registrar tu certificado.");
+   $("armyCountrySelect").focus({preventScroll:true});clear();return;
+  }
+ }catch(countryError){
+  showCoogoongNotice("No pudimos comprobar tu país. Intenta de nuevo.");clear();return;
+ }
+ certificateOcrRunActive=true;input.disabled=true;
+ setCoogoongUploading(true);
+ try{
+  const digest=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+  const certificateHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+  let bitmap=null,bitmapUrl=null;
+  try{if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file);}catch(_){}
+  if(!bitmap){bitmapUrl=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight,image,close(){URL.revokeObjectURL(bitmapUrl);}});image.onerror=()=>reject(new Error("El navegador no pudo abrir esta imagen. Prueba guardarla como JPG o PNG."));image.src=bitmapUrl;});}
+  if(Math.min(bitmap.width,bitmap.height)<250||Math.max(bitmap.width,bitmap.height)<350){bitmap.close?.();throw new Error("La imagen es demasiado pequeña. Sube el certificado completo y nítido.");}
+  const source=bitmap.image||bitmap,sourceWidth=bitmap.width,sourceHeight=bitmap.height;
+  const rotateForPortrait=sourceWidth>sourceHeight;
+  const scale=Math.min(2,2200/Math.max(sourceWidth,sourceHeight));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round((rotateForPortrait?sourceHeight:sourceWidth)*scale));
+  canvas.height=Math.max(1,Math.round((rotateForPortrait?sourceWidth:sourceHeight)*scale));
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  if(!ctx)throw new Error("No pudimos procesar tu certificado.");
+  if(rotateForPortrait){ctx.translate(canvas.width,0);ctx.rotate(Math.PI/2);ctx.drawImage(source,0,0,canvas.height,canvas.width);}
+  else ctx.drawImage(source,0,0,canvas.width,canvas.height);
+  bitmap.close?.();
+
+  await setCertificateOcrMode(6,"");
+  const reads=[];
+  reads.push(parseCoogoongCertificateText(await readCoogoongRegion(canvas,0,0,1,.64,1400)));
+  reads.push(parseCoogoongCertificateText(await readCoogoongRegion(canvas,0,.68,1,1,1400)));
+  let parsed=mergeCoogoongReads(reads);
+  if(!isCompleteCoogoongRead(parsed)){
+   reads.push(parseCoogoongCertificateText(await readCoogoongRegion(canvas,0,0,1,1,1600)));
+   parsed=mergeCoogoongReads(reads);
+  }
+  if(!isCompleteCoogoongRead(parsed))throw new Error("No pudimos procesar tu certificado. Sube la imagen completa y nítida.");
+  approvedCoogoongCertificate={
+   nickname:parsed.nickname,
+   votes:parsed.votes,
+   participationAt:parsed.participationAt,
+   logDate:parsed.logDate,
+   certificateHash,
+   countryCode
+  };
+  $("armyCoogoongConfirmBlock").hidden=false;
+ }catch(error){
+  approvedCoogoongCertificate=null;$("armyCoogoongConfirmBlock").hidden=true;
+  showCoogoongNotice(error.message||"No pudimos procesar tu certificado.");
+ }finally{
+  clear();input.disabled=false;certificateOcrRunActive=false;setCoogoongUploading(false);
+ }
+});
+$("armyCoogoongForm")?.addEventListener("submit",async(event)=>{
+ event.preventDefault();
+ if(!currentUser||!approvedCoogoongCertificate){showCoogoongNotice("Primero sube tu certificado.");return;}
+ const approved=approvedCoogoongCertificate;
+ $("armyCoogoongSubmit").disabled=true;setCoogoongUploading(true);
+ try{
+  const countryCode=await getArmyCountry("coogoong");
+  if(!countryCode)throw new Error("Selecciona tu país en Editar perfil para registrar tu certificado.");
+  const {error}=await supabase.from("army_coogoong_certificates").insert({
+   user_id:currentUser.id,
+   nickname:approved.nickname,
+   votes:approved.votes,
+   participation_at:approved.participationAt,
+   log_date:approved.logDate,
+   certificate_sha256:approved.certificateHash,
+   country_code:countryCode
+  });
+  if(error){
+   if(error.code==="23505")throw new Error("Este certificado ya fue registrado.");
+   if(isCoogoongStorageMissing(error))throw new Error("El registro aún no está activado.");
+   throw error;
+  }
+  approvedCoogoongCertificate=null;
+  $("armyCoogoongConfirmBlock").hidden=true;$("armyCoogoongCertificate").value="";
+  showCoogoongNotice("Gracias por votar");
+  await loadCoogoong();
+ }catch(error){
+  showCoogoongNotice(error.message||"No pudimos guardar tu registro.");
+ }finally{
+  $("armyCoogoongSubmit").disabled=false;setCoogoongUploading(false);
  }
 });
 

@@ -1181,6 +1181,31 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
     <div id="armyMnetHistory" class="army-history"><p class="army-muted">Aún no has registrado certificados de Mnet Plus.</p></div>
    </div>
   </section>
+  <section class="army-block army-mnet-block" id="armyCoogoongBlock" aria-labelledby="armyCoogoongTitle">
+   <h3 id="armyCoogoongTitle">Certificados de coogoong</h3>
+   <label class="army-upload" for="armyCoogoongCertificate"><span>＋</span><strong>Seleccionar certificado de coogoong</strong><small>JPG, PNG o WEBP · No se almacena</small><input id="armyCoogoongCertificate" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Subir certificado de coogoong"></label>
+   <p class="army-mnet-uploading" id="armyCoogoongUploading" role="status" aria-live="polite" hidden>Subiendo certificado…</p>
+   <div class="army-block army-mnet-confirm" id="armyCoogoongConfirmBlock" hidden>
+    <form id="armyCoogoongForm">
+     <button class="btn" type="submit" id="armyCoogoongSubmit">Confirmar registro</button>
+    </form>
+   </div>
+   <div class="army-mnet-notice" id="armyCoogoongNotice" hidden>
+    <div class="army-mnet-notice-box" role="dialog" aria-modal="true" aria-labelledby="armyCoogoongNoticeText">
+     <p id="armyCoogoongNoticeText">Gracias por votar</p>
+     <button type="button" class="btn" id="armyCoogoongNoticeClose">Cerrar</button>
+    </div>
+   </div>
+   <div class="army-mnet-own">
+    <h4>Ranking coogoong por país</h4>
+    <p class="army-muted">Ranking por país según los certificados de coogoong registrados.</p>
+    <ol id="armyCoogoongCountryRanking" class="army-global-country-ranking"><li class="army-muted">Aún no hay registros.</li></ol>
+   </div>
+   <div class="army-mnet-own">
+    <h4>Mis certificados de coogoong</h4>
+    <div id="armyCoogoongHistory" class="army-history"><p class="army-muted">Aún no has registrado certificados de coogoong.</p></div>
+   </div>
+  </section>
    </div>
    </div>
 </section>
