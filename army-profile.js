@@ -31,10 +31,10 @@ async function ensureCertificateOcrWorker(){
  let importTimer;
  const mod=await Promise.race([
   import("https://cdn.jsdelivr.net/npm/tesseract.js@7/+esm"),
-  new Promise((_,reject)=>{importTimer=setTimeout(()=>reject(new Error("No se pudo cargar el motor OCR desde la conexión. Comprueba internet y vuelve a intentarlo.")),15000);})
+  new Promise((_,reject)=>{importTimer=setTimeout(()=>reject(new Error("No se pudo cargar la subida de certificados. Comprueba internet y vuelve a intentarlo.")),15000);})
  ]).finally(()=>clearTimeout(importTimer));
  const createWorker=mod.createWorker||mod.default?.createWorker;
- if(typeof createWorker!=="function")throw new Error("No se pudo cargar el lector OCR. Recarga la página e inténtalo de nuevo.");
+ if(typeof createWorker!=="function")throw new Error("No se pudo cargar la subida de certificados. Recarga la página e inténtalo de nuevo.");
  let initTimer,initTimedOut=false;
  try{
   const workerPromise=createWorker("eng",1).then(async worker=>{
@@ -43,9 +43,9 @@ async function ensureCertificateOcrWorker(){
   });
   tesseractWorker=await Promise.race([
    workerPromise,
-   new Promise((_,reject)=>{initTimer=setTimeout(()=>{initTimedOut=true;reject(new Error("La lectura tardó demasiado en comenzar. Comprueba tu conexión y vuelve a intentarlo."));},20000);})
+   new Promise((_,reject)=>{initTimer=setTimeout(()=>{initTimedOut=true;reject(new Error("La subida tardó demasiado en comenzar. Comprueba tu conexión y vuelve a intentarlo."));},20000);})
   ]);
-  if(!tesseractWorker)throw new Error("El motor OCR se reinició. Vuelve a seleccionar el certificado.");
+  if(!tesseractWorker)throw new Error("La subida se reinició. Vuelve a seleccionar el certificado.");
  }finally{clearTimeout(initTimer);}
  return tesseractWorker;
 }
@@ -55,7 +55,7 @@ async function recognizeCertificateImage(image,timeoutMs=30000){
  try{
   return await Promise.race([
    worker.recognize(image,{},{blocks:true}),
-   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("El reconocimiento OCR está tardando más de lo esperado. Vuelve a intentarlo con la imagen completa y nítida.")),timeoutMs);})
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("La subida está tardando más de lo esperado. Vuelve a intentarlo con la imagen completa y nítida.")),timeoutMs);})
   ]);
  }catch(error){
   stopCertificateOcrWorker(worker);
@@ -68,7 +68,7 @@ async function setCertificateOcrMode(psm,whitelist=""){
  try{
   await Promise.race([
    worker.setParameters({tessedit_pageseg_mode:String(psm),tessedit_char_whitelist:whitelist}),
-   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("La preparación de la lectura tardó demasiado. Vuelve a intentarlo con la imagen completa y nítida.")),15000);})
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("La preparación de la subida tardó demasiado. Vuelve a intentarlo con la imagen completa y nítida.")),15000);})
   ]);
  }catch(error){
   stopCertificateOcrWorker(worker);
@@ -192,7 +192,7 @@ async function loadCountryMap(){
  document.querySelectorAll(".army-vote-privacy-note").forEach(note=>note.remove());
  const visibilityNote=document.createElement("p");
  visibilityNote.className="army-vote-privacy-note";
- visibilityNote.textContent=unlocked?"Ranking diario ordenado por los votos registrados desde el último reinicio de CHOEAEDOL (00:00 KST).":"El ranking muestra los votos del día actual (KST). El número exacto de votos se desbloquea cuando alcances 20,000 votos en tu cuenta durante este mismo día.";
+ visibilityNote.textContent=unlocked?"Ranking diario ordenado por los votos registrados desde el último reinicio de CHOEAEDOL (00:00 KST).":"";
  rankingEl.after(visibilityNote);
 }
 function renderMnetWorldRanking(rows,unavailable=false){
@@ -223,7 +223,7 @@ function renderMnetHistory(rows,unavailable=false){
  for(const row of rows){
   const item=document.createElement("div");item.className="army-history-item";
   const left=document.createElement("span");
-  left.textContent=mnetCategoryLabel(row.category)+" · "+prettyKstDate(row.log_date)+" · No. "+row.certificate_number;
+  left.textContent=mnetCategoryLabel(row.category)+" · "+prettyKstDate(row.log_date);
   const right=document.createElement("strong");right.textContent=row.country_code?armyFlag(row.country_code):"";
   item.append(left,right);
   const actions=document.createElement("div");actions.className="army-history-actions";
@@ -658,7 +658,6 @@ function extractMnetCertificateCandidates(read){
     const width=(symbol.bbox?.x1||0)-(symbol.bbox?.x0||0);
     const height=(symbol.bbox?.y1||0)-(symbol.bbox?.y0||0);
     const ratio=height>0?width/height:0;
-    // En la fuente del certificado, el cero es angosto y la O mayúscula ancha.
     if(char==="O"&&ratio>0&&ratio<=0.80)return "0";
     if(char==="0"&&ratio>=0.86)return "O";
     return char;
@@ -768,7 +767,7 @@ $("armyMnetCertificate")?.addEventListener("change",async(event)=>{
    best=[...candidateTotals.values()].sort((a,b)=>(b.count*35+b.score)-(a.count*35+a.score))[0]||null;
    if(best?.count>=2&&best.candidate.length===16)break;
   }
-  if(!best)throw new Error("No pudimos leer el número de tu certificado. Sube la imagen completa y nítida.");
+  if(!best)throw new Error("No pudimos procesar tu certificado. Sube la imagen completa y nítida.");
   approvedMnetCertificate={category,certificateNumber:best.candidate,certificateHash,countryCode};
   $("armyMnetDailyBlock").hidden=false;
  }catch(error){
