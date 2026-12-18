@@ -741,7 +741,7 @@ $("armyMnetCertificate")?.addEventListener("change",async(event)=>{
  if(certificateOcrRunActive){showMnetNotice("Espera a que termine la subida anterior.");clear();return;}
  const category=document.querySelector('input[name="armyMnetCategory"]:checked')?.value||"";
  if(!category){showMnetNotice("Elige la categoría de tu certificado.");clear();return;}
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){showMnetNotice("Usa una imagen JPG, PNG o WEBP de máximo 8 MB.");clear();return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showMnetNotice("Usa una imagen JPG, PNG o WEBP.");clear();return;}
  let countryCode="";
  try{
   countryCode=await getArmyCountry();
@@ -762,10 +762,9 @@ $("armyMnetCertificate")?.addEventListener("change",async(event)=>{
   let bitmap=null,bitmapUrl=null;
   try{if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file);}catch(_){}
   if(!bitmap){bitmapUrl=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight,image,close(){URL.revokeObjectURL(bitmapUrl);}});image.onerror=()=>reject(new Error("El navegador no pudo abrir esta imagen. Prueba guardarla como JPG o PNG."));image.src=bitmapUrl;});}
-  if(Math.min(bitmap.width,bitmap.height)<250||Math.max(bitmap.width,bitmap.height)<350){bitmap.close?.();throw new Error("La imagen es demasiado pequeña. Sube el certificado completo y nítido.");}
   const source=bitmap.image||bitmap,sourceWidth=bitmap.width,sourceHeight=bitmap.height;
   const rotateForPortrait=sourceWidth>sourceHeight;
-  const scale=Math.min(2,2200/Math.max(sourceWidth,sourceHeight));
+  const scale=Math.max(1400,Math.min(2200,Math.max(sourceWidth,sourceHeight)))/Math.max(sourceWidth,sourceHeight);
   const canvas=document.createElement("canvas");
   canvas.width=Math.max(1,Math.round((rotateForPortrait?sourceHeight:sourceWidth)*scale));
   canvas.height=Math.max(1,Math.round((rotateForPortrait?sourceWidth:sourceHeight)*scale));
@@ -856,17 +855,19 @@ $("armyMnetForm")?.addEventListener("submit",async(event)=>{
 function parseCoogoongCertificateText(text){
  const source=String(text||"");
  const normalized=source.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- const letters=normalized.toLowerCase().replace(/[^a-z]/g,"");
- const hasApp=letters.includes("coogoong")||/coo+g+o+ng/.test(letters);
- const hasBts=/\bBTS\b/.test(normalized);
- const votesMatch=normalized.match(/([\d][\d.,]{0,9})\s*votos?\b/i);
+ const compact=normalized.toLowerCase().replace(/0/g,"o").replace(/[^a-z]/g,"");
+ const hasApp=compact.includes("coogoong")||/co+g+o+ng/.test(compact);
+ const hasApodoLabel=/ap[o0]d[o0]\b/i.test(normalized);
+ const hasFechaLabel=/fecha\s+de\s+participaci/i.test(normalized);
+ const hasBts=/\bBTS\b/.test(normalized)||normalized.toUpperCase().split(/[^A-Z0-9]+/).includes("BTS");
+ const votesMatch=normalized.match(/([\d][\d.,]{0,9})\s*v[o0]t[o0]s?\b/i);
  const votesValue=votesMatch?parseInt(votesMatch[1].replace(/[.,]/g,""),10):null;
  let nickname="";
- const nicknameMatch=normalized.match(/apodo\s*[:\-]?\s*([^\n\r]+)/i);
+ const nicknameMatch=normalized.match(/ap[o0]d[o0]\s*[:\-]?\s*([^\n\r]+)/i);
  if(nicknameMatch){
-  nickname=nicknameMatch[1].replace(/[^A-Za-z0-9._\- ]/g," ").replace(/\s+/g," ").trim().slice(0,60).trim();
+  nickname=nicknameMatch[1].split(/\bfecha\b/i)[0].replace(/[^A-Za-z0-9._\- ]/g," ").replace(/\s+/g," ").trim().slice(0,60).trim();
  }
- const dateMatch=normalized.match(/(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+ const dateMatch=normalized.match(/(\d{4})\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*(\d{1,2})\s+(\d{1,2})\s*[:;.]\s*(\d{2})(?:\s*[:;.]\s*(\d{2}))?/);
  let participationAt=null,logDate=null;
  if(dateMatch){
   const year=+dateMatch[1],month=+dateMatch[2],day=+dateMatch[3],hour=+dateMatch[4],minute=+dateMatch[5],second=+(dateMatch[6]||"00");
@@ -879,18 +880,18 @@ function parseCoogoongCertificateText(text){
   }
  }
  return {
-  hasApp,
-  hasBts,
+  hasApp,hasApodoLabel,hasFechaLabel,hasBts,
   votes:(votesValue&&votesValue>=1&&votesValue<=1000000)?votesValue:null,
   nickname:(nickname.replace(/[^A-Za-z0-9]/g,"").length>=2)?nickname:"",
-  participationAt,
-  logDate
+  participationAt,logDate
  };
 }
 function mergeCoogoongReads(reads){
- const merged={hasApp:false,hasBts:false,votes:null,nickname:"",participationAt:null,logDate:null};
+ const merged={hasApp:false,hasApodoLabel:false,hasFechaLabel:false,hasBts:false,votes:null,nickname:"",participationAt:null,logDate:null};
  for(const read of reads){
   merged.hasApp=merged.hasApp||read.hasApp;
+  merged.hasApodoLabel=merged.hasApodoLabel||read.hasApodoLabel;
+  merged.hasFechaLabel=merged.hasFechaLabel||read.hasFechaLabel;
   merged.hasBts=merged.hasBts||read.hasBts;
   if(!merged.votes&&read.votes)merged.votes=read.votes;
   if(!merged.nickname&&read.nickname)merged.nickname=read.nickname;
@@ -898,7 +899,7 @@ function mergeCoogoongReads(reads){
  }
  return merged;
 }
-const isCompleteCoogoongRead=read=>Boolean(read.hasApp&&read.hasBts&&read.votes&&read.nickname&&read.participationAt);
+const isCompleteCoogoongRead=read=>Boolean((read.hasApp||(read.hasApodoLabel&&read.hasFechaLabel))&&read.hasBts&&read.votes&&read.nickname&&read.participationAt);
 // coogoong-parse-end
 
 const showCoogoongNotice=text=>{const notice=$("armyCoogoongNotice");if(!notice)return;$("armyCoogoongNoticeText").textContent=text;notice.hidden=false;$("armyCoogoongNoticeClose")?.focus();};
@@ -906,7 +907,7 @@ const hideCoogoongNotice=()=>{const notice=$("armyCoogoongNotice");if(notice)not
 $("armyCoogoongNoticeClose")?.addEventListener("click",hideCoogoongNotice);
 $("armyCoogoongNotice")?.addEventListener("click",event=>{if(event.target===event.currentTarget)hideCoogoongNotice();});
 const setCoogoongUploading=uploading=>{const el=$("armyCoogoongUploading");if(el)el.hidden=!uploading;};
-async function readCoogoongRegion(canvas,x0Ratio,y0Ratio,x1Ratio,y1Ratio,targetWidth){
+async function readCoogoongRegion(canvas,x0Ratio,y0Ratio,x1Ratio,y1Ratio,targetWidth,mode="contrast"){
  const x0=Math.max(0,Math.floor(canvas.width*x0Ratio)),y0=Math.max(0,Math.floor(canvas.height*y0Ratio));
  const x1=Math.min(canvas.width,Math.ceil(canvas.width*x1Ratio)),y1=Math.min(canvas.height,Math.ceil(canvas.height*y1Ratio));
  const sourceCropWidth=Math.max(1,x1-x0),sourceCropHeight=Math.max(1,y1-y0);
@@ -918,18 +919,40 @@ async function readCoogoongRegion(canvas,x0Ratio,y0Ratio,x1Ratio,y1Ratio,targetW
  if(!cropCtx)throw new Error("No pudimos procesar tu certificado.");
  cropCtx.fillStyle="#fff";cropCtx.fillRect(0,0,crop.width,crop.height);
  cropCtx.imageSmoothingEnabled=true;cropCtx.imageSmoothingQuality="high";
- cropCtx.filter="grayscale(1) contrast(1.55) brightness(1.08)";
  cropCtx.drawImage(canvas,x0,y0,sourceCropWidth,sourceCropHeight,padding,padding,targetWidth,targetHeight);
- cropCtx.filter="none";
+ const pixels=cropCtx.getImageData(0,0,crop.width,crop.height);
+ for(let p=0;p<pixels.data.length;p+=4){
+  const lum=.2126*pixels.data[p]+.7152*pixels.data[p+1]+.114*pixels.data[p+2];
+  let value;
+  if(mode==="binary")value=lum<195?0:255;
+  else if(mode==="stretch")value=(lum-30)*255/200;
+  else value=((lum/255-.5)*1.55+.5)*255*1.08;
+  value=Math.max(0,Math.min(255,value));
+  pixels.data[p]=value;pixels.data[p+1]=value;pixels.data[p+2]=value;pixels.data[p+3]=255;
+ }
+ cropCtx.putImageData(pixels,0,0);
  const read=await recognizeCertificateImage(crop,30000);
  return read?.data?.text||"";
+}
+function buildCoogoongCanvas(source,sourceWidth,sourceHeight,rotation){
+ const scale=Math.max(1400,Math.min(2200,Math.max(sourceWidth,sourceHeight)))/Math.max(sourceWidth,sourceHeight);
+ const canvas=document.createElement("canvas");
+ canvas.width=Math.max(1,Math.round((rotation?sourceHeight:sourceWidth)*scale));
+ canvas.height=Math.max(1,Math.round((rotation?sourceWidth:sourceHeight)*scale));
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});
+ if(!ctx)throw new Error("No pudimos procesar tu certificado.");
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+ if(rotation===90){ctx.translate(canvas.width,0);ctx.rotate(Math.PI/2);ctx.drawImage(source,0,0,canvas.height,canvas.width);}
+ else if(rotation===-90){ctx.translate(0,canvas.height);ctx.rotate(-Math.PI/2);ctx.drawImage(source,0,0,canvas.height,canvas.width);}
+ else ctx.drawImage(source,0,0,canvas.width,canvas.height);
+ return canvas;
 }
 $("armyCoogoongCertificate")?.addEventListener("change",async(event)=>{
  const input=event.target,file=input.files?.[0];if(!file)return;
  approvedCoogoongCertificate=null;$("armyCoogoongConfirmBlock").hidden=true;
  const clear=()=>{input.value="";};
  if(certificateOcrRunActive){showCoogoongNotice("Espera a que termine la subida anterior.");clear();return;}
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){showCoogoongNotice("Usa una imagen JPG, PNG o WEBP de máximo 8 MB.");clear();return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showCoogoongNotice("Usa una imagen JPG, PNG o WEBP.");clear();return;}
  let countryCode="";
  try{
   countryCode=await getArmyCountry("coogoong");
@@ -950,28 +973,30 @@ $("armyCoogoongCertificate")?.addEventListener("change",async(event)=>{
   let bitmap=null,bitmapUrl=null;
   try{if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file);}catch(_){}
   if(!bitmap){bitmapUrl=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight,image,close(){URL.revokeObjectURL(bitmapUrl);}});image.onerror=()=>reject(new Error("El navegador no pudo abrir esta imagen. Prueba guardarla como JPG o PNG."));image.src=bitmapUrl;});}
-  if(Math.min(bitmap.width,bitmap.height)<250||Math.max(bitmap.width,bitmap.height)<350){bitmap.close?.();throw new Error("La imagen es demasiado pequeña. Sube el certificado completo y nítido.");}
   const source=bitmap.image||bitmap,sourceWidth=bitmap.width,sourceHeight=bitmap.height;
-  const rotateForPortrait=sourceWidth>sourceHeight;
-  const scale=Math.min(2,2200/Math.max(sourceWidth,sourceHeight));
-  const canvas=document.createElement("canvas");
-  canvas.width=Math.max(1,Math.round((rotateForPortrait?sourceHeight:sourceWidth)*scale));
-  canvas.height=Math.max(1,Math.round((rotateForPortrait?sourceWidth:sourceHeight)*scale));
-  const ctx=canvas.getContext("2d",{willReadFrequently:true});
-  if(!ctx)throw new Error("No pudimos procesar tu certificado.");
-  if(rotateForPortrait){ctx.translate(canvas.width,0);ctx.rotate(Math.PI/2);ctx.drawImage(source,0,0,canvas.height,canvas.width);}
-  else ctx.drawImage(source,0,0,canvas.width,canvas.height);
-  bitmap.close?.();
-
   await setCertificateOcrMode(6,"");
-  const reads=[];
-  reads.push(parseCoogoongCertificateText(await readCoogoongRegion(canvas,0,0,1,.64,1400)));
-  reads.push(parseCoogoongCertificateText(await readCoogoongRegion(canvas,0,.68,1,1,1400)));
-  let parsed=mergeCoogoongReads(reads);
-  if(!isCompleteCoogoongRead(parsed)){
-   reads.push(parseCoogoongCertificateText(await readCoogoongRegion(canvas,0,0,1,1,1600)));
-   parsed=mergeCoogoongReads(reads);
+  const attempts=[
+   [0,0,1,.64,1400,"contrast"],
+   [0,.68,1,1,1400,"contrast"],
+   [.15,.02,.85,.17,1200,"binary"],
+   [0,.68,1,1,2000,"binary"],
+   [0,0,1,1,1600,"contrast"],
+   [0,0,1,1,1600,"binary"],
+   [0,0,1,.64,1400,"stretch"]
+  ];
+  const rotations=sourceWidth>sourceHeight?[90,0,-90]:[0];
+  let parsed=null;
+  for(const rotation of rotations){
+   const canvas=buildCoogoongCanvas(source,sourceWidth,sourceHeight,rotation);
+   const reads=[];
+   for(const [x0Ratio,y0Ratio,x1Ratio,y1Ratio,targetWidth,mode] of attempts){
+    reads.push(parseCoogoongCertificateText(await readCoogoongRegion(canvas,x0Ratio,y0Ratio,x1Ratio,y1Ratio,targetWidth,mode)));
+    parsed=mergeCoogoongReads(reads);
+    if(isCompleteCoogoongRead(parsed))break;
+   }
+   if(isCompleteCoogoongRead(parsed))break;
   }
+  bitmap.close?.();
   if(!isCompleteCoogoongRead(parsed))throw new Error("No pudimos procesar tu certificado. Sube la imagen completa y nítida.");
   approvedCoogoongCertificate={
    nickname:parsed.nickname,
