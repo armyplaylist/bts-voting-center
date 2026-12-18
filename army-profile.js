@@ -745,7 +745,7 @@ function updateRankingResetCountdown(){
  const kstNow=Date.now()+9*60*60*1000;
  const remain=86400000-(kstNow%86400000);
  const pad=value=>String(value).padStart(2,"0");
- el.textContent="Se reinicia en "+pad(Math.floor(remain/3600000))+":"+pad(Math.floor(remain%3600000/60000))+":"+pad(Math.floor(remain%60000/1000));
+ el.textContent="Se actualiza en "+pad(Math.floor(remain/3600000))+":"+pad(Math.floor(remain%3600000/60000))+":"+pad(Math.floor(remain%60000/1000));
 }
 updateRankingResetCountdown();
 window.__btsRegisterSecondTick?.(()=>{
