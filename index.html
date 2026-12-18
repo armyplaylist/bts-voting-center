@@ -3700,6 +3700,342 @@ body.dark-mode #army.arcade-screen{
 
 </style>
 
+<style id="diseno-suave-referencia">
+/* ===== DISENO SUAVE (referencias de Romi, 18 dic 2026) =====
+   Pildoras blancas con sombra muy suave y texto oscuro, circulo con
+   brillo violeta en la accion principal, botones redondos blancos de
+   icono, interruptor tipo pildora y desplegables redondeados.
+   Se adapta a la identidad morada: se quedan la foto del concierto,
+   la ARMY Bomb, el titulo pixel, las cuentas regresivas pixel y los
+   encabezados pixel. Solo presentacion: no cambia textos ni logica.
+   Va al final para ganar en cascada a las capas anteriores. */
+:root{
+  --soft-ink:#2b1152; --soft-ink-soft:#4c3482; --soft-violet:#7c3aed;
+  --soft-deep:#5b21b6; --soft-lav:#f1ebff; --soft-lav2:#e9e1ff;
+  --soft-shadow:0 10px 24px rgba(76,29,149,.12),0 2px 6px rgba(76,29,149,.08);
+  --soft-shadow-sm:0 6px 16px rgba(76,29,149,.10),0 1px 4px rgba(76,29,149,.06);
+  --soft-shadow-lg:0 18px 42px rgba(76,29,149,.14),0 3px 10px rgba(76,29,149,.07);
+  --soft-glow:0 0 0 4px rgba(167,139,250,.32),0 8px 20px rgba(124,58,237,.38);
+}
+
+/* --- Botones: pildora blanca suave, texto morado oscuro --- */
+body:not(.dark-mode) .btn, body.dark-mode .btn,
+body:not(.dark-mode) .btn.primary, body.dark-mode .btn.primary,
+body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn,
+body:not(.dark-mode) .vote-card[data-palette] .btn, body.dark-mode .vote-card[data-palette] .btn,
+body:not(.dark-mode) .vote-card[data-palette] .actions .btn:not(.secondary),
+body.dark-mode .vote-card[data-palette] .actions .btn:not(.secondary),
+body:not(.dark-mode) .arcade-screen .vote-card .btn, body.dark-mode .arcade-screen .vote-card .btn{
+  background:#fff !important; color:var(--soft-ink) !important;
+  -webkit-text-fill-color:var(--soft-ink) !important;
+  border:0 !important; border-radius:999px !important;
+  box-shadow:var(--soft-shadow) !important;
+  padding:10px 18px 10px 12px !important; gap:10px;
+  transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+body:not(.dark-mode) .btn:hover, body.dark-mode .btn:hover,
+body:not(.dark-mode) .vote-card[data-palette] .btn:hover, body.dark-mode .vote-card[data-palette] .btn:hover,
+body:not(.dark-mode) .arcade-screen .vote-card .btn:hover, body.dark-mode .arcade-screen .vote-card .btn:hover{
+  background:#fff !important; transform:translateY(-1px);
+  box-shadow:0 14px 30px rgba(76,29,149,.16),0 3px 8px rgba(76,29,149,.08) !important;
+}
+body:not(.dark-mode) .btn:active, body.dark-mode .btn:active{
+  transform:translateY(0) scale(.98); box-shadow:var(--soft-shadow-sm) !important;
+}
+/* Accion principal de votacion: circulo violeta con brillo e icono */
+body:not(.dark-mode) .actions .btn:not(.secondary)::before,
+body.dark-mode .actions .btn:not(.secondary)::before{
+  content:""; flex:none; width:30px; height:30px; border-radius:50%;
+  background-color:#8b5cf6;
+  background-image:linear-gradient(145deg,#a78bfa,#7c3aed),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:center; background-size:cover,16px 16px;
+  box-shadow:var(--soft-glow);
+}
+/* Secundarios (guias y links a la app): lavanda suave, texto oscuro */
+body:not(.dark-mode) .btn.secondary, body.dark-mode .btn.secondary,
+body:not(.dark-mode) .actions .btn.secondary, body.dark-mode .actions .btn.secondary,
+body:not(.dark-mode) .vote-card[data-palette] .btn.secondary, body.dark-mode .vote-card[data-palette] .btn.secondary,
+body:not(.dark-mode) .vote-card[data-palette] .actions .btn.secondary,
+body.dark-mode .vote-card[data-palette] .actions .btn.secondary,
+body:not(.dark-mode) .arcade-screen .vote-card .btn.secondary, body.dark-mode .arcade-screen .vote-card .btn.secondary,
+body:not(.dark-mode) .mama-priority-notice a, body.dark-mode .mama-priority-notice a{
+  background:var(--soft-lav) !important; color:var(--soft-deep) !important;
+  -webkit-text-fill-color:var(--soft-deep) !important;
+  border:0 !important; border-radius:999px !important;
+  box-shadow:var(--soft-shadow-sm) !important; padding:10px 18px !important;
+}
+body:not(.dark-mode) .btn.secondary:hover, body.dark-mode .btn.secondary:hover,
+body:not(.dark-mode) .vote-card[data-palette] .btn.secondary:hover,
+body.dark-mode .vote-card[data-palette] .btn.secondary:hover,
+body:not(.dark-mode) .arcade-screen .vote-card .btn.secondary:hover,
+body.dark-mode .arcade-screen .vote-card .btn.secondary:hover{
+  background:var(--soft-lav2) !important; color:var(--soft-deep) !important;
+  -webkit-text-fill-color:var(--soft-deep) !important;
+}
+/* Otros botones de funcion: misma pildora suave */
+body:not(.dark-mode) .kst-button, body.dark-mode .kst-button,
+body:not(.dark-mode) .complete-toggle, body.dark-mode .complete-toggle,
+body:not(.dark-mode) .reset-toggle, body.dark-mode .reset-toggle,
+body:not(.dark-mode) .filter, body.dark-mode .filter,
+body:not(.dark-mode) .birthday-filter, body.dark-mode .birthday-filter{
+  background:#fff !important; color:var(--soft-ink) !important;
+  -webkit-text-fill-color:var(--soft-ink) !important;
+  border:0 !important; border-radius:999px !important; box-shadow:var(--soft-shadow-sm) !important;
+}
+body:not(.dark-mode) .filter.active, body.dark-mode .filter.active,
+body:not(.dark-mode) .birthday-filter.active, body.dark-mode .birthday-filter.active,
+body:not(.dark-mode) .filter:hover, body.dark-mode .filter:hover,
+body:not(.dark-mode) .birthday-filter:hover, body.dark-mode .birthday-filter:hover,
+body:not(.dark-mode) .complete-toggle:hover, body.dark-mode .complete-toggle:hover,
+body:not(.dark-mode) .kst-button:hover, body.dark-mode .kst-button:hover{
+  background:linear-gradient(145deg,#8b5cf6,#6d28d9) !important; color:#fff !important;
+  -webkit-text-fill-color:#fff !important; box-shadow:var(--soft-glow) !important;
+}
+body:not(.dark-mode) .btn:focus-visible, body.dark-mode .btn:focus-visible,
+body:not(.dark-mode) nav a:focus-visible, body.dark-mode nav a:focus-visible,
+body:not(.dark-mode) .filter:focus-visible, body.dark-mode .filter:focus-visible,
+body:not(.dark-mode) .motion-btn:focus-visible, body.dark-mode .motion-btn:focus-visible{
+  outline:3px solid rgba(139,92,246,.55) !important; outline-offset:2px;
+}
+
+/* --- Navegacion: barra blanca suave, pildoras, activa con brillo --- */
+body:not(.dark-mode) nav, body.dark-mode nav{
+  background:rgba(255,255,255,.92) !important; border:0 !important;
+  border-radius:999px !important; box-shadow:var(--soft-shadow) !important;
+  backdrop-filter:blur(14px);
+}
+body:not(.dark-mode) nav a, body.dark-mode nav a{
+  background:transparent !important; color:var(--soft-ink-soft) !important;
+  -webkit-text-fill-color:var(--soft-ink-soft) !important;
+  border:0 !important; border-radius:999px !important; box-shadow:none !important;
+  transition:background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+body:not(.dark-mode) nav a:hover, body.dark-mode nav a:hover{
+  background:var(--soft-lav) !important; color:var(--soft-deep) !important;
+  -webkit-text-fill-color:var(--soft-deep) !important;
+}
+body:not(.dark-mode) nav a.active, body.dark-mode nav a.active,
+body:not(.dark-mode) nav a[aria-current="page"], body.dark-mode nav a[aria-current="page"]{
+  background:linear-gradient(145deg,#8b5cf6,#6d28d9) !important; color:#fff !important;
+  -webkit-text-fill-color:#fff !important; box-shadow:var(--soft-glow) !important;
+}
+/* Interruptor de animacion: pildora con perilla (gris apagado, violeta con brillo encendido) */
+body:not(.dark-mode) button#motionBtn, body.dark-mode button#motionBtn,
+body:not(.dark-mode) .motion-btn, body.dark-mode .motion-btn{
+  background:#fff !important; color:var(--soft-ink) !important;
+  -webkit-text-fill-color:var(--soft-ink) !important;
+  border:0 !important; border-radius:999px !important; box-shadow:var(--soft-shadow-sm) !important;
+  display:inline-flex !important; align-items:center; gap:9px; padding:7px 14px 7px 8px !important;
+}
+body:not(.dark-mode) button#motionBtn:hover, body.dark-mode button#motionBtn:hover{
+  background:#fff !important;
+}
+.motion-btn .motion-dot{
+  position:relative; flex:none; width:44px; height:26px; border-radius:999px;
+  border:0 !important; background:#e4e0ee;
+  box-shadow:inset 0 1px 3px rgba(43,17,82,.18);
+  transition:background .2s ease, box-shadow .2s ease;
+}
+.motion-btn .motion-dot::after{
+  content:""; position:absolute; top:3px; left:3px; width:20px; height:20px;
+  border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(43,17,82,.28);
+  transition:transform .2s ease;
+}
+.motion-btn[aria-pressed="true"] .motion-dot{
+  background:linear-gradient(145deg,#a78bfa,#7c3aed);
+  box-shadow:0 0 0 3px rgba(167,139,250,.30),0 4px 12px rgba(124,58,237,.40);
+}
+.motion-btn[aria-pressed="true"] .motion-dot::after{transform:translateX(18px)}
+
+/* --- Hero: contenedor suave; se quedan foto, ARMY Bomb y titulo pixel --- */
+body:not(.dark-mode) .hero, body.dark-mode .hero{
+  border:0 !important; border-radius:28px !important; box-shadow:var(--soft-shadow-lg) !important;
+}
+body:not(.dark-mode) .era, body.dark-mode .era{
+  background:linear-gradient(145deg,#8b5cf6,#6d28d9) !important; color:#fff !important;
+  -webkit-text-fill-color:#fff !important; border:0 !important; border-radius:999px !important;
+  box-shadow:var(--soft-glow) !important;
+}
+.pixo-nextbar{
+  border:0 !important; box-shadow:var(--soft-shadow) !important;
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+body:not(.dark-mode) .pixo-nextbar, body.dark-mode .pixo-nextbar{
+  background:#fff !important; color:var(--soft-ink) !important;
+  -webkit-text-fill-color:var(--soft-ink) !important;
+}
+.pixo-nextbar:hover{transform:translateY(-1px); box-shadow:0 14px 30px rgba(76,29,149,.16) !important}
+body:not(.dark-mode) .pixo-nextbar .pixo-next-go, body.dark-mode .pixo-nextbar .pixo-next-go{
+  background:linear-gradient(145deg,#a78bfa,#7c3aed) !important; color:#fff !important;
+  -webkit-text-fill-color:#fff !important; border:0 !important; box-shadow:var(--soft-glow) !important;
+}
+/* Iconos de esquina: redondos blancos con sombra suave, icono oscuro */
+body:not(.dark-mode) .hero .hero-controls .language-control,
+body.dark-mode .hero .hero-controls .language-control,
+body:not(.dark-mode) .hero .hero-share .hero-share-icon,
+body.dark-mode .hero .hero-share .hero-share-icon{
+  background:#fff !important; color:var(--soft-ink) !important;
+  -webkit-text-fill-color:var(--soft-ink) !important;
+  border:0 !important; border-radius:50% !important; box-shadow:var(--soft-shadow) !important;
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+body:not(.dark-mode) .hero .hero-controls .language-control:hover,
+body.dark-mode .hero .hero-controls .language-control:hover,
+body:not(.dark-mode) .hero .hero-share .hero-share-icon:hover,
+body.dark-mode .hero .hero-share .hero-share-icon:hover{
+  background:#fff !important; transform:translateY(-1px);
+  box-shadow:0 14px 30px rgba(76,29,149,.18) !important;
+}
+.hero .hero-share-icon svg{stroke:var(--soft-ink)}
+
+/* --- Paneles y tarjetas: blancos suaves, sin marco duro --- */
+body:not(.dark-mode) .panel.arcade-screen:not(#army), body.dark-mode .panel.arcade-screen:not(#army){
+  border:0 !important; outline:0 !important; border-radius:28px !important;
+  background:linear-gradient(180deg,#ffffff,#fbf8ff) !important;
+  box-shadow:var(--soft-shadow-lg) !important;
+}
+body:not(.dark-mode) .arcade-screen .vote-card, body.dark-mode .arcade-screen .vote-card,
+body:not(.dark-mode) .arcade-screen .birthday-card, body.dark-mode .arcade-screen .birthday-card,
+body:not(.dark-mode) .arcade-screen .guide-step, body.dark-mode .arcade-screen .guide-step,
+body:not(.dark-mode) .arcade-screen .rule-box, body.dark-mode .arcade-screen .rule-box,
+body:not(.dark-mode) .arcade-screen .clock-box, body.dark-mode .arcade-screen .clock-box,
+body:not(.dark-mode) .arcade-screen .note, body.dark-mode .arcade-screen .note{
+  background:#fff !important; border:0 !important; border-radius:24px !important;
+  box-shadow:var(--soft-shadow) !important;
+}
+.vote-logo{border-radius:16px !important; box-shadow:0 8px 18px rgba(76,29,149,.22) !important}
+body:not(.dark-mode) .pill, body.dark-mode .pill,
+body:not(.dark-mode) .arcade-screen .pill, body.dark-mode .arcade-screen .pill{
+  background:#fff !important; color:var(--soft-deep) !important;
+  -webkit-text-fill-color:var(--soft-deep) !important;
+  border:0 !important; border-radius:999px !important; box-shadow:var(--soft-shadow-sm) !important;
+}
+body:not(.dark-mode) .pill.live, body.dark-mode .pill.live{
+  background:#e7f8ee !important; color:#157347 !important;
+  -webkit-text-fill-color:#157347 !important;
+  box-shadow:0 0 0 3px rgba(74,222,128,.25),0 6px 16px rgba(21,115,71,.16) !important;
+}
+.vote-close{
+  border:0 !important; border-radius:18px !important;
+  background:linear-gradient(135deg,#f3eeff,#e9e1ff) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+}
+body:not(.dark-mode) .arcade-screen .vote-countdown, body.dark-mode .arcade-screen .vote-countdown,
+body:not(.dark-mode) .arcade-screen .deadline, body.dark-mode .arcade-screen .deadline{
+  background:var(--soft-lav) !important; border:0 !important; border-radius:18px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+}
+/* Guias "Como votar": fila suave tipo pildora */
+.vote-how{
+  border:0 !important; border-radius:20px !important; background:var(--soft-lav) !important;
+  box-shadow:var(--soft-shadow-sm);
+}
+.vote-how summary{border-radius:20px}
+.vote-how-body{background:#fff; border-radius:0 0 20px 20px}
+.empty{
+  border:0 !important; border-radius:20px !important; background:#fff !important;
+  box-shadow:var(--soft-shadow-sm);
+}
+
+/* --- Desplegables e inputs: redondeados suaves con chevron --- */
+body:not(.dark-mode) select, body.dark-mode select,
+body:not(.dark-mode) .time-select, body.dark-mode .time-select{
+  appearance:none; -webkit-appearance:none;
+  background-color:#fff !important; color:var(--soft-ink) !important;
+  border:0 !important; border-radius:16px !important;
+  box-shadow:var(--soft-shadow-sm) !important;
+  padding:12px 40px 12px 16px !important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234c3482' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat:no-repeat !important; background-position:right 14px center !important;
+  background-size:16px 16px !important;
+}
+body:not(.dark-mode) input:not([type="radio"]):not([type="file"]):not([type="checkbox"]),
+body.dark-mode input:not([type="radio"]):not([type="file"]):not([type="checkbox"]),
+body:not(.dark-mode) textarea, body.dark-mode textarea{
+  background:#fff !important; color:var(--soft-ink) !important;
+  border:0 !important; border-radius:16px !important; box-shadow:var(--soft-shadow-sm) !important;
+}
+body:not(.dark-mode) select:focus-visible, body.dark-mode select:focus-visible,
+body:not(.dark-mode) input:focus-visible, body.dark-mode input:focus-visible,
+body:not(.dark-mode) textarea:focus-visible, body.dark-mode textarea:focus-visible{
+  outline:3px solid rgba(139,92,246,.50) !important; outline-offset:1px;
+}
+/* El selector de idioma de la esquina sigue invisible sobre su icono */
+body:not(.dark-mode) .hero .language-control select, body.dark-mode .hero .language-control select{
+  background:transparent !important; box-shadow:none !important; padding:0 !important;
+  background-image:none !important;
+}
+
+/* --- Pie: suave, sin marco duro --- */
+body:not(.dark-mode) .footer, body.dark-mode .footer{
+  border:0 !important; border-radius:28px !important; box-shadow:var(--soft-shadow-lg) !important;
+}
+
+/* --- Mi Perfil: mismo lenguaje suave, se queda lavanda y letra predeterminada --- */
+#army .army-profile-actions .btn,
+#army .army-ranking-filter button{
+  background:#fff !important; color:var(--soft-ink) !important;
+  -webkit-text-fill-color:var(--soft-ink) !important;
+  border:0 !important; border-radius:999px !important; box-shadow:var(--soft-shadow-sm) !important;
+}
+#army .army-profile-actions .btn.is-selected,
+#army .army-ranking-filter button.is-active{
+  background:linear-gradient(145deg,#8b5cf6,#6d28d9) !important; color:#fff !important;
+  -webkit-text-fill-color:#fff !important; box-shadow:var(--soft-glow) !important;
+}
+#army .btn{
+  border-radius:999px !important;
+  box-shadow:0 12px 26px rgba(109,40,217,.28),0 2px 6px rgba(109,40,217,.16) !important;
+}
+#army .btn.secondary{
+  background:#fff !important; color:var(--soft-ink) !important;
+  -webkit-text-fill-color:var(--soft-ink) !important; box-shadow:var(--soft-shadow-sm) !important;
+}
+#army .army-mnet-categories label{
+  background:#fff !important; border-radius:999px !important; box-shadow:var(--soft-shadow-sm) !important;
+}
+#army .army-mnet-categories label:hover{background:#fbf9ff !important}
+#army .army-mnet-categories label:has(input:checked){
+  background:var(--soft-lav) !important;
+  box-shadow:0 0 0 2px rgba(139,92,246,.45),0 10px 24px rgba(109,40,217,.16) !important;
+}
+#army .army-cert-accordion-toggle{
+  background:#fff !important; border-radius:999px !important; box-shadow:var(--soft-shadow-sm) !important;
+}
+#army .army-edit-close,
+#army .army-friends-coverflow-arrow{
+  background:#fff !important; border:0 !important; border-radius:50% !important;
+  box-shadow:var(--soft-shadow-sm) !important;
+}
+#army .army-delete-certificate,
+#army .army-friend-copy{
+  background:#fff !important; color:var(--soft-ink) !important;
+  -webkit-text-fill-color:var(--soft-ink) !important;
+  border:0 !important; border-radius:999px !important; box-shadow:var(--soft-shadow-sm) !important;
+}
+#army input:not([type="radio"]):not([type="file"]),
+#army select{
+  background-color:#fff !important; border-radius:16px !important;
+  box-shadow:var(--soft-shadow-sm) !important;
+}
+#army select{
+  appearance:none; -webkit-appearance:none; padding-right:40px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234c3482' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 14px center; background-size:16px 16px;
+}
+#army .army-mnet-notice-box{
+  border-radius:26px !important; box-shadow:0 24px 56px rgba(43,17,82,.28) !important;
+}
+
+@media (prefers-reduced-motion:reduce){
+  body:not(.dark-mode) .btn, body.dark-mode .btn,
+  .pixo-nextbar, .motion-btn .motion-dot, .motion-btn .motion-dot::after{
+    transition:none !important;
+  }
+  body:not(.dark-mode) .btn:hover, body.dark-mode .btn:hover,
+  .pixo-nextbar:hover{transform:none}
+}
+</style>
 <script type="module" id="army-profile-loader">
 (() => {
   const profile = document.getElementById("army");
