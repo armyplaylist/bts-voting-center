@@ -163,38 +163,76 @@ function fillCountryOptions(){
  if(select.options.length>1)return;
  for(const [code,name] of armyCountries){const option=document.createElement("option");option.value=code;option.textContent=name;select.append(option);}
 }
-function renderCountryRanking(listId,rows,unavailable=false){
- const list=$(listId);if(!list)return;
- list.innerHTML="";
- const ranking=(rows||[])
+const armyCountryCoords={MX:[23.6,-102.6],US:[39.8,-98.6],CA:[56.1,-106.3],GT:[15.5,-90.3],HN:[15.2,-86.4],SV:[13.8,-88.9],NI:[12.9,-85],CR:[9.7,-84],PA:[8.5,-80.8],CU:[21.5,-78.7],DO:[18.7,-70.2],PR:[18.2,-66.5],CO:[4.6,-74.1],VE:[7.1,-66.2],EC:[-1.8,-78.2],PE:[-9.2,-75],BR:[-14.2,-51.9],BO:[-16.3,-63.6],PY:[-23.4,-58.4],CL:[-31.8,-70.7],AR:[-38.4,-63.6],UY:[-32.5,-55.8],ES:[40.2,-3.6],PT:[39.6,-8],FR:[46.6,2.5],GB:[54,-2.5],IE:[53.2,-8.2],DE:[51.2,10.4],NL:[52.2,5.3],BE:[50.6,4.6],CH:[46.8,8.2],AT:[47.6,14.1],IT:[42.8,12.8],PL:[51.9,19.1],CZ:[49.8,15.5],SK:[48.7,19.7],HU:[47.2,19.5],RO:[45.9,25],BG:[42.8,25.5],GR:[39.1,21.8],SE:[62,15],NO:[64.6,11.5],FI:[63.2,25.9],DK:[56.3,9.5],UA:[48.4,31.2],RU:[61.5,105.3],TR:[38.9,35.2],IL:[31,34.9],SA:[24.6,45.1],AE:[24.2,54.3],QA:[25.4,51.2],EG:[26.8,30.8],MA:[31.8,-6],DZ:[28.3,1.7],NG:[9.6,7.5],KE:[0.5,37.9],ZA:[-29,24.7],IN:[21.1,78.4],PK:[30.4,69.3],BD:[23.7,90.4],TH:[15.9,101],VN:[14.1,108.3],MY:[4.2,102.2],SG:[1.35,103.8],ID:[-2.2,118],PH:[12.9,121.8],CN:[35,104.9],TW:[23.7,121],HK:[22.3,114.2],JP:[36.2,138.3],KR:[36.5,127.9],AU:[-25.3,133.8],NZ:[-41.8,172.8],NP:[28.4,84.1],LK:[7.9,80.7],MM:[21.9,96],KH:[12.6,105],LA:[19.9,102.5],MN:[46.9,103.8],KZ:[48.2,66.9],UZ:[41.4,64.6],IR:[32.4,53.7],IQ:[33.2,43.7],JO:[31.2,36.6],LB:[33.9,35.9],KW:[29.3,47.5],OM:[21.5,57.9],GH:[8.2,-1.2],CI:[7.6,-5.6],CM:[5.7,12.3],AO:[-12.5,17.9],ET:[9.1,40.5],TZ:[-6.4,35],MZ:[-17.3,35.5],MG:[-19,47],IS:[65,-18.7],HR:[45.3,16.4],RS:[44,20.8],BA:[43.9,17.7],AL:[41.2,20.2],MK:[41.6,21.7],SI:[46.1,14.9],LT:[56,23.9],LV:[56.9,24.6],EE:[58.6,25],BY:[53.7,27.9],GE:[42.3,43.7],AM:[40.3,44.9],AZ:[40.1,47.6],FJ:[-17.7,178.1]};
+const armyMapRows=["0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000011111111000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000011111111100000000000000000000000000000111111111000000000000000000","0000011111111110000000000000000000111111111100000000000011100000000001111111111111111111111110000000","0000111111111111111111111000000000011111100000000000001111111111111111111111111111111111111111111100","0000111111111111111111111111000000001110000000000000111111111111111111111111111111111111111111111100","0000011100001111111111111111100000000000000000000001111111111111111111111111111111111111111111100000","0000000000000111111111111111111000000000000000000100111111111111111111111111111111111111111111000000","0000000000000011111111111111111100000000000000000101111111111111111111111111111111111111111111000000","0000000000000001111111111111111110000000000000000111111111111111111111111111111111111111111110000000","0000000000000000111111111111111110000000000000000011111111000111111111111111111111111111111100000000","0000000000000000111111111111110000000000000000011110001111000111111111111111111111111111100000000000","0000000000000000111111111111100000000000000000011100001010111111111111111111111111111111100000000000","0000000000000000011111111111100000000000000000001111100000111111111111111111111111111110000000000000","0000000000000000001111111111000000000000000000001111111111011111111111111111111111110000000000000000","0000000000000000000111100001000000000000000000011111111111111111111111111111111111110000000000000000","0000000000000000000111100000000000000000000000111111111111111111100001111111111111100000000000000000","0000000000000000000001100100000000000000000001111111111111111111110001111100111110000000000000000000","0000000000000000000000011100000000000000000001111111111111111111100000111000111100010000000000000000","0000000000000000000000000010000000000000000001111111111111111111000000010000011100010000000000000000","0000000000000000000000000000001100000000000000111111111111111111000000010000011100010000000000000000","0000000000000000000000000000011111100000000000011111111111111111000000000000001000110000000000000000","0000000000000000000000000000111111110000000000000000111111111110000000000000000001100000000000000000","0000000000000000000000000000111111110000000000000000111111111100000000000000000011110000000000000000","0000000000000000000000000000111111111100000000000000011111111100000000000000000000010001110000000000","0000000000000000000000000000111111111111000000000000011111111000000000000000000110000000111000000000","0000000000000000000000000000011111111111000000000000011111111000000000000000000000000000000000000000","0000000000000000000000000000011111111110000000000000011111111000000000000000000000000111010000000000","0000000000000000000000000000001111111110000000000000001111110011000000000000000000001111110000000000","0000000000000000000000000000000111111110000000000000001111110010000000000000000000111111111100000000","0000000000000000000000000000001111111000000000000000001111100010000000000000000000111111111100000000","0000000000000000000000000000001111110000000000000000001111100000000000000000000000111111111100000000","0000000000000000000000000000001111110000000000000000000111000000000000000000000000111111111100000000","0000000000000000000000000000001111100000000000000000000000000000000000000000000000000000111100000000","0000000000000000000000000000001111000000000000000000000000000000000000000000000000000000000000000010","0000000000000000000000000000001110000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000011100000000000000000000000000000000000000000000000000000000000000001000","0000000000000000000000000000011000000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"];
+const armyRankingState={app:"mnet",mnet:{rows:[],unavailable:false},coogoong:{rows:[],unavailable:false},whosfan:{rows:[],unavailable:false}};
+const armyRankingMeta={
+ mnet:{caption:"Ranking global por país según los usuarios de Mnet Plus.",unit:value=>value===1?" usuario":" usuarios",value:row=>Number(row.participant_count||0)},
+ coogoong:{caption:"Ranking global por país según los votos de coogoong.",unit:value=>value===1?" voto":" votos",value:row=>row.total_votes==null?null:Number(row.total_votes)},
+ whosfan:{caption:"Ranking global por país según los votos de Whosfan.",unit:value=>value===1?" voto":" votos",value:row=>row.total_votes==null?null:Number(row.total_votes)}
+};
+function armyRankingRows(app){
+ const meta=armyRankingMeta[app];
+ return (armyRankingState[app].rows||[])
   .filter(row=>/^[A-Z]{2}$/.test(row.country_code||""))
   .map(row=>({
    code:row.country_code,
    country:armyCountries.find(item=>item[0]===row.country_code)?.[1]||row.country_code,
-   certificates:Number(row.certificate_count||0),
+   value:meta.value(row),
    participants:Number(row.participant_count||0)
   }))
-  .sort((x,y)=>y.certificates-x.certificates||y.participants-x.participants||x.country.localeCompare(y.country,"es"));
+  .filter(row=>row.value!=null&&row.value>0)
+  .sort((x,y)=>y.value-x.value||y.participants-x.participants||x.country.localeCompare(y.country,"es"));
+}
+function renderArmyWorldMap(ranking){
+ const host=$("armyWorldMap");if(!host)return;
+ const top=Math.max(1,...ranking.map(row=>row.value));
+ let dots="";
+ armyMapRows.forEach((row,r)=>{for(let c=0;c<row.length;c++){if(row[c]==="1")dots+='<circle cx="'+(c*10+5)+'" cy="'+(r*10+5)+'" r="2.1"/>';}});
+ let markers="";
+ for(const row of ranking){
+  const coord=armyCountryCoords[row.code];if(!coord)continue;
+  const x=(coord[1]+180)/360*1000,y=(82-coord[0])/140*400;
+  const glow=Math.max(.25,Math.sqrt(row.value/top));
+  markers+='<g style="--marker-glow:'+glow.toFixed(3)+'"><circle class="army-map-halo" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(9+glow*10).toFixed(1)+'"/><circle class="army-map-pin" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(3+glow*2.6).toFixed(1)+'"/></g>';
+ }
+ host.innerHTML='<svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g class="army-map-dots">'+dots+"</g>"+markers+"</svg>";
+}
+function renderArmyGlobalRanking(){
+ const app=armyRankingState.app,meta=armyRankingMeta[app],state=armyRankingState[app];
+ document.querySelectorAll("[data-ranking-app]").forEach(button=>{
+  const active=button.dataset.rankingApp===app;
+  button.classList.toggle("is-active",active);
+  button.setAttribute("aria-selected",String(active));
+ });
+ const caption=$("armyRankingCaption");if(caption)caption.textContent=meta.caption;
+ const ranking=armyRankingRows(app);
+ renderArmyWorldMap(ranking);
+ const list=$("armyGlobalCountryRanking");if(!list)return;
+ list.innerHTML="";
  if(!ranking.length){
   const li=document.createElement("li");li.className="army-muted";
-  li.textContent=unavailable?"Aún no está activado.":"Aún no hay registros.";
+  li.textContent=state.unavailable?"Aún no está activado.":"Aún no hay registros.";
   list.append(li);return;
  }
- const top=Math.max(1,...ranking.map(row=>row.certificates));
+ const top=Math.max(1,...ranking.map(row=>row.value));
  ranking.forEach((row,index)=>{
   const li=document.createElement("li");
   const name=document.createElement("span");name.className="army-global-country-name";
   name.textContent="#"+(index+1)+" "+armyFlag(row.code)+" "+row.country;
   const bomb=document.createElement("span");bomb.className="army-country-bomb";bomb.setAttribute("aria-hidden","true");
-  bomb.style.setProperty("--bomb-glow",Math.max(.18,Math.sqrt(row.certificates/top)).toFixed(3));
+  bomb.style.setProperty("--bomb-glow",Math.max(.18,Math.sqrt(row.value/top)).toFixed(3));
   bomb.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="14.5" r="7.5" fill="#7c3aed"/><rect x="10.4" y="2" width="3.2" height="4.6" rx="1" fill="#2b1152"/><circle cx="12" cy="14.5" r="3" fill="#c4b5fd"/><circle cx="12" cy="6.4" r="1.4" fill="#ef4444"/></svg>';
   const count=document.createElement("span");count.className="army-global-country-count";
-  count.textContent=row.certificates.toLocaleString("es-MX")+" cert.";
+  count.textContent=row.value.toLocaleString("es-MX")+meta.unit(row.value);
   li.append(name,bomb,count);list.append(li);
  });
 }
-const renderMnetCountryRanking=(rows,unavailable=false)=>renderCountryRanking("armyMnetCountryRanking",rows,unavailable);
-const renderCoogoongCountryRanking=(rows,unavailable=false)=>renderCountryRanking("armyCoogoongCountryRanking",rows,unavailable);
+document.querySelectorAll("[data-ranking-app]").forEach(button=>button.addEventListener("click",()=>{
+ armyRankingState.app=button.dataset.rankingApp;
+ renderArmyGlobalRanking();
+}));
+renderArmyGlobalRanking();
 function renderMnetHistory(rows,unavailable=false){
  const list=$("armyMnetHistory");if(!list)return;
  list.innerHTML="";
@@ -237,7 +275,8 @@ async function loadMnetPlus(){
  const errors=[rankingError,historyError].filter(Boolean);
  mnetStorageReady=!isMnetStorageMissing(historyError);
  if(errors.some(error=>!isMnetStorageMissing(error)))console.warn("No se pudo cargar todo Mnet Plus:",errors);
- renderMnetCountryRanking(rankingResult.status==="fulfilled"&&!rankingResult.value.error?rankingResult.value.data||[]:[],isMnetStorageMissing(rankingError));
+ armyRankingState.mnet={rows:rankingResult.status==="fulfilled"&&!rankingResult.value.error?rankingResult.value.data||[]:[],unavailable:isMnetStorageMissing(rankingError)};
+ renderArmyGlobalRanking();
  renderMnetHistory(historyResult.status==="fulfilled"&&!historyResult.value.error?historyResult.value.data||[]:[],isMnetStorageMissing(historyError));
 }
 function renderCoogoongHistory(rows,unavailable=false){
@@ -257,7 +296,7 @@ function renderCoogoongHistory(rows,unavailable=false){
   const actions=document.createElement("div");actions.className="army-history-actions";
   const remove=document.createElement("button");remove.type="button";remove.className="army-delete-certificate";remove.textContent="Eliminar certificado";
   remove.addEventListener("click",async()=>{
-   if(!window.confirm("¿Eliminar este certificado de coogoong? El ranking coogoong por país se recalculará sin este registro."))return;
+   if(!window.confirm("¿Eliminar este certificado de coogoong? El ranking global por país se recalculará sin este registro."))return;
    remove.disabled=true;remove.textContent="Eliminando…";
    try{
     const {data:deleted,error}=await supabase.from("army_coogoong_certificates").delete().eq("id",row.id).eq("user_id",currentUser.id).select("id");
@@ -282,7 +321,10 @@ async function loadCoogoong(){
  const rankingError=resultError(rankingResult),historyError=resultError(historyResult);
  const errors=[rankingError,historyError].filter(Boolean);
  if(errors.some(error=>!isCoogoongStorageMissing(error)))console.warn("No se pudo cargar todo coogoong:",errors);
- renderCoogoongCountryRanking(rankingResult.status==="fulfilled"&&!rankingResult.value.error?rankingResult.value.data||[]:[],isCoogoongStorageMissing(rankingError));
+ const coogoongRankingRows=rankingResult.status==="fulfilled"&&!rankingResult.value.error?rankingResult.value.data||[]:[];
+ const coogoongVotesMissing=coogoongRankingRows.length>0&&coogoongRankingRows.some(row=>row.total_votes==null);
+ armyRankingState.coogoong={rows:coogoongRankingRows,unavailable:isCoogoongStorageMissing(rankingError)||coogoongVotesMissing};
+ renderArmyGlobalRanking();
  renderCoogoongHistory(historyResult.status==="fulfilled"&&!historyResult.value.error?historyResult.value.data||[]:[],isCoogoongStorageMissing(historyError));
 }
 $("armyEditProfileToggle").addEventListener("click",()=>{

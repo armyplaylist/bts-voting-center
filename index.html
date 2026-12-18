@@ -1152,8 +1152,14 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
    <div id="armyHomePanel">
   <section class="army-block army-global-ranking" aria-labelledby="armyWorldMapTitle">
    <h3 id="armyWorldMapTitle">ARMYS VOTANTES</h3>
-   <p class="army-muted">Ranking global por país según los certificados de Mnet Plus registrados.</p>
-   <ol id="armyMnetCountryRanking" class="army-global-country-ranking"><li class="army-muted">Aún no hay registros.</li></ol>
+   <div class="army-ranking-filter" role="tablist" aria-label="Filtrar ranking por app">
+    <button type="button" role="tab" data-ranking-app="mnet" aria-selected="true">Mnet Plus</button>
+    <button type="button" role="tab" data-ranking-app="coogoong" aria-selected="false">coogoong</button>
+    <button type="button" role="tab" data-ranking-app="whosfan" aria-selected="false">Whosfan</button>
+   </div>
+   <p class="army-muted" id="armyRankingCaption">Ranking global por país según los usuarios de Mnet Plus.</p>
+   <div class="army-world-map" id="armyWorldMap" role="img" aria-label="Mapa mundial de ARMY votantes por país"></div>
+   <ol id="armyGlobalCountryRanking" class="army-global-country-ranking"><li class="army-muted">Aún no hay registros.</li></ol>
   </section>
   <section class="army-block army-mnet-block" id="armyMnetBlock" aria-labelledby="armyMnetTitle">
    <h3 id="armyMnetTitle">Certificados de Mnet Plus</h3>
@@ -1195,11 +1201,6 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
      <p id="armyCoogoongNoticeText">Gracias por votar</p>
      <button type="button" class="btn" id="armyCoogoongNoticeClose">Cerrar</button>
     </div>
-   </div>
-   <div class="army-mnet-own">
-    <h4>Ranking coogoong por país</h4>
-    <p class="army-muted">Ranking por país según los certificados de coogoong registrados.</p>
-    <ol id="armyCoogoongCountryRanking" class="army-global-country-ranking"><li class="army-muted">Aún no hay registros.</li></ol>
    </div>
    <div class="army-mnet-own">
     <h4>Mis certificados de coogoong</h4>
@@ -2652,6 +2653,16 @@ window.addEventListener("popstate", function(){ setTimeout(armVisiblePanel, 30);
 #army .army-mnet-notice-box p{margin:0 0 18px;color:#3b1178;font-size:1.15rem;font-weight:900;line-height:1.4}
 #army .army-mnet-own{margin-top:18px}
 #army .army-global-ranking{margin-top:18px}
+#army .army-ranking-filter{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+#army .army-ranking-filter button{flex:1 1 0;min-width:96px;min-height:42px;padding:9px 12px;border:2px solid #c4b5fd;border-radius:999px;background:#f5f3ff;color:#3b1178;font:inherit;font-size:.85rem;font-weight:900;cursor:pointer}
+#army .army-ranking-filter button.is-active{background:#7c3aed;border-color:#2b1152;color:#fff;box-shadow:3px 3px 0 #2b1152}
+#army .army-world-map{margin-top:12px;padding:10px 6px;border:2px solid #2b1152;border-radius:16px;background:radial-gradient(120% 140% at 50% 0%,#1d2a6b 0%,#101a4d 45%,#0a1030 100%);box-shadow:3px 3px 0 #ddd6fe;overflow:hidden}
+#army .army-world-map svg{display:block;width:100%;height:auto}
+#army .army-map-dots circle{fill:#38bdf8;opacity:.75}
+#army .army-map-halo{fill:rgba(167,139,250,calc(.16 + var(--marker-glow)*.32));animation:army-map-pulse 2.8s ease-in-out infinite}
+#army .army-map-pin{fill:#e9d5ff;stroke:#a78bfa;stroke-width:1.6;filter:drop-shadow(0 0 calc(3px + var(--marker-glow)*8px) rgba(167,139,250,.95))}
+@keyframes army-map-pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#army .army-map-halo{animation:none}}
 #army .army-global-country-ranking{margin:12px 0 0;padding:0;list-style:none;border:2px solid #ddd6fe;border-radius:12px;background:#fbf9ff;box-shadow:2px 2px 0 #ede9fe}
 #army .army-global-country-ranking li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #ede9fe;font-size:.9rem}
 #army .army-global-country-ranking li:first-child{border-top:0}
