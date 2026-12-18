@@ -7,7 +7,10 @@ const authBox=$("armyAuth"), dashboard=$("armyDashboard"), authForm=$("armyAuthF
 let currentUser=null, currentUsername="", tesseractWorker=null, certificateOcrRunActive=false, approvedMnetCertificate=null, mnetStorageReady=true, approvedCoogoongCertificate=null, approvedWhosfanCertificate=null;
 const armyCountries=[["AF","Afganistán"],["AL","Albania"],["DZ","Argelia"],["AD","Andorra"],["AO","Angola"],["AG","Antigua y Barbuda"],["AR","Argentina"],["AM","Armenia"],["AU","Australia"],["AT","Austria"],["AZ","Azerbaiyán"],["BS","Bahamas"],["BH","Baréin"],["BD","Bangladés"],["BB","Barbados"],["BY","Bielorrusia"],["BE","Bélgica"],["BZ","Belice"],["BJ","Benín"],["BT","Bután"],["BO","Bolivia"],["BA","Bosnia y Herzegovina"],["BW","Botsuana"],["BR","Brasil"],["BN","Brunéi"],["BG","Bulgaria"],["BF","Burkina Faso"],["BI","Burundi"],["CV","Cabo Verde"],["KH","Camboya"],["CM","Camerún"],["CA","Canadá"],["CF","República Centroafricana"],["TD","Chad"],["CL","Chile"],["CN","China"],["CO","Colombia"],["KM","Comoras"],["CG","Congo"],["CD","República Democrática del Congo"],["CR","Costa Rica"],["CI","Costa de Marfil"],["HR","Croacia"],["CU","Cuba"],["CY","Chipre"],["CZ","Chequia"],["DK","Dinamarca"],["DJ","Yibuti"],["DM","Dominica"],["DO","República Dominicana"],["EC","Ecuador"],["EG","Egipto"],["SV","El Salvador"],["GQ","Guinea Ecuatorial"],["ER","Eritrea"],["EE","Estonia"],["SZ","Esuatini"],["ET","Etiopía"],["FJ","Fiyi"],["FI","Finlandia"],["FR","Francia"],["GA","Gabón"],["GM","Gambia"],["GE","Georgia"],["DE","Alemania"],["GH","Ghana"],["GR","Grecia"],["GD","Granada"],["GT","Guatemala"],["GN","Guinea"],["GW","Guinea-Bisáu"],["GY","Guyana"],["HT","Haití"],["HN","Honduras"],["HU","Hungría"],["IS","Islandia"],["IN","India"],["ID","Indonesia"],["IR","Irán"],["IQ","Irak"],["IE","Irlanda"],["IL","Israel"],["IT","Italia"],["JM","Jamaica"],["JP","Japón"],["JO","Jordania"],["KZ","Kazajistán"],["KE","Kenia"],["KI","Kiribati"],["KP","Corea del Norte"],["KR","Corea del Sur"],["KW","Kuwait"],["KG","Kirguistán"],["LA","Laos"],["LV","Letonia"],["LB","Líbano"],["LS","Lesoto"],["LR","Liberia"],["LY","Libia"],["LI","Liechtenstein"],["LT","Lituania"],["LU","Luxemburgo"],["MG","Madagascar"],["MW","Malaui"],["MY","Malasia"],["MV","Maldivas"],["ML","Malí"],["MT","Malta"],["MH","Islas Marshall"],["MR","Mauritania"],["MU","Mauricio"],["MX","México"],["FM","Micronesia"],["MD","Moldavia"],["MC","Mónaco"],["MN","Mongolia"],["ME","Montenegro"],["MA","Marruecos"],["MZ","Mozambique"],["MM","Myanmar"],["NA","Namibia"],["NR","Nauru"],["NP","Nepal"],["NL","Países Bajos"],["NZ","Nueva Zelanda"],["NI","Nicaragua"],["NE","Níger"],["NG","Nigeria"],["MK","Macedonia del Norte"],["NO","Noruega"],["OM","Omán"],["PK","Pakistán"],["PW","Palaos"],["PA","Panamá"],["PG","Papúa Nueva Guinea"],["PY","Paraguay"],["PE","Perú"],["PH","Filipinas"],["PL","Polonia"],["PT","Portugal"],["QA","Catar"],["RO","Rumanía"],["RU","Rusia"],["RW","Ruanda"],["KN","San Cristóbal y Nieves"],["LC","Santa Lucía"],["VC","San Vicente y las Granadinas"],["WS","Samoa"],["SM","San Marino"],["ST","Santo Tomé y Príncipe"],["SA","Arabia Saudita"],["SN","Senegal"],["RS","Serbia"],["SC","Seychelles"],["SL","Sierra Leona"],["SG","Singapur"],["SK","Eslovaquia"],["SI","Eslovenia"],["SB","Islas Salomón"],["SO","Somalia"],["ZA","Sudáfrica"],["SS","Sudán del Sur"],["ES","España"],["LK","Sri Lanka"],["SD","Sudán"],["SR","Surinam"],["SE","Suecia"],["CH","Suiza"],["SY","Siria"],["TW","Taiwán"],["TJ","Tayikistán"],["TZ","Tanzania"],["TH","Tailandia"],["TL","Timor Oriental"],["TG","Togo"],["TO","Tonga"],["TT","Trinidad y Tobago"],["TN","Túnez"],["TR","Turquía"],["TM","Turkmenistán"],["TV","Tuvalu"],["UG","Uganda"],["UA","Ucrania"],["AE","Emiratos Árabes Unidos"],["GB","Reino Unido"],["US","Estados Unidos"],["UY","Uruguay"],["UZ","Uzbekistán"],["VU","Vanuatu"],["VA","Ciudad del Vaticano"],["VE","Venezuela"],["VN","Vietnam"],["YE","Yemen"],["ZM","Zambia"],["ZW","Zimbabue"],["XK","Kosovo"]];
 const usernameEmail = (name) => "army_"+name.trim().toLowerCase()+"@accounts.invalid";
-function kstDate(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=type=>parts.find(x=>x.type===type)?.value||"";return part("year")+"-"+part("month")+"-"+part("day");}
+function kstDateString(date){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const part=type=>parts.find(x=>x.type===type)?.value||"";return part("year")+"-"+part("month")+"-"+part("day");}
+function kstDate(){return kstDateString(new Date());}
+function assertCertificateDay(logDate){const diff=Math.round((Date.parse(kstDate()+"T00:00:00Z")-Date.parse(String(logDate||"")+"T00:00:00Z"))/86400000);if(!logDate||isNaN(diff)||diff<0||diff>2)throw new Error("Este certificado ya no se puede registrar.");}
+const isCertificateDayError=error=>String(error?.message||"").includes("certificate_day_out_of_window");
 function prettyKstDate(date){return new Intl.DateTimeFormat("es-MX",{timeZone:"Asia/Seoul",day:"numeric",month:"long",year:"numeric"}).format(new Date(date+"T12:00:00+09:00"));}
 function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="army-message"+(type?" "+type:"");}
 function setAuthMode(loading){$("armyLoginButton").disabled=loading;$("armySignupButton").disabled=loading;}
@@ -881,7 +884,9 @@ $("armyMnetCertificate")?.addEventListener("change",async(event)=>{
    if(best?.count>=2&&best.candidate.length===16)break;
   }
   if(!best)throw new Error("No pudimos procesar tu certificado. Sube la imagen completa y nítida.");
-  approvedMnetCertificate={category,certificateNumber:best.candidate,certificateHash,countryCode};
+  const logDate=kstDate();
+  assertCertificateDay(logDate);
+  approvedMnetCertificate={category,certificateNumber:best.candidate,certificateHash,countryCode,logDate};
   $("armyMnetDailyBlock").hidden=false;
  }catch(error){
   approvedMnetCertificate=null;$("armyMnetDailyBlock").hidden=true;
@@ -895,6 +900,7 @@ $("armyMnetForm")?.addEventListener("submit",async(event)=>{
  if(!currentUser||!approvedMnetCertificate){showMnetNotice("Primero sube tu certificado.");return;}
  const approved=approvedMnetCertificate;
  $("armyMnetSubmit").disabled=true;setMnetUploading(true);
+ try{assertCertificateDay(approved.logDate);}catch(dayError){showMnetNotice(dayError.message);$("armyMnetSubmit").disabled=false;setMnetUploading(false);return;}
  try{
   const countryCode=await getArmyCountry();
   if(!countryCode)throw new Error("Selecciona tu país en Editar perfil para registrar tu certificado.");
@@ -904,10 +910,11 @@ $("armyMnetForm")?.addEventListener("submit",async(event)=>{
    certificate_number:approved.certificateNumber,
    certificate_sha256:approved.certificateHash,
    country_code:countryCode,
-   log_date:kstDate()
+   log_date:approved.logDate
   });
   if(error){
    if(error.code==="23505")throw new Error("Este certificado ya fue registrado.");
+   if(isCertificateDayError(error))throw new Error("Este certificado ya no se puede registrar.");
    if(isMnetStorageMissing(error))throw new Error("El registro aún no está activado.");
    throw error;
   }
@@ -1077,6 +1084,7 @@ $("armyCoogoongCertificate")?.addEventListener("change",async(event)=>{
   }
   bitmap.close?.();
   if(!isCompleteCoogoongRead(parsed))throw new Error("No pudimos procesar tu certificado. Sube la imagen completa y nítida.");
+  assertCertificateDay(parsed.logDate);
   approvedCoogoongCertificate={
    category,
    nickname:parsed.nickname,
@@ -1099,6 +1107,7 @@ $("armyCoogoongForm")?.addEventListener("submit",async(event)=>{
  if(!currentUser||!approvedCoogoongCertificate){showCoogoongNotice("Primero sube tu certificado.");return;}
  const approved=approvedCoogoongCertificate;
  $("armyCoogoongSubmit").disabled=true;setCoogoongUploading(true);
+ try{assertCertificateDay(approved.logDate);}catch(dayError){showCoogoongNotice(dayError.message);$("armyCoogoongSubmit").disabled=false;setCoogoongUploading(false);return;}
  try{
   const countryCode=await getArmyCountry("coogoong");
   if(!countryCode)throw new Error("Selecciona tu país en Editar perfil para registrar tu certificado.");
@@ -1114,6 +1123,7 @@ $("armyCoogoongForm")?.addEventListener("submit",async(event)=>{
   });
   if(error){
    if(error.code==="23505")throw new Error("Este certificado ya fue registrado.");
+   if(isCertificateDayError(error))throw new Error("Este certificado ya no se puede registrar.");
    if(isCoogoongStorageMissing(error)||isCoogoongCategoryMissing(error))throw new Error("El registro aún no está activado.");
    throw error;
   }
@@ -1156,7 +1166,7 @@ function parseWhosfanCertificateText(text){
    const localDate=new Date(year,month-1,day,hour,minute,second);
    if(localDate.getFullYear()===year&&localDate.getMonth()===month-1&&localDate.getDate()===day&&localDate.getTime()<=Date.now()+36*60*60*1000){
     const pad=value=>String(value).padStart(2,"0");
-    logDate=year+"-"+pad(month)+"-"+pad(day);
+    logDate=kstDateString(localDate);
     votedAt=localDate.toISOString();
    }
   }
@@ -1275,6 +1285,7 @@ $("armyWhosfanCertificate")?.addEventListener("change",async(event)=>{
   }
   bitmap.close?.();
   if(!isCompleteWhosfanRead(parsed))throw new Error("No pudimos procesar tu certificado. Sube la imagen completa y nítida.");
+  assertCertificateDay(parsed.logDate);
   const category=parsed.category||selectedCategory;
   document.querySelectorAll('input[name="armyWhosfanCategory"]').forEach(option=>{option.checked=option.value===category;});
   approvedWhosfanCertificate={
@@ -1300,6 +1311,7 @@ $("armyWhosfanForm")?.addEventListener("submit",async(event)=>{
  if(!currentUser||!approvedWhosfanCertificate){showWhosfanNotice("Primero sube tu certificado.");return;}
  const approved=approvedWhosfanCertificate;
  $("armyWhosfanSubmit").disabled=true;setWhosfanUploading(true);
+ try{assertCertificateDay(approved.logDate);}catch(dayError){showWhosfanNotice(dayError.message);$("armyWhosfanSubmit").disabled=false;setWhosfanUploading(false);return;}
  try{
   const countryCode=await getArmyCountry("Whosfan");
   if(!countryCode)throw new Error("Selecciona tu país en Editar perfil para registrar tu certificado.");
@@ -1315,6 +1327,7 @@ $("armyWhosfanForm")?.addEventListener("submit",async(event)=>{
   });
   if(error){
    if(error.code==="23505")throw new Error("Este certificado ya fue registrado.");
+   if(isCertificateDayError(error))throw new Error("Este certificado ya no se puede registrar.");
    if(isWhosfanStorageMissing(error))throw new Error("El registro aún no está activado.");
    throw error;
   }
