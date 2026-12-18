@@ -1145,7 +1145,7 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
     <button type="button" role="tab" data-ranking-app="coogoong" aria-selected="false">coogoong</button>
     <button type="button" role="tab" data-ranking-app="whosfan" aria-selected="false">Whosfan</button>
    </div>
-   <p class="army-muted" id="armyRankingCaption">Ranking global por país según los usuarios de Mnet Plus.</p>
+   <p class="army-muted" id="armyRankingCaption">Ranking global por país según los certificados de Mnet Plus.</p>
    <div class="army-world-map" id="armyWorldMap" role="img" aria-label="Mapa mundial de ARMY votantes por país"></div>
    <ol id="armyGlobalCountryRanking" class="army-global-country-ranking"><li class="army-muted">Aún no hay registros.</li></ol>
   </section>
@@ -1170,9 +1170,9 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
      <button type="button" class="btn" id="armyMnetNoticeClose">Cerrar</button>
     </div>
    </div>
-   <div class="army-mnet-own">
-    <h4>Mis certificados de Mnet Plus</h4>
-    <div id="armyMnetHistory" class="army-history"><p class="army-muted">Aún no has registrado certificados de Mnet Plus.</p></div>
+   <div class="army-mnet-own army-cert-accordion">
+    <h4><button type="button" class="army-cert-accordion-toggle" aria-expanded="false" aria-controls="armyMnetHistoryPanel"><span>Mis certificados de Mnet Plus <span id="armyMnetHistoryCount">(0)</span></span><span class="army-cert-chevron" aria-hidden="true">⌄</span></button></h4>
+    <div id="armyMnetHistoryPanel" class="army-cert-accordion-panel" aria-hidden="true"><div class="army-cert-accordion-inner"><div id="armyMnetHistory" class="army-history"><p class="army-muted">Aún no has registrado certificados de Mnet Plus.</p></div></div></div>
    </div>
   </section>
   <section class="army-block army-mnet-block" id="armyCoogoongBlock" aria-labelledby="armyCoogoongTitle">
@@ -1190,14 +1190,30 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
      <button type="button" class="btn" id="armyCoogoongNoticeClose">Cerrar</button>
     </div>
    </div>
-   <div class="army-mnet-own">
-    <h4>Mis certificados de coogoong</h4>
-    <div id="armyCoogoongHistory" class="army-history"><p class="army-muted">Aún no has registrado certificados de coogoong.</p></div>
+   <div class="army-mnet-own army-cert-accordion">
+    <h4><button type="button" class="army-cert-accordion-toggle" aria-expanded="false" aria-controls="armyCoogoongHistoryPanel"><span>Mis certificados de coogoong <span id="armyCoogoongHistoryCount">(0)</span></span><span class="army-cert-chevron" aria-hidden="true">⌄</span></button></h4>
+    <div id="armyCoogoongHistoryPanel" class="army-cert-accordion-panel" aria-hidden="true"><div class="army-cert-accordion-inner"><div id="armyCoogoongHistory" class="army-history"><p class="army-muted">Aún no has registrado certificados de coogoong.</p></div></div></div>
    </div>
   </section>
    </div>
    </div>
 </section>
+  <script id="army-cert-accordion-script">
+  (function(){
+   document.querySelectorAll('.army-cert-accordion').forEach(function(root){
+    var toggle=root.querySelector('.army-cert-accordion-toggle');
+    var panel=document.getElementById(toggle.getAttribute('aria-controls'));
+    if(!toggle||!panel)return;
+    if('inert' in panel)panel.inert=true;
+    toggle.addEventListener('click',function(){
+     var open=root.classList.toggle('is-open');
+     toggle.setAttribute('aria-expanded',open?'true':'false');
+     panel.setAttribute('aria-hidden',open?'false':'true');
+     if('inert' in panel)panel.inert=!open;
+    });
+   });
+  })();
+  </script>
 
 <script id="votaciones-2026-countdowns">
 (function(){
@@ -2662,6 +2678,15 @@ window.addEventListener("popstate", function(){ setTimeout(armVisiblePanel, 30);
 @media(prefers-reduced-motion:reduce){#army .army-country-bomb{animation:none}}
 body.dark-mode #army.arcade-screen{background:linear-gradient(#ffffff,#fbf8ff)!important;color:#2b1152!important}
 @media(max-width:760px){#army .army-mnet-categories{grid-template-columns:1fr}}
+#army .army-cert-accordion h4{margin:0}
+#army .army-cert-accordion-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border:2px solid #ddd6fe;border-radius:12px;background:#f5f3ff;color:#3b1178;font:inherit;font-weight:900;text-align:left;cursor:pointer}
+#army .army-cert-chevron{flex:none;font-size:1.25rem;line-height:1;transition:transform .3s ease}
+#army .army-cert-accordion.is-open .army-cert-chevron{transform:rotate(180deg)}
+#army .army-cert-accordion-panel{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s ease,visibility .35s ease}
+#army .army-cert-accordion.is-open .army-cert-accordion-panel{grid-template-rows:1fr;visibility:visible}
+#army .army-cert-accordion-inner{min-height:0;overflow:hidden}
+#army .army-cert-accordion-inner .army-history{padding-top:10px}
+@media(prefers-reduced-motion:reduce){#army .army-cert-chevron,#army .army-cert-accordion-panel{transition:none}}
 </style>
 
 <script type="module" id="army-profile-loader">
