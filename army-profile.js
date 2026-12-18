@@ -688,18 +688,6 @@ async function loadHistory(){
   summary.textContent="Choeaedol · Votos totales: "+totalVotes.toLocaleString("es-MX")+" · Periodo: "+period;
   row.append(summary);historyBox.append(row);
  }
- const chart=$("armyWeeklyChart");chart.innerHTML="";
- const todayDate=new Date(today+"T12:00:00Z"), week=[];
- for(let i=6;i>=0;i--){const d=new Date(todayDate);d.setUTCDate(d.getUTCDate()-i);week.push(d.toISOString().slice(0,10));}
- const weekLogs=week.map(date=>(logs||[]).filter(x=>x.log_date===date).reduce((sum,x)=>sum+(x.voted_hearts||0),0));
- const max=Math.max(1,...weekLogs);
- week.forEach((date,i)=>{
-  const log=weekLogs[i],day=document.createElement("div");day.className="army-chart-day";
-  const value=document.createElement("strong");value.textContent=log?log.toLocaleString("es-MX"):"—";
-  const bar=document.createElement("div");bar.className="army-chart-bar";bar.style.height=(log?Math.max(6,Math.round(log/max*40)):3)+"px";
-  const label=document.createElement("small");label.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"Asia/Seoul",weekday:"short"}).format(new Date(date+"T12:00:00+09:00")).replace(".","");
-  day.append(value,bar,label);chart.append(day);
- });
 }
 async function loadCertificateHistory(){
  const box=$("armyCertificateHistory");if(!box||!currentUser)return;
@@ -718,6 +706,24 @@ async function loadCertificateHistory(){
    byDay.get(row.log_date)[appIndex]++;
   });
  });
+ // Gráfica de los últimos 7 días KST: certificados totales por día
+ // (Mnet Plus + coogoong + Whosfan, por log_date KST).
+ const chart=$("armyWeeklyChart");
+ if(chart){
+  chart.innerHTML="";
+  const todayDate=new Date(kstDate()+"T12:00:00Z"), week=[];
+  for(let i=6;i>=0;i--){const d=new Date(todayDate);d.setUTCDate(d.getUTCDate()-i);week.push(d.toISOString().slice(0,10));}
+  const totals=week.map(date=>(byDay.get(date)||[0,0,0]).reduce((sum,n)=>sum+n,0));
+  const max=Math.max(1,...totals);
+  week.forEach((date,i)=>{
+   const total=totals[i],day=document.createElement("div");day.className="army-chart-day";
+   day.title=prettyKstDate(date)+": "+total+(total===1?" certificado":" certificados");
+   const value=document.createElement("strong");value.textContent=String(total);
+   const bar=document.createElement("div");bar.className="army-chart-bar";bar.style.height=(total?Math.max(6,Math.round(total/max*40)):3)+"px";
+   const label=document.createElement("small");label.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"Asia/Seoul",weekday:"short"}).format(new Date(date+"T12:00:00+09:00")).replace(".","");
+   day.append(value,bar,label);chart.append(day);
+  });
+ }
  box.innerHTML="";
  const days=[...byDay.keys()].sort().reverse();
  if(!days.length){
