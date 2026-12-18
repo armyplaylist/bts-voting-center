@@ -1146,6 +1146,7 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
     <button type="button" role="tab" data-ranking-app="whosfan" aria-selected="false">Whosfan</button>
    </div>
    <p class="army-muted" id="armyRankingCaption">Ranking global por país según los certificados de Mnet Plus.</p>
+   <p class="army-muted" id="armyRankingResetNotice">El ranking se reinicia cada día a las 00:00 KST. Tu registro queda guardado por día KST. <span id="armyRankingResetCountdown"></span></p>
    <div class="army-world-map" id="armyWorldMap" role="img" aria-label="Mapa mundial de ARMY votantes por país"></div>
    <ol id="armyGlobalCountryRanking" class="army-global-country-ranking"><li class="army-muted">Aún no hay registros.</li></ol>
   </section>
@@ -3610,6 +3611,8 @@ body.dark-mode #army.arcade-screen{
   font-weight:600;
 }
 #army #armyRankingCaption::after{font-size:.78rem;font-weight:600}
+#army #armyRankingResetNotice{margin:0;padding:2px 18px 10px 36px;background:linear-gradient(180deg,#efe8ff,#efe8ff);color:var(--army-muted);font-size:.78rem;font-weight:400;line-height:1.4}
+#army #armyRankingResetCountdown{font-weight:600;color:var(--army-ink);white-space:nowrap}
 #army .army-global-country-ranking li{font-size:.95rem;font-weight:500}
 #army .army-global-country-ranking li:first-child::before{font-size:1.15rem}
 #army .army-global-country-ranking li.army-muted{font-size:.88rem;font-weight:400}
