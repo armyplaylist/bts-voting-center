@@ -3404,6 +3404,117 @@ body.dark-mode #army.arcade-screen{
     linear-gradient(155deg,#f4efff 0%,#e9e2ff 48%,#ded2ff 100%)!important;
   color:var(--army-ink)!important;
 }
+
+/* Ajuste pedido por Romi: casi sin bordes. La separación visual queda en
+   rellenos lavanda, contraste de fondo y sombras moradas suaves. */
+#army.arcade-screen{
+  border:0!important;
+  box-shadow:0 20px 52px rgba(76,29,149,.16)!important;
+}
+#army *,
+#army *::before,
+#army *::after{
+  border-color:transparent!important;
+}
+#army .army-intro,
+#army .army-auth,
+#army .army-block,
+#army .army-friends-panel,
+#army .army-history-panel,
+#army .army-edit-profile,
+#army .army-ig-profile,
+#army .army-profile-head{
+  border:0;
+  box-shadow:0 16px 38px rgba(91,42,168,.11),0 3px 10px rgba(91,42,168,.05);
+}
+#army .army-ig-profile{box-shadow:0 16px 38px rgba(91,42,168,.10)}
+#army .army-profile-head{box-shadow:0 18px 38px rgba(91,42,168,.10)}
+#army .army-ig-avatar{border-color:#fff!important}
+#army .btn,
+#army button.btn,
+#army .btn.secondary,
+#army .army-profile-actions .btn,
+#army .army-ranking-filter button,
+#army .army-edit-close,
+#army .army-friend-copy,
+#army .army-friends-coverflow-arrow,
+#army .army-delete-certificate{
+  border:0!important;
+}
+#army input:not([type="radio"]):not([type="file"]),
+#army select{
+  border:0;
+  background:#f1ebff;
+  box-shadow:none;
+}
+#army .army-ig-photo-edit > div,
+#army #armyFriendsList > .army-friend-card,
+#army .army-history-item,
+#army .army-weekly-chart{
+  border:0;
+  box-shadow:0 10px 26px rgba(91,42,168,.08);
+}
+#army .army-friends-heading,
+#army .army-history-panel .army-friends-heading,
+#army .army-friends-form{
+  border-bottom:0;
+}
+#army #armyRankingCaption,
+#army .army-world-map,
+#army .army-global-country-ranking{
+  border:0;
+  box-shadow:none;
+}
+#army .army-global-country-ranking li{
+  border:0;
+  box-shadow:none;
+}
+#army .army-global-country-ranking li:first-child{
+  box-shadow:0 8px 20px rgba(91,42,168,.09);
+}
+#army .army-global-country-count{border-left:0}
+#army .army-mnet-categories{border:0}
+#army .army-mnet-categories label{
+  border:0;
+  background:#f1ebff;
+  box-shadow:0 7px 18px rgba(91,42,168,.06);
+}
+#army .army-mnet-categories label:hover{
+  border:0;
+  background:#e9e1ff;
+}
+#army .army-mnet-categories label:has(input:checked){
+  border:0;
+  background:#e2d5ff;
+  box-shadow:0 10px 24px rgba(109,40,217,.13);
+}
+#army .army-mnet-categories input{border-color:#8b5cf6!important}
+#army .army-upload{
+  border:0;
+  background:linear-gradient(145deg,#f3eeff,#e9e1ff);
+  box-shadow:0 12px 28px rgba(91,42,168,.09);
+}
+#army .army-upload:hover,
+#army .army-upload:focus-within{
+  border:0;
+  background:linear-gradient(145deg,#eee7ff,#e2d5ff);
+}
+#army .army-upload > span{
+  border-right:0;
+  border-radius:50%;
+  background:rgba(255,255,255,.58);
+}
+#army .army-mnet-uploading,
+#army .army-mnet-confirm,
+#army .army-mnet-notice-box{
+  border:0;
+}
+#army .army-cert-accordion-toggle{
+  border:0;
+  background:linear-gradient(180deg,#f0eaff,#e7ddff);
+  box-shadow:0 9px 22px rgba(91,42,168,.08);
+}
+
 </style>
 
 <script type="module" id="army-profile-loader">
