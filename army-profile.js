@@ -8,13 +8,77 @@ const formatCertificateCount=value=>{const digits=String(value??"").replace(/\D/
 const certificateCountInput=document.getElementById("armyVotedHeartsInput");
 if(certificateCountInput){certificateCountInput.addEventListener("input",()=>{const input=certificateCountInput,start=input.selectionStart??input.value.length,before=input.value.slice(0,start).replace(/\D/g,"").length;input.value=formatCertificateCount(input.value);let pos=0,count=0;while(pos<input.value.length&&count<before){if(/\d/.test(input.value[pos]))count++;pos++;}input.setSelectionRange(pos,pos);});}
 const authBox=$("armyAuth"), dashboard=$("armyDashboard"), authForm=$("armyAuthForm");
-let currentUser=null, currentUsername="", approvedForToday=false, approvedCertificateHash=null, approvedCertificateDate=null, approvedVotedHearts=null, approvedVoterName=null, approvedTargetMember=null, tesseractWorker=null, resendLogId=null, resendVoterName=null, certificateOcrRunActive=false;
+let currentUser=null, currentUsername="", approvedForToday=false, approvedCertificateHash=null, approvedCertificateDate=null, approvedVotedHearts=null, approvedVoterName=null, approvedTargetMember=null, tesseractWorker=null, resendLogId=null, resendVoterName=null, certificateOcrRunActive=false, approvedMnetCertificate=null, mnetCountryTotals=[], mnetStorageReady=true;
 const armyCountries=[["AF","Afganistán"],["AL","Albania"],["DZ","Argelia"],["AD","Andorra"],["AO","Angola"],["AG","Antigua y Barbuda"],["AR","Argentina"],["AM","Armenia"],["AU","Australia"],["AT","Austria"],["AZ","Azerbaiyán"],["BS","Bahamas"],["BH","Baréin"],["BD","Bangladés"],["BB","Barbados"],["BY","Bielorrusia"],["BE","Bélgica"],["BZ","Belice"],["BJ","Benín"],["BT","Bután"],["BO","Bolivia"],["BA","Bosnia y Herzegovina"],["BW","Botsuana"],["BR","Brasil"],["BN","Brunéi"],["BG","Bulgaria"],["BF","Burkina Faso"],["BI","Burundi"],["CV","Cabo Verde"],["KH","Camboya"],["CM","Camerún"],["CA","Canadá"],["CF","República Centroafricana"],["TD","Chad"],["CL","Chile"],["CN","China"],["CO","Colombia"],["KM","Comoras"],["CG","Congo"],["CD","República Democrática del Congo"],["CR","Costa Rica"],["CI","Costa de Marfil"],["HR","Croacia"],["CU","Cuba"],["CY","Chipre"],["CZ","Chequia"],["DK","Dinamarca"],["DJ","Yibuti"],["DM","Dominica"],["DO","República Dominicana"],["EC","Ecuador"],["EG","Egipto"],["SV","El Salvador"],["GQ","Guinea Ecuatorial"],["ER","Eritrea"],["EE","Estonia"],["SZ","Esuatini"],["ET","Etiopía"],["FJ","Fiyi"],["FI","Finlandia"],["FR","Francia"],["GA","Gabón"],["GM","Gambia"],["GE","Georgia"],["DE","Alemania"],["GH","Ghana"],["GR","Grecia"],["GD","Granada"],["GT","Guatemala"],["GN","Guinea"],["GW","Guinea-Bisáu"],["GY","Guyana"],["HT","Haití"],["HN","Honduras"],["HU","Hungría"],["IS","Islandia"],["IN","India"],["ID","Indonesia"],["IR","Irán"],["IQ","Irak"],["IE","Irlanda"],["IL","Israel"],["IT","Italia"],["JM","Jamaica"],["JP","Japón"],["JO","Jordania"],["KZ","Kazajistán"],["KE","Kenia"],["KI","Kiribati"],["KP","Corea del Norte"],["KR","Corea del Sur"],["KW","Kuwait"],["KG","Kirguistán"],["LA","Laos"],["LV","Letonia"],["LB","Líbano"],["LS","Lesoto"],["LR","Liberia"],["LY","Libia"],["LI","Liechtenstein"],["LT","Lituania"],["LU","Luxemburgo"],["MG","Madagascar"],["MW","Malaui"],["MY","Malasia"],["MV","Maldivas"],["ML","Malí"],["MT","Malta"],["MH","Islas Marshall"],["MR","Mauritania"],["MU","Mauricio"],["MX","México"],["FM","Micronesia"],["MD","Moldavia"],["MC","Mónaco"],["MN","Mongolia"],["ME","Montenegro"],["MA","Marruecos"],["MZ","Mozambique"],["MM","Myanmar"],["NA","Namibia"],["NR","Nauru"],["NP","Nepal"],["NL","Países Bajos"],["NZ","Nueva Zelanda"],["NI","Nicaragua"],["NE","Níger"],["NG","Nigeria"],["MK","Macedonia del Norte"],["NO","Noruega"],["OM","Omán"],["PK","Pakistán"],["PW","Palaos"],["PA","Panamá"],["PG","Papúa Nueva Guinea"],["PY","Paraguay"],["PE","Perú"],["PH","Filipinas"],["PL","Polonia"],["PT","Portugal"],["QA","Catar"],["RO","Rumanía"],["RU","Rusia"],["RW","Ruanda"],["KN","San Cristóbal y Nieves"],["LC","Santa Lucía"],["VC","San Vicente y las Granadinas"],["WS","Samoa"],["SM","San Marino"],["ST","Santo Tomé y Príncipe"],["SA","Arabia Saudita"],["SN","Senegal"],["RS","Serbia"],["SC","Seychelles"],["SL","Sierra Leona"],["SG","Singapur"],["SK","Eslovaquia"],["SI","Eslovenia"],["SB","Islas Salomón"],["SO","Somalia"],["ZA","Sudáfrica"],["SS","Sudán del Sur"],["ES","España"],["LK","Sri Lanka"],["SD","Sudán"],["SR","Surinam"],["SE","Suecia"],["CH","Suiza"],["SY","Siria"],["TW","Taiwán"],["TJ","Tayikistán"],["TZ","Tanzania"],["TH","Tailandia"],["TL","Timor Oriental"],["TG","Togo"],["TO","Tonga"],["TT","Trinidad y Tobago"],["TN","Túnez"],["TR","Turquía"],["TM","Turkmenistán"],["TV","Tuvalu"],["UG","Uganda"],["UA","Ucrania"],["AE","Emiratos Árabes Unidos"],["GB","Reino Unido"],["US","Estados Unidos"],["UY","Uruguay"],["UZ","Uzbekistán"],["VU","Vanuatu"],["VA","Ciudad del Vaticano"],["VE","Venezuela"],["VN","Vietnam"],["YE","Yemen"],["ZM","Zambia"],["ZW","Zimbabue"],["XK","Kosovo"]];
 const usernameEmail = (name) => "army_"+name.trim().toLowerCase()+"@accounts.invalid";
 function kstDate(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=type=>parts.find(x=>x.type===type)?.value||"";return part("year")+"-"+part("month")+"-"+part("day");}
 function prettyKstDate(date){return new Intl.DateTimeFormat("es-MX",{timeZone:"Asia/Seoul",day:"numeric",month:"long",year:"numeric"}).format(new Date(date+"T12:00:00+09:00"));}
-function message(id,text,type=""){const el=$(id);el.textContent=text;el.className=(el.id==="armyVerifyStatus"?"army-verify-status":"army-message")+(type?" "+type:"");}
+function message(id,text,type=""){const el=$(id);el.textContent=text;el.className=((el.id==="armyVerifyStatus"||el.id==="armyMnetVerifyStatus")?"army-verify-status":"army-message")+(type?" "+type:"");}
 function setAuthMode(loading){$("armyLoginButton").disabled=loading;$("armySignupButton").disabled=loading;}
+
+const MNET_CATEGORIES=[
+ {id:"global_popular_artist",label:"GLOBAL POPULAR ARTIST",rankingId:"armyMnetRankingGlobal"},
+ {id:"hanteo_top_10",label:"HANTEO TOP 10",rankingId:"armyMnetRankingTop10"},
+ {id:"forbes_korea_best_kpop_artist",label:"Forbes Korea Best K-POP Artist",rankingId:"armyMnetRankingForbes"}
+];
+const mnetCategoryLabel=id=>MNET_CATEGORIES.find(category=>category.id===id)?.label||id||"Mnet Plus";
+const isMnetStorageMissing=error=>{
+ const text=[error?.code,error?.message,error?.details,error?.hint].join(" ").toLowerCase();
+ return error?.code==="42P01"||error?.code==="PGRST202"||error?.code==="PGRST205"||text.includes("army_mnet_plus_certificates")||text.includes("get_mnet_plus_")||text.includes("schema cache");
+};
+const stopCertificateOcrWorker=worker=>{
+ if(tesseractWorker===worker)tesseractWorker=null;
+ try{Promise.race([Promise.resolve(worker?.terminate?.()),new Promise(resolve=>setTimeout(resolve,1200))]).catch(()=>{});}catch(_){}
+};
+async function ensureCertificateOcrWorker(){
+ if(tesseractWorker)return tesseractWorker;
+ let importTimer;
+ const mod=await Promise.race([
+  import("https://cdn.jsdelivr.net/npm/tesseract.js@7/+esm"),
+  new Promise((_,reject)=>{importTimer=setTimeout(()=>reject(new Error("No se pudo cargar el motor OCR desde la conexión. Comprueba internet y vuelve a intentarlo.")),15000);})
+ ]).finally(()=>clearTimeout(importTimer));
+ const createWorker=mod.createWorker||mod.default?.createWorker;
+ if(typeof createWorker!=="function")throw new Error("No se pudo cargar el lector OCR. Recarga la página e inténtalo de nuevo.");
+ let initTimer,initTimedOut=false;
+ try{
+  const workerPromise=createWorker("eng",1).then(async worker=>{
+   if(initTimedOut){try{Promise.resolve(worker.terminate()).catch(()=>{});}catch(_){}return null;}
+   return worker;
+  });
+  tesseractWorker=await Promise.race([
+   workerPromise,
+   new Promise((_,reject)=>{initTimer=setTimeout(()=>{initTimedOut=true;reject(new Error("La lectura tardó demasiado en comenzar. Comprueba tu conexión y vuelve a intentarlo."));},20000);})
+  ]);
+  if(!tesseractWorker)throw new Error("El motor OCR se reinició. Vuelve a seleccionar el certificado.");
+ }finally{clearTimeout(initTimer);}
+ return tesseractWorker;
+}
+async function recognizeCertificateImage(image,timeoutMs=30000){
+ const worker=await ensureCertificateOcrWorker();
+ let timer;
+ try{
+  return await Promise.race([
+   worker.recognize(image,{},{blocks:true}),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("El reconocimiento OCR está tardando más de lo esperado. Vuelve a intentarlo con la imagen completa y nítida.")),timeoutMs);})
+  ]);
+ }catch(error){
+  stopCertificateOcrWorker(worker);
+  throw error;
+ }finally{clearTimeout(timer);}
+}
+async function setCertificateOcrMode(psm,whitelist=""){
+ const worker=await ensureCertificateOcrWorker();
+ let timer;
+ try{
+  await Promise.race([
+   worker.setParameters({tessedit_pageseg_mode:String(psm),tessedit_char_whitelist:whitelist}),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("La preparación de la lectura tardó demasiado. Vuelve a intentarlo con la imagen completa y nítida.")),15000);})
+  ]);
+ }catch(error){
+  stopCertificateOcrWorker(worker);
+  throw error;
+ }finally{clearTimeout(timer);}
+}
 
 const RECOVERY_ADMIN_ID = "31c9e76f-a950-441a-b094-dd194a3be530";
 function recoveryMessage(node, text, ok=false){node.textContent=text;node.style.color=ok?"#28734b":"#a52c43";}
@@ -94,7 +158,6 @@ function renderPasswordRecoveryAdmin(){
 }
 initPasswordRecoveryUI();
 
-let armyGlobeInstance=null, armyGlobeReady=false;
 function fillCountryOptions(){
  const select=$("armyCountrySelect");
  if(select.options.length>1)return;
@@ -137,37 +200,160 @@ async function loadCountryMap(){
  rankingEl.after(visibilityNote);
  await renderArmyGlobe(ranking);
 }
-async function renderArmyGlobe(ranking){
- const armyRankingCodes=new Set(ranking.map(item=>item.code));
- const container=$("armyGlobe");if(!container)return;
- if(!armyGlobeReady){
-  try{
-   $("armyGlobeStatus").textContent="Cargando mapa 3D…";
-   const [globeModule,worldResponse]=await Promise.all([
-    import("https://esm.sh/globe.gl@2.45.0"),
-    fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson")
-   ]);
-   if(!worldResponse.ok)throw new Error("No se pudo cargar la cartografía mundial.");
-   const world=await worldResponse.json();
-   const GlobeFactory=globeModule.default||globeModule;
-   armyGlobeInstance=GlobeFactory()(container)
-    .backgroundColor("#100d19")
-    .showAtmosphere(true).atmosphereColor("#9c7ac0").atmosphereAltitude(0.18)
-    .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg")
-    .polygonsData(world.features||[])
-    .polygonAltitude(0.008)
-    .polygonCapColor(feature=>{const code=feature.properties?.ISO_A2||feature.properties?.iso_a2;return armyRankingCodes.has(code)?"rgba(174,132,218,0.72)":"rgba(91,78,110,0.35)";})
-    .polygonSideColor(()=>"rgba(80,65,100,0.18)")
-    .polygonStrokeColor(()=>"rgba(205,185,225,0.45)")
-    .polygonLabel(feature=>{const code=feature.properties?.ISO_A2||feature.properties?.iso_a2;const row=ranking.find(x=>x.code===code);return row?row.country:(feature.properties?.ADMIN||"");})
-    .width(Math.max(280,container.clientWidth)).height(container.clientHeight||390);
-   armyGlobeReady=true;
-   $("armyGlobeStatus").textContent="Mapa mundial desbloqueado. Los países con participación aparecen resaltados.";
-   setTimeout(()=>{if(armyGlobeInstance)armyGlobeInstance.width(Math.max(280,container.clientWidth));},120);
-  }catch(error){$("armyGlobeStatus").textContent="No se pudo cargar la vista 3D en este momento. El ranking por país sigue disponible.";}
- }else if(armyGlobeInstance){
-  armyGlobeInstance.polygonCapColor(feature=>{const code=feature.properties?.ISO_A2||feature.properties?.iso_a2;return armyRankingCodes.has(code)?"rgba(174,132,218,0.72)":"rgba(91,78,110,0.35)";});
+function createArmyGlobeRenderer(containerId,statusId,defaultHeight,showCounts=false){
+ let instance=null,ready=false;
+ return async ranking=>{
+  const rankingCodes=new Set(ranking.map(item=>item.code));
+  const rankingByCode=new Map(ranking.map(item=>[item.code,item]));
+  const container=$(containerId),status=$(statusId);
+  if(!container)return;
+  const capColor=feature=>{
+   const code=feature.properties?.ISO_A2||feature.properties?.iso_a2;
+   return rankingCodes.has(code)?"rgba(174,132,218,0.72)":"rgba(91,78,110,0.35)";
+  };
+  const label=feature=>{
+   const code=feature.properties?.ISO_A2||feature.properties?.iso_a2;
+   const row=rankingByCode.get(code);
+   if(!row)return feature.properties?.ADMIN||"";
+   return showCounts?row.country+": "+Number(row.votes||0).toLocaleString("es-MX")+" certificados · "+Number(row.users||0).toLocaleString("es-MX")+" ARMY":row.country;
+  };
+  if(!ready){
+   try{
+    if(status)status.textContent=showCounts?"Cargando globo de Mnet Plus…":"Cargando mapa 3D…";
+    const [globeModule,worldResponse]=await Promise.all([
+     import("https://esm.sh/globe.gl@2.45.0"),
+     fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson")
+    ]);
+    if(!worldResponse.ok)throw new Error("No se pudo cargar la cartografía mundial.");
+    const world=await worldResponse.json();
+    const GlobeFactory=globeModule.default||globeModule;
+    instance=GlobeFactory()(container)
+     .backgroundColor("#100d19")
+     .showAtmosphere(true).atmosphereColor("#9c7ac0").atmosphereAltitude(0.18)
+     .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg")
+     .polygonsData(world.features||[])
+     .polygonAltitude(0.008)
+     .polygonCapColor(capColor)
+     .polygonSideColor(()=>"rgba(80,65,100,0.18)")
+     .polygonStrokeColor(()=>"rgba(205,185,225,0.45)")
+     .polygonLabel(label)
+     .width(Math.max(280,container.clientWidth)).height(container.clientHeight||defaultHeight);
+    ready=true;
+    if(status)status.textContent=showCounts?"Globo mundial de Mnet Plus listo. Toca un país para ver sus certificados.":"Mapa mundial desbloqueado. Los países con participación aparecen resaltados.";
+    setTimeout(()=>{if(instance)instance.width(Math.max(280,container.clientWidth)).height(container.clientHeight||defaultHeight);},120);
+   }catch(error){
+    if(status)status.textContent=showCounts?"No se pudo cargar el globo de Mnet Plus en este momento. Los totales por país siguen disponibles.":"No se pudo cargar la vista 3D en este momento. El ranking por país sigue disponible.";
+   }
+  }else if(instance){
+   instance.polygonCapColor(capColor).polygonLabel(label).width(Math.max(280,container.clientWidth)).height(container.clientHeight||defaultHeight);
+  }
+ };
+}
+const renderArmyGlobe=createArmyGlobeRenderer("armyGlobe","armyGlobeStatus",390,false);
+const renderMnetGlobe=createArmyGlobeRenderer("armyMnetGlobe","armyMnetGlobeStatus",280,true);
+
+function renderMnetRankings(rows,unavailable=false){
+ for(const category of MNET_CATEGORIES){
+  const list=$(category.rankingId);if(!list)continue;
+  list.innerHTML="";
+  const categoryRows=(rows||[]).filter(row=>row.category===category.id).slice(0,5);
+  if(!categoryRows.length){
+   const li=document.createElement("li");li.className="army-muted";
+   li.textContent=unavailable?"Aún no está activado.":"Aún no hay registros.";
+   list.append(li);continue;
+  }
+  categoryRows.forEach((row,index)=>{
+   const li=document.createElement("li");
+   const name=document.createElement("span");name.className="army-mnet-ranking-name";
+   name.textContent="#"+(index+1)+" "+(row.country_code?armyFlag(row.country_code)+" ":"")+"@"+(row.username||"ARMY");
+   const count=document.createElement("span");count.className="army-mnet-ranking-count";
+   count.textContent=Number(row.certificate_count||0).toLocaleString("es-MX")+" cert.";
+   li.append(name,count);list.append(li);
+  });
  }
+}
+function renderMnetHistory(rows,unavailable=false){
+ const list=$("armyMnetHistory");if(!list)return;
+ list.innerHTML="";
+ if(!rows?.length){
+  list.innerHTML='<p class="army-muted">'+(unavailable?"El registro de Mnet Plus aún no está activado en la base de datos.":"Aún no has registrado certificados de Mnet Plus.")+"</p>";
+  return;
+ }
+ for(const row of rows){
+  const item=document.createElement("div");item.className="army-history-item";
+  const left=document.createElement("span");
+  left.textContent=mnetCategoryLabel(row.category)+" · "+prettyKstDate(row.log_date)+" · No. "+row.certificate_number;
+  const right=document.createElement("strong");right.textContent=row.country_code?armyFlag(row.country_code):"";
+  item.append(left,right);
+  const actions=document.createElement("div");actions.className="army-history-actions";
+  const remove=document.createElement("button");remove.type="button";remove.className="army-delete-certificate";remove.textContent="Eliminar certificado";
+  remove.addEventListener("click",async()=>{
+   if(!window.confirm("¿Eliminar este certificado de Mnet Plus? Los rankings y el globo se recalcularán sin este registro."))return;
+   remove.disabled=true;remove.textContent="Eliminando…";
+   try{
+    const {data:deleted,error}=await supabase.from("army_mnet_plus_certificates").delete().eq("id",row.id).eq("user_id",currentUser.id).select("id");
+    if(error)throw error;
+    if(!deleted?.length)throw new Error("No se pudo eliminar el registro. Actualiza la página e inténtalo de nuevo.");
+    await loadMnetPlus();
+   }catch(error){
+    remove.disabled=false;remove.textContent="Eliminar certificado";
+    window.alert(isMnetStorageMissing(error)?"El registro de Mnet Plus aún no está activado en la base de datos.":(error.message||"No se pudo eliminar el certificado."));
+   }
+  });
+  actions.append(remove);item.append(actions);list.append(item);
+ }
+}
+async function renderMnetCountryTotals(){
+ const selected=$("armyMnetGlobeCategory")?.value||"all";
+ const rows=(mnetCountryTotals||[]).filter(row=>row.category===selected&&row.country_code);
+ const ranking=rows.map(row=>({
+  code:row.country_code,
+  country:armyCountries.find(country=>country[0]===row.country_code)?.[1]||row.country_code,
+  votes:Number(row.certificate_count||0),
+  users:Number(row.participant_count||0)
+ })).sort((a,b)=>b.votes-a.votes||b.users-a.users||a.country.localeCompare(b.country));
+ const list=$("armyMnetCountryTotals");
+ if(list){
+  list.innerHTML="";
+  if(!ranking.length){
+   const li=document.createElement("li");li.className="army-muted";
+   li.textContent=mnetStorageReady?"Aún no hay registros por país en esta categoría.":"El registro de Mnet Plus aún no está activado en la base de datos.";
+   list.append(li);
+  }else{
+   ranking.slice(0,5).forEach((item,index)=>{
+    const li=document.createElement("li");
+    const country=document.createElement("span");country.className="army-country-name";
+    country.textContent="#"+(index+1)+" "+armyFlag(item.code)+" "+item.country;
+    const details=document.createElement("small");details.className="army-country-users";
+    details.textContent=item.votes.toLocaleString("es-MX")+" certificados · "+item.users.toLocaleString("es-MX")+" ARMY";
+    li.append(country,details);list.append(li);
+   });
+  }
+ }
+ await renderMnetGlobe(ranking);
+ if(!mnetStorageReady){
+  const status=$("armyMnetGlobeStatus");
+  if(status)status.textContent="El registro de Mnet Plus aún no está activado en la base de datos; el globo se llenará cuando se active.";
+ }
+ return ranking;
+}
+async function loadMnetPlus(){
+ if(!currentUser)return;
+ const [rankingsResult,totalsResult,historyResult]=await Promise.allSettled([
+  supabase.rpc("get_mnet_plus_category_rankings"),
+  supabase.rpc("get_mnet_plus_country_category_totals"),
+  supabase.from("army_mnet_plus_certificates").select("id,category,certificate_number,country_code,log_date,submitted_at").eq("user_id",currentUser.id).order("submitted_at",{ascending:false}).limit(100)
+ ]);
+ const errors=[rankingsResult,totalsResult,historyResult].flatMap(result=>{
+  if(result.status==="rejected")return [result.reason];
+  return result.value?.error?[result.value.error]:[];
+ });
+ mnetStorageReady=!errors.some(isMnetStorageMissing);
+ if(errors.length&&mnetStorageReady)console.warn("No se pudo cargar todo Mnet Plus:",errors);
+ renderMnetRankings(rankingsResult.status==="fulfilled"&&!rankingsResult.value.error?rankingsResult.value.data||[]:[],!mnetStorageReady);
+ renderMnetHistory(historyResult.status==="fulfilled"&&!historyResult.value.error?historyResult.value.data||[]:[],!mnetStorageReady);
+ mnetCountryTotals=totalsResult.status==="fulfilled"&&!totalsResult.value.error?totalsResult.value.data||[]:[];
+ await renderMnetCountryTotals();
 }
 $("armyEditProfileToggle").addEventListener("click",()=>{
  const form=$("armyEditProfileForm"),open=form.hidden;
@@ -435,6 +621,7 @@ async function loadProfile(){
   dashboardNotice().textContent="Tu sesión está activa. No pudimos cargar el historial de votos; puedes volver a intentarlo actualizando la página.";
  }
  try{await loadCountryMap();}catch(mapError){console.warn("No se pudo cargar el mapa de países:",mapError);}
+ try{await loadMnetPlus();}catch(mnetError){console.warn("No se pudo cargar Mnet Plus:",mnetError);}
 }
 async function loadHistory(){
  const [{data:profile,error:pErr},{data:logs,error:lErr}] = await Promise.all([
@@ -516,8 +703,8 @@ window.__btsRegisterSecondTick?.(()=>{
  const currentDate=kstDate();
  if(currentDate===lastArmyKstDate)return;
  lastArmyKstDate=currentDate;
- approvedForToday=false;approvedCertificateHash=null;approvedCertificateDate=null;approvedVotedHearts=null;approvedVoterName=null;approvedTargetMember=null;resendLogId=null;resendVoterName=null;
- $("armyDailyBlock").hidden=true;$("armyCertificate").value="";$("armyWeeklyChart").innerHTML="";
+ approvedForToday=false;approvedCertificateHash=null;approvedCertificateDate=null;approvedVotedHearts=null;approvedVoterName=null;approvedTargetMember=null;resendLogId=null;resendVoterName=null;approvedMnetCertificate=null;
+ $("armyDailyBlock").hidden=true;$("armyCertificate").value="";$("armyWeeklyChart").innerHTML="";if($("armyMnetDailyBlock"))$("armyMnetDailyBlock").hidden=true;if($("armyMnetCertificate"))$("armyMnetCertificate").value="";
  $("armyCertificateHeading").textContent="1 · Verifica tu certificado de Choeaedol";$("armySubmitDaily").textContent="Confirmar registro del certificado";
  message("armyVerifyStatus","Comenzó un nuevo día en Corea (KST). Sube el certificado correspondiente a la nueva fecha.","");
  if(currentUser){
@@ -564,7 +751,7 @@ $("armySignupButton").addEventListener("click",async()=>{
  }catch(e){message("armyAuthMessage",e.message||"No pudimos crear la cuenta.");}
  finally{setAuthMode(false);}
 });
-$("armyLogoutButton").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;currentUsername="";approvedForToday=false;approvedCertificateHash=null;approvedCertificateDate=null;resendLogId=null;resendVoterName=null;dashboard.hidden=true;authBox.hidden=false;message("armyAuthMessage","Has cerrado sesión.");});
+$("armyLogoutButton").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;currentUsername="";approvedForToday=false;approvedCertificateHash=null;approvedCertificateDate=null;resendLogId=null;resendVoterName=null;approvedMnetCertificate=null;mnetCountryTotals=[];if($("armyMnetDailyBlock"))$("armyMnetDailyBlock").hidden=true;dashboard.hidden=true;authBox.hidden=false;message("armyAuthMessage","Has cerrado sesión.");});
 async function requireArmyCountryForCertificate(){
  if(!currentUser)throw new Error("Inicia sesión para registrar tu certificado.");
  const {data:profile,error}=await supabase.from("army_profiles").select("country_code").eq("user_id",currentUser.id).maybeSingle();
@@ -988,6 +1175,190 @@ $("armyDailyForm").addEventListener("submit",async(event)=>{
  }catch(e){message("armyDailyMessage",e.message||"No pudimos guardar el registro.");}
  finally{$("armySubmitDaily").disabled=false;}
 });
+
+async function getArmyCountryForMnet(){
+ if(!currentUser)throw new Error("Inicia sesión para registrar tu certificado de Mnet Plus.");
+ const {data:profile,error}=await supabase.from("army_profiles").select("country_code").eq("user_id",currentUser.id).maybeSingle();
+ if(error)throw error;
+ const countryCode=profile?.country_code||"";
+ $("armyCountrySelect").value=countryCode;
+ $("armyCountryCurrent").textContent=countryCode?"País seleccionado: "+(armyCountries.find(x=>x[0]===countryCode)?.[1]||countryCode):"País sin seleccionar.";
+ return countryCode;
+}
+function extractMnetCertificateCandidates(read){
+ const data=read?.data||{};
+ const words=(data.blocks||[]).flatMap(block=>block.paragraphs||[]).flatMap(paragraph=>paragraph.lines||[]).flatMap(line=>line.words||[]);
+ const candidates=[];
+ words.forEach((word,index)=>{
+  const symbols=(word.symbols||[]).filter(symbol=>/^[A-Z0-9]$/.test(String(symbol.text||"").toUpperCase()));
+  let candidate="";
+  if(symbols.length){
+   candidate=symbols.map(symbol=>{
+    const char=String(symbol.text).toUpperCase();
+    const width=(symbol.bbox?.x1||0)-(symbol.bbox?.x0||0);
+    const height=(symbol.bbox?.y1||0)-(symbol.bbox?.y0||0);
+    const ratio=height>0?width/height:0;
+    // En la fuente del certificado, el cero es angosto y la O mayúscula ancha.
+    if(char==="O"&&ratio>0&&ratio<=0.80)return "0";
+    if(char==="0"&&ratio>=0.86)return "O";
+    return char;
+   }).join("");
+  }else{
+   candidate=String(word.text||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  }
+  if(candidate.length<10||candidate.length>24||!/[A-Z]/.test(candidate)||!/\d/.test(candidate))return;
+  const previous=String(words[index-1]?.text||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const score=Number(word.confidence||data.confidence||0)
+   +(candidate.length===16?60:(candidate.length>=12&&candidate.length<=20?25:0))
+   +(["NO","N0","N","M"].includes(previous)?25:0)
+   +(/^\d{5}[A-Z]/.test(candidate)?15:0);
+  candidates.push({candidate,score});
+ });
+ if(!candidates.length){
+  for(const token of String(data.text||"").toUpperCase().match(/[A-Z0-9]{10,24}/g)||[]){
+   if(/[A-Z]/.test(token)&&/\d/.test(token))candidates.push({candidate:token,score:Number(data.confidence||0)+(token.length===16?60:25)});
+  }
+ }
+ return candidates;
+}
+document.querySelectorAll('input[name="armyMnetCategory"]').forEach(input=>{
+ input.addEventListener("change",()=>{
+  if(!approvedMnetCertificate||!input.checked)return;
+  approvedMnetCertificate.category=input.value;
+  $("armyMnetApprovedCategory").textContent=mnetCategoryLabel(input.value);
+  message("armyMnetMessage","Categoría actualizada. Revisa el número antes de confirmar.");
+ });
+});
+$("armyMnetGlobeCategory")?.addEventListener("change",()=>{
+ renderMnetCountryTotals().catch(error=>console.warn("No se pudo actualizar el globo de Mnet Plus:",error));
+});
+$("armyMnetCertificate")?.addEventListener("change",async(event)=>{
+ const input=event.target,file=input.files?.[0];if(!file)return;
+ approvedMnetCertificate=null;$("armyMnetDailyBlock").hidden=true;
+ const clear=()=>{input.value="";};
+ const readingPanel=$("armyMnetReadingFields"),readingNumber=$("armyMnetReadingNumber");
+ if(certificateOcrRunActive){message("armyMnetVerifyStatus","Ya hay una lectura en curso. Espera a que termine.","error");clear();return;}
+ const category=document.querySelector('input[name="armyMnetCategory"]:checked')?.value||"";
+ if(!category){message("armyMnetVerifyStatus","Elige primero la categoría del certificado de Mnet Plus.","error");clear();return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){message("armyMnetVerifyStatus","Formato no admitido. Usa JPG, PNG o WEBP de máximo 8 MB.","error");clear();return;}
+ let countryCode="";
+ try{
+  countryCode=await getArmyCountryForMnet();
+  if(!countryCode){
+   $("armyEditProfileForm").hidden=false;$("armyEditProfilePanel").hidden=false;$("armyHomePanel").hidden=true;
+   $("armyEditProfileToggle").setAttribute("aria-expanded","true");
+   message("armyMnetVerifyStatus","Antes de registrar tu certificado, selecciona tu país en Editar perfil > País. Guarda los cambios y vuelve a subir tu certificado.","error");
+   $("armyCountrySelect").focus({preventScroll:true});clear();return;
+  }
+ }catch(countryError){
+  message("armyMnetVerifyStatus",countryError.message||"No se pudo comprobar el país de tu perfil. Intenta de nuevo.","error");clear();return;
+ }
+ certificateOcrRunActive=true;input.disabled=true;
+ if(readingPanel)readingPanel.hidden=false;
+ if(readingNumber)readingNumber.textContent="Identificando…";
+ message("armyMnetVerifyStatus","Leyendo solo el número inferior del certificado…");
+ try{
+  const digest=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
+  const certificateHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+  let bitmap=null,bitmapUrl=null;
+  try{if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file);}catch(_){}
+  if(!bitmap){bitmapUrl=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight,image,close(){URL.revokeObjectURL(bitmapUrl);}});image.onerror=()=>reject(new Error("El navegador no pudo abrir esta imagen. Prueba guardarla como JPG o PNG."));image.src=bitmapUrl;});}
+  if(Math.min(bitmap.width,bitmap.height)<250||Math.max(bitmap.width,bitmap.height)<350){bitmap.close?.();throw new Error("La imagen es demasiado pequeña para leer el certificado con fiabilidad. Usa una imagen completa y nítida.");}
+  const source=bitmap.image||bitmap,sourceWidth=bitmap.width,sourceHeight=bitmap.height;
+  const rotateForPortrait=sourceWidth>sourceHeight;
+  const scale=Math.min(2,2200/Math.max(sourceWidth,sourceHeight));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round((rotateForPortrait?sourceHeight:sourceWidth)*scale));
+  canvas.height=Math.max(1,Math.round((rotateForPortrait?sourceWidth:sourceHeight)*scale));
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  if(!ctx)throw new Error("Tu navegador no pudo preparar la fotografía. Intenta con otro navegador.");
+  if(rotateForPortrait){ctx.translate(canvas.width,0);ctx.rotate(Math.PI/2);ctx.drawImage(source,0,0,canvas.height,canvas.width);}
+  else ctx.drawImage(source,0,0,canvas.width,canvas.height);
+  bitmap.close?.();
+
+  await setCertificateOcrMode(7,"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789. ");
+  const cropRatios=[[.04,.915,.62,.985],[.055,.922,.605,.982],[.02,.895,.72,.992],[.045,.918,.63,.982]];
+  const candidateTotals=new Map();
+  let best=null;
+  for(const [x0Ratio,y0Ratio,x1Ratio,y1Ratio] of cropRatios){
+   const x0=Math.max(0,Math.floor(canvas.width*x0Ratio)),y0=Math.max(0,Math.floor(canvas.height*y0Ratio));
+   const x1=Math.min(canvas.width,Math.ceil(canvas.width*x1Ratio)),y1=Math.min(canvas.height,Math.ceil(canvas.height*y1Ratio));
+   const sourceCropWidth=Math.max(1,x1-x0),sourceCropHeight=Math.max(1,y1-y0);
+   const padding=24,targetWidth=1400;
+   const targetHeight=Math.max(1,Math.round(sourceCropHeight*(targetWidth/sourceCropWidth)));
+   const crop=document.createElement("canvas");
+   crop.width=targetWidth+padding*2;crop.height=targetHeight+padding*2;
+   const cropCtx=crop.getContext("2d",{willReadFrequently:true});
+   if(!cropCtx)throw new Error("No se pudo preparar el número del certificado.");
+   cropCtx.fillStyle="#fff";cropCtx.fillRect(0,0,crop.width,crop.height);
+   cropCtx.imageSmoothingEnabled=true;cropCtx.imageSmoothingQuality="high";
+   cropCtx.filter="grayscale(1) contrast(1.55) brightness(1.08)";
+   cropCtx.drawImage(canvas,x0,y0,sourceCropWidth,sourceCropHeight,padding,padding,targetWidth,targetHeight);
+   cropCtx.filter="none";
+   const pixels=cropCtx.getImageData(0,0,crop.width,crop.height);
+   for(let p=0;p<pixels.data.length;p+=4){
+    const lum=.299*pixels.data[p]+.587*pixels.data[p+1]+.114*pixels.data[p+2];
+    const value=lum>120?0:255;
+    pixels.data[p]=value;pixels.data[p+1]=value;pixels.data[p+2]=value;
+   }
+   cropCtx.putImageData(pixels,0,0);
+   const read=await recognizeCertificateImage(crop,30000);
+   for(const item of extractMnetCertificateCandidates(read)){
+    const previous=candidateTotals.get(item.candidate)||{candidate:item.candidate,count:0,score:0};
+    previous.count++;previous.score=Math.max(previous.score,item.score);
+    candidateTotals.set(item.candidate,previous);
+   }
+   best=[...candidateTotals.values()].sort((a,b)=>(b.count*35+b.score)-(a.count*35+a.score))[0]||null;
+   if(best?.count>=2&&best.candidate.length===16)break;
+  }
+  if(!best)throw new Error("No pudimos leer el número inferior del certificado de Mnet Plus. Sube la imagen completa y nítida, donde se vea “No. …”.");
+  approvedMnetCertificate={category,certificateNumber:best.candidate,certificateHash,countryCode};
+  if(readingNumber)readingNumber.textContent="Completado";
+  $("armyMnetApprovedCategory").textContent=mnetCategoryLabel(category);
+  $("armyMnetApprovedNumber").textContent=best.candidate;
+  $("armyMnetDailyBlock").hidden=false;
+  message("armyMnetMessage","");
+  message("armyMnetVerifyStatus","Número reconocido. Revisa la categoría y confirma el registro.","ok");
+ }catch(error){
+  approvedMnetCertificate=null;$("armyMnetDailyBlock").hidden=true;
+  if(readingNumber)readingNumber.textContent="No se pudo identificar";
+  message("armyMnetVerifyStatus",error.message||"No pudimos leer el certificado de Mnet Plus.","error");
+ }finally{
+  clear();input.disabled=false;certificateOcrRunActive=false;
+ }
+});
+$("armyMnetForm")?.addEventListener("submit",async(event)=>{
+ event.preventDefault();
+ if(!currentUser||!approvedMnetCertificate){message("armyMnetMessage","Primero sube tu certificado de Mnet Plus.");return;}
+ const approved=approvedMnetCertificate;
+ $("armyMnetSubmit").disabled=true;message("armyMnetMessage","Guardando registro…");
+ try{
+  const countryCode=await getArmyCountryForMnet();
+  if(!countryCode)throw new Error("Selecciona tu país en Editar perfil > País antes de registrar el certificado.");
+  const {error}=await supabase.from("army_mnet_plus_certificates").insert({
+   user_id:currentUser.id,
+   category:approved.category,
+   certificate_number:approved.certificateNumber,
+   certificate_sha256:approved.certificateHash,
+   country_code:countryCode,
+   log_date:kstDate()
+  });
+  if(error){
+   if(error.code==="23505")throw new Error("Este certificado de Mnet Plus ya fue registrado. No se puede reutilizar, aunque se cambie el nombre del archivo.");
+   if(isMnetStorageMissing(error))throw new Error("El registro de Mnet Plus aún no está activado en la base de datos. El número se leyó correctamente, pero todavía no se guardó.");
+   throw error;
+  }
+  approvedMnetCertificate=null;
+  $("armyMnetDailyBlock").hidden=true;$("armyMnetCertificate").value="";
+  message("armyMnetVerifyStatus","¡Certificado de Mnet Plus registrado correctamente!","ok");
+  await loadMnetPlus();
+ }catch(error){
+  message("armyMnetMessage",error.message||"No pudimos guardar el registro de Mnet Plus.");
+ }finally{
+  $("armyMnetSubmit").disabled=false;
+ }
+});
+
 fillCountryOptions();
 const {data:{session}}=await supabase.auth.getSession();
 if(session){try{await showSession(session);}catch(e){await supabase.auth.signOut();message("armyAuthMessage","No pudimos cargar tu perfil. Intenta iniciar sesión otra vez.");}}
