@@ -968,7 +968,7 @@ $("armyMnetForm")?.addEventListener("submit",async(event)=>{
   }
   approvedMnetCertificate=null;
   $("armyMnetDailyBlock").hidden=true;$("armyMnetCertificate").value="";
-  showMnetNotice("Gracias por votar");
+  showMnetNotice("Gracias por votar por BTS, ten un lindo día");
   await loadMnetPlus();await loadCertificateHistory();
  }catch(error){
   showMnetNotice(error.message||"No pudimos guardar tu registro.");
@@ -1177,7 +1177,7 @@ $("armyCoogoongForm")?.addEventListener("submit",async(event)=>{
   }
   approvedCoogoongCertificate=null;
   $("armyCoogoongConfirmBlock").hidden=true;$("armyCoogoongCertificate").value="";
-  showCoogoongNotice("Gracias por votar");
+  showCoogoongNotice("Gracias por votar por BTS, ten un lindo día");
   await loadCoogoong();await loadCertificateHistory();
  }catch(error){
   showCoogoongNotice(error.message||"No pudimos guardar tu registro.");
@@ -1381,7 +1381,7 @@ $("armyWhosfanForm")?.addEventListener("submit",async(event)=>{
   }
   approvedWhosfanCertificate=null;
   $("armyWhosfanConfirmBlock").hidden=true;$("armyWhosfanCertificate").value="";
-  showWhosfanNotice("Gracias por votar");
+  showWhosfanNotice("Gracias por votar por BTS, ten un lindo día");
   await loadWhosfan();await loadCertificateHistory();
  }catch(error){
   showWhosfanNotice(error.message||"No pudimos guardar tu registro.");
