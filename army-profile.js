@@ -168,8 +168,8 @@ const armyMapRows=["000000000000000000000000000000000000000000000000000000000000
 const armyRankingState={app:"mnet",mnet:{rows:[],unavailable:false},coogoong:{rows:[],unavailable:false},whosfan:{rows:[],unavailable:false}};
 const armyRankingMeta={
  mnet:{caption:"Ranking global por país según los certificados de Mnet Plus.",unit:()=>" cert.",value:row=>Number(row.certificate_count||0)},
- coogoong:{caption:"Ranking global por país según los votos de coogoong.",unit:value=>value===1?" voto":" votos",value:row=>row.total_votes==null?null:Number(row.total_votes)},
- whosfan:{caption:"Ranking global por país según los votos de Whosfan.",unit:value=>value===1?" voto":" votos",value:row=>row.total_votes==null?null:Number(row.total_votes)}
+ coogoong:{caption:"Ranking global por país según los certificados de coogoong.",unit:()=>" cert.",value:row=>Number(row.certificate_count||0)},
+ whosfan:{caption:"Ranking global por país según los certificados de Whosfan.",unit:()=>" cert.",value:row=>Number(row.certificate_count||0)}
 };
 function armyRankingRows(app){
  const meta=armyRankingMeta[app];
@@ -324,8 +324,7 @@ async function loadCoogoong(){
  const errors=[rankingError,historyError].filter(Boolean);
  if(errors.some(error=>!isCoogoongStorageMissing(error)))console.warn("No se pudo cargar todo coogoong:",errors);
  const coogoongRankingRows=rankingResult.status==="fulfilled"&&!rankingResult.value.error?rankingResult.value.data||[]:[];
- const coogoongVotesMissing=coogoongRankingRows.length>0&&coogoongRankingRows.some(row=>row.total_votes==null);
- armyRankingState.coogoong={rows:coogoongRankingRows,unavailable:isCoogoongStorageMissing(rankingError)||coogoongVotesMissing};
+ armyRankingState.coogoong={rows:coogoongRankingRows,unavailable:isCoogoongStorageMissing(rankingError)};
  renderArmyGlobalRanking();
  renderCoogoongHistory(historyResult.status==="fulfilled"&&!historyResult.value.error?historyResult.value.data||[]:[],isCoogoongStorageMissing(historyError));
 }
