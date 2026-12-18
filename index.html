@@ -1112,8 +1112,8 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
 
 
 <section class="panel army-panel arcade-screen" id="army" aria-labelledby="army-heading">
- <div class="section-head"><div><h2 id="army-heading">ARMY · TU PERFIL</h2><p>Registra tus votos de Choeaedol y tus certificados de Mnet Plus.</p></div></div>
- <div class="army-intro"><strong>Lleva tu registro de votación.</strong><span>Sube tus certificados de Choeaedol y Mnet Plus.</span></div>
+ <div class="section-head"><div><h2 id="army-heading">ARMY · TU PERFIL</h2><p>Registra tus certificados de Mnet Plus.</p></div></div>
+ <div class="army-intro"><strong>Lleva tu registro de votación.</strong><span>Sube tus certificados de Mnet Plus.</span></div>
  <div class="army-auth" id="armyAuth">
   <div class="army-auth-copy"><h3>Entra a tu cuenta ARMY</h3><p>Usa un nombre de usuario y contraseña. No necesitas correo electrónico.</p></div>
   <form id="armyAuthForm" class="army-form">
@@ -1154,34 +1154,13 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
   <div id="armyMemberVotes" class="army-member-votes" aria-live="polite"></div>
   <section class="army-block army-world-map" aria-labelledby="armyWorldMapTitle">
    <h3 id="armyWorldMapTitle">ARMYS VOTANTES</h3>
-   <div class="army-daily-reset" role="timer" aria-live="off"><span>⏳ PRÓXIMO REINICIO · 00:00 KST</span><strong id="armyDailyResetCountdown">--:--:--</strong><small>El ranking y los envíos de certificados comienzan un nuevo día. Tu historial se conserva.</small></div>
+   <div class="army-daily-reset" role="timer" aria-live="off"><span>⏳ PRÓXIMO REINICIO · 00:00 KST</span><strong id="armyDailyResetCountdown">--:--:--</strong><small>El ranking comienza un nuevo día. Tu historial se conserva.</small></div>
    <div id="armyMapUnlocked" hidden>
     <p class="army-map-description">Participación por país según los votos registrados en certificados ARMY.</p>
-    <div id="armyGlobeStatus" class="army-map-status" role="status">Preparando el mapa mundial…</div>
-    <div id="armyGlobe" class="army-globe" aria-label="Globo terráqueo 3D con participación de ARMY por país"></div>
     <h4 class="army-chart-title">Ranking mundial por votos</h4>
     <ol id="armyCountryRanking" class="army-country-ranking"></ol>
    </div>
   </section>
-  <div class="army-block army-certificate-block">
-   <h3 id="armyCertificateHeading">Verifica tu certificado de Choeaedol</h3>
-   <p>Sube tu certificado del día.</p>
-   <p class="army-muted" role="note">Si tu certificado no se puede enviar, puede deberse a que utiliza una tipografía (font) diferente de la predeterminada de tu dispositivo y el lector no logra reconocerla, o a que corresponde al día anterior. Solo se aceptan certificados de la fecha actual en Corea (KST).</p>
-   <label class="army-upload" for="armyCertificate"><span>＋</span><strong>Seleccionar certificado</strong><small>JPG, PNG o WEBP · No se almacena</small><input id="armyCertificate" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Subir certificado de Choeaedol"></label>
-   <label for="armyManualChoeaedol">Tu usuario de Choeaedol</label>
-   <input id="armyManualChoeaedol" maxlength="20" required placeholder="Ej. ROMI7" aria-label="Tu usuario de Choeaedol">
-   <small class="army-muted">Es obligatorio: con tu usuario escrito, el lector solo verifica los votos y la fecha del certificado de cada día, y el escaneo es más rápido. Se recuerda en este navegador.</small>
-   <div class="army-block" id="armyDailyBlock" hidden>
-    <div class="army-daily-target"><label for="armyVotedHeartsInput">Votos según tu certificado</label><output id="armyVotedHeartsInput" class="army-voted-hearts-readonly" aria-live="polite">—</output><small id="armyVotedHeartsHelp">Revisa que la cantidad coincida con “Corazones votados”. Puedes corregirla antes de confirmar.</small></div>
-    <form id="armyDailyForm">
-     <button class="btn" type="submit" id="armySubmitDaily">Confirmar registro del certificado</button>
-     <p class="army-message" id="armyDailyMessage" role="status" aria-live="polite"></p>
-    </form>
-   </div>
-   <div class="army-verify-status" id="armyVerifyStatus" role="status" aria-live="polite">Necesitas aprobar la revisión del certificado para abrir el registro diario.</div>
-   <div class="army-today-certificates" id="armyTodayCertificatesPanel"><h4>Certificados enviados hoy · KST</h4><p>Si necesitas corregir un envío de hoy, puedes actualizarlo aquí. Al terminar el día pasará automáticamente a tu Historial.</p><div id="armyTodayCertificates" class="army-history"><p class="army-muted">Aún no has enviado certificados hoy.</p></div></div>
-  </div>
-
   <section class="army-block army-mnet-block" id="armyMnetBlock" aria-labelledby="armyMnetTitle">
    <h3 id="armyMnetTitle">Certificados de Mnet Plus</h3>
    <p>Elige la categoría y sube tu certificado. Solo se lee el número de abajo; la foto no sale de tu navegador.</p>
@@ -1210,27 +1189,10 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
     <div id="armyMnetHistory" class="army-history"><p class="army-muted">Aún no has registrado certificados de Mnet Plus.</p></div>
    </div>
    <div class="army-mnet-rankings">
-    <h4>Rankings por categoría</h4>
-    <p class="army-muted">Top 5 de ARMY por certificados registrados en cada categoría.</p>
-    <div class="army-mnet-ranking-grid">
-     <section class="army-mnet-ranking-card" aria-labelledby="armyMnetRankingGlobalTitle"><h5 id="armyMnetRankingGlobalTitle">GLOBAL POPULAR ARTIST</h5><ol id="armyMnetRankingGlobal"><li class="army-muted">Aún no hay registros.</li></ol></section>
-     <section class="army-mnet-ranking-card" aria-labelledby="armyMnetRankingTop10Title"><h5 id="armyMnetRankingTop10Title">HANTEO TOP 10</h5><ol id="armyMnetRankingTop10"><li class="army-muted">Aún no hay registros.</li></ol></section>
-     <section class="army-mnet-ranking-card" aria-labelledby="armyMnetRankingForbesTitle"><h5 id="armyMnetRankingForbesTitle">Forbes Korea Best K-POP Artist</h5><ol id="armyMnetRankingForbes"><li class="army-muted">Aún no hay registros.</li></ol></section>
-    </div>
+    <h4>Ranking mundial</h4>
+    <p class="army-muted">Top 10 de ARMY por certificados de Mnet Plus registrados en todas las categorías.</p>
+    <ol id="armyMnetWorldRanking" class="army-mnet-world-ranking"><li class="army-muted">Aún no hay registros.</li></ol>
    </div>
-   <section class="army-mnet-globe-block" aria-labelledby="armyMnetGlobeTitle">
-    <h4 id="armyMnetGlobeTitle">Globo mundial por categorías</h4>
-    <label for="armyMnetGlobeCategory">Categoría del globo</label>
-    <select id="armyMnetGlobeCategory" aria-label="Categoría del globo mundial de Mnet Plus">
-     <option value="all">Todas las categorías</option>
-     <option value="global_popular_artist">GLOBAL POPULAR ARTIST</option>
-     <option value="hanteo_top_10">HANTEO TOP 10</option>
-     <option value="forbes_korea_best_kpop_artist">Forbes Korea Best K-POP Artist</option>
-    </select>
-    <div id="armyMnetGlobeStatus" class="army-map-status" role="status">Preparando el globo de Mnet Plus…</div>
-    <div id="armyMnetGlobe" class="army-globe army-mnet-globe" aria-label="Globo terráqueo 3D con certificados de Mnet Plus por país y categoría"></div>
-    <ol id="armyMnetCountryTotals" class="army-country-ranking army-mnet-country-totals"><li class="army-muted">Aún no hay registros por país.</li></ol>
-   </section>
   </section>
    </div>
    </div>
@@ -2675,21 +2637,14 @@ window.addEventListener("popstate", function(){ setTimeout(armVisiblePanel, 30);
 #army .army-mnet-confirm{margin:12px 0;padding:14px;background:#f5f3ff}
 #army .army-mnet-confirm p{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:7px 0}
 #army .army-mnet-confirm output{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1rem;font-weight:900;letter-spacing:.04em;word-break:break-all;text-align:right}
-#army .army-mnet-own,#army .army-mnet-rankings,#army .army-mnet-globe-block{margin-top:18px}
-#army .army-mnet-ranking-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#army .army-mnet-ranking-card{min-width:0;padding:11px;border:2px solid #ddd6fe;border-radius:12px;background:#fbf9ff;box-shadow:2px 2px 0 #ede9fe}
-#army .army-mnet-ranking-card h5{min-height:2.4em;margin:0 0 8px;color:#3b1178;font-size:.78rem;line-height:1.25}
-#army .army-mnet-ranking-card ol{margin:0;padding:0;list-style:none}
-#army .army-mnet-ranking-card li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #ede9fe;font-size:.82rem}
-#army .army-mnet-ranking-card li:first-child{border-top:0}
+#army .army-mnet-own,#army .army-mnet-rankings{margin-top:18px}
+#army .army-mnet-world-ranking{margin:10px 0 0;padding:0;list-style:none;border:2px solid #ddd6fe;border-radius:12px;background:#fbf9ff;box-shadow:2px 2px 0 #ede9fe}
+#army .army-mnet-world-ranking li{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-top:1px solid #ede9fe;font-size:.86rem}
+#army .army-mnet-world-ranking li:first-child{border-top:0}
 #army .army-mnet-ranking-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
 #army .army-mnet-ranking-count{flex:none;font-weight:900;color:#5b21b6}
-#army .army-mnet-globe-block label{display:block;margin:8px 0 6px;font-weight:900;color:#3b1178}
-#army .army-mnet-globe-block select{width:100%;padding:10px 12px}
-#army .army-mnet-globe{height:280px;min-height:240px;margin-top:10px;border:2px solid #2b1152;border-radius:14px;background:#100d19;overflow:hidden}
-#army .army-mnet-country-totals{margin-top:10px}
 body.dark-mode #army.arcade-screen{background:linear-gradient(#ffffff,#fbf8ff)!important;color:#2b1152!important}
-@media(max-width:760px){#army .army-mnet-categories,#army .army-mnet-ranking-grid{grid-template-columns:1fr}#army .army-mnet-ranking-card h5{min-height:0}#army .army-mnet-globe{height:250px}}
+@media(max-width:760px){#army .army-mnet-categories{grid-template-columns:1fr}}
 </style>
 
 <script type="module" id="army-profile-loader">
