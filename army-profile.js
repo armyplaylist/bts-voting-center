@@ -695,7 +695,7 @@ async function loadHistory(){
  week.forEach((date,i)=>{
   const log=weekLogs[i],day=document.createElement("div");day.className="army-chart-day";
   const value=document.createElement("strong");value.textContent=log?log.toLocaleString("es-MX"):"—";
-  const bar=document.createElement("div");bar.className="army-chart-bar";bar.style.height=(log?Math.max(8,Math.round(log/max*62)):3)+"px";
+  const bar=document.createElement("div");bar.className="army-chart-bar";bar.style.height=(log?Math.max(6,Math.round(log/max*40)):3)+"px";
   const label=document.createElement("small");label.textContent=new Intl.DateTimeFormat("es-MX",{timeZone:"Asia/Seoul",weekday:"short"}).format(new Date(date+"T12:00:00+09:00")).replace(".","");
   day.append(value,bar,label);chart.append(day);
  });

@@ -3589,6 +3589,15 @@ body.dark-mode #army.arcade-screen{
 #army .btn,
 #army button.btn{font-size:.88rem;font-weight:600}
 #army .army-profile-actions .btn{font-size:.78rem!important;font-weight:500}
+#army .army-profile-actions{flex-wrap:wrap!important;overflow:visible!important;scroll-snap-type:none;max-width:100%}
+#army .army-profile-actions .btn{flex:1 1 auto!important;min-width:0!important;padding:9px 10px!important}
+#army .army-profile-actions #armyFriendsToggle{flex:1 1 100%!important}
+@media(max-width:560px){#army .army-profile-actions .btn{flex:1 1 40%!important}}
+#army .army-history-panel .army-history-section{background:transparent;box-shadow:none;border:0;border-radius:0;padding:8px 0 0;margin:0}
+#army .army-history-section h4:first-child{margin-top:6px}
+#army .army-weekly-chart{min-height:0;padding:12px 8px 10px}
+#army .army-chart-day{height:76px;min-width:0}
+#army .army-history-item{overflow-wrap:anywhere}
 #army input:not([type="radio"]):not([type="file"]),
 #army select{font-size:.92rem;font-weight:400}
 #army label{font-size:.9rem}
