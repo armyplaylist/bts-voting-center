@@ -159,58 +159,34 @@ function fillCountryOptions(){
  if(select.options.length>1)return;
  for(const [code,name] of armyCountries){const option=document.createElement("option");option.value=code;option.textContent=name;select.append(option);}
 }
-async function loadCountryMap(){
- const today=kstDate();
- const {data:countryTotals,error:countryTotalsError}=await supabase.rpc("get_army_daily_country_ranking");
- if(countryTotalsError)throw new Error("No se pudo cargar el ranking global por países. Intenta recargar la página.");
- const votesByCountry=new Map(),usersByCountry=new Map();
- for(const row of countryTotals||[]){
-  if(!row.country_code)continue;
-  votesByCountry.set(row.country_code,Number(row.total_votes||0));
-  usersByCountry.set(row.country_code,{size:Number(row.participant_count||0)});
- }
- const {data:myVoteLogs,error:myVoteLogsError}=await supabase.from("army_heart_daily_logs").select("voted_hearts,target_member").eq("user_id",currentUser.id).eq("log_date",today).limit(500);
- if(myVoteLogsError)throw new Error("No se pudo comprobar tu progreso personal para desbloquear el ranking.");
- const myVotes=(myVoteLogs||[]).filter(x=>!x.target_member||x.target_member==="BTS").reduce((sum,x)=>sum+Number(x.voted_hearts||0),0);
- const unlocked=myVotes>=20000;
- $("armyMapUnlocked").hidden=false;
- const countryCodes=new Set([...votesByCountry.keys(),...usersByCountry.keys()]);
- const ranking=[...countryCodes].map(code=>({code,votes:votesByCountry.get(code)||0,users:usersByCountry.get(code)?.size||0,country:armyCountries.find(x=>x[0]===code)?.[1]||code})).sort((a,b)=>b.votes-a.votes||b.users-a.users||a.country.localeCompare(b.country));
- const rankingEl=$("armyCountryRanking");rankingEl.innerHTML="";
- if(!ranking.length){const li=document.createElement("li");li.textContent="Aún no hay votos registrados por país en el día actual (KST).";rankingEl.append(li);}
- ranking.forEach((item,index)=>{
-  const li=document.createElement("li");
-  const country=document.createElement("span");
-  country.className="army-country-name";
-  country.textContent="#"+(index+1)+" "+String.fromCodePoint(...item.code.toUpperCase().split("").map(char=>127397+char.charCodeAt(0)))+" "+item.country;
-  const details=document.createElement("small");
-  details.className="army-country-users";
-  details.textContent=(unlocked?item.votes.toLocaleString("es-MX")+" votos · ":"")+item.users.toLocaleString("es-MX")+" usuarios";
-  li.append(country,details);
-  rankingEl.append(li);
- });
- document.querySelectorAll(".army-vote-privacy-note").forEach(note=>note.remove());
- const visibilityNote=document.createElement("p");
- visibilityNote.className="army-vote-privacy-note";
- visibilityNote.textContent=unlocked?"Ranking diario ordenado por los votos registrados desde el último reinicio de CHOEAEDOL (00:00 KST).":"";
- rankingEl.after(visibilityNote);
-}
-function renderMnetWorldRanking(rows,unavailable=false){
- const list=$("armyMnetWorldRanking");if(!list)return;
+function renderMnetCountryRanking(rows,unavailable=false){
+ const list=$("armyMnetCountryRanking");if(!list)return;
  list.innerHTML="";
- const ranking=(rows||[]).slice(0,10);
+ const ranking=(rows||[])
+  .filter(row=>/^[A-Z]{2}$/.test(row.country_code||""))
+  .map(row=>({
+   code:row.country_code,
+   country:armyCountries.find(item=>item[0]===row.country_code)?.[1]||row.country_code,
+   certificates:Number(row.certificate_count||0),
+   participants:Number(row.participant_count||0)
+  }))
+  .sort((x,y)=>y.certificates-x.certificates||y.participants-x.participants||x.country.localeCompare(y.country,"es"));
  if(!ranking.length){
   const li=document.createElement("li");li.className="army-muted";
   li.textContent=unavailable?"Aún no está activado.":"Aún no hay registros.";
   list.append(li);return;
  }
+ const top=Math.max(1,...ranking.map(row=>row.certificates));
  ranking.forEach((row,index)=>{
   const li=document.createElement("li");
-  const name=document.createElement("span");name.className="army-mnet-ranking-name";
-  name.textContent="#"+(index+1)+" "+(row.country_code?armyFlag(row.country_code)+" ":"")+"@"+(row.username||"ARMY");
-  const count=document.createElement("span");count.className="army-mnet-ranking-count";
-  count.textContent=Number(row.certificate_count||0).toLocaleString("es-MX")+" cert.";
-  li.append(name,count);list.append(li);
+  const name=document.createElement("span");name.className="army-global-country-name";
+  name.textContent="#"+(index+1)+" "+armyFlag(row.code)+" "+row.country;
+  const bomb=document.createElement("span");bomb.className="army-country-bomb";bomb.setAttribute("aria-hidden","true");
+  bomb.style.setProperty("--bomb-glow",Math.max(.18,Math.sqrt(row.certificates/top)).toFixed(3));
+  bomb.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="14.5" r="7.5" fill="#7c3aed"/><rect x="10.4" y="2" width="3.2" height="4.6" rx="1" fill="#2b1152"/><circle cx="12" cy="14.5" r="3" fill="#c4b5fd"/><circle cx="12" cy="6.4" r="1.4" fill="#ef4444"/></svg>';
+  const count=document.createElement("span");count.className="army-global-country-count";
+  count.textContent=row.certificates.toLocaleString("es-MX")+" cert.";
+  li.append(name,bomb,count);list.append(li);
  });
 }
 function renderMnetHistory(rows,unavailable=false){
@@ -229,7 +205,7 @@ function renderMnetHistory(rows,unavailable=false){
   const actions=document.createElement("div");actions.className="army-history-actions";
   const remove=document.createElement("button");remove.type="button";remove.className="army-delete-certificate";remove.textContent="Eliminar certificado";
   remove.addEventListener("click",async()=>{
-   if(!window.confirm("¿Eliminar este certificado de Mnet Plus? El ranking mundial se recalculará sin este registro."))return;
+   if(!window.confirm("¿Eliminar este certificado de Mnet Plus? El ranking global por país se recalculará sin este registro."))return;
    remove.disabled=true;remove.textContent="Eliminando…";
    try{
     const {data:deleted,error}=await supabase.from("army_mnet_plus_certificates").delete().eq("id",row.id).eq("user_id",currentUser.id).select("id");
@@ -247,17 +223,16 @@ function renderMnetHistory(rows,unavailable=false){
 async function loadMnetPlus(){
  if(!currentUser)return;
  const [rankingResult,historyResult]=await Promise.allSettled([
-  supabase.rpc("get_mnet_plus_world_ranking"),
+  supabase.rpc("get_mnet_plus_country_ranking"),
   supabase.from("army_mnet_plus_certificates").select("id,category,certificate_number,country_code,log_date,submitted_at").eq("user_id",currentUser.id).order("submitted_at",{ascending:false}).limit(100)
  ]);
- const errors=[rankingResult,historyResult].flatMap(result=>{
-  if(result.status==="rejected")return [result.reason];
-  return result.value?.error?[result.value.error]:[];
- });
- mnetStorageReady=!errors.some(isMnetStorageMissing);
- if(errors.length&&mnetStorageReady)console.warn("No se pudo cargar todo Mnet Plus:",errors);
- renderMnetWorldRanking(rankingResult.status==="fulfilled"&&!rankingResult.value.error?rankingResult.value.data||[]:[],!mnetStorageReady);
- renderMnetHistory(historyResult.status==="fulfilled"&&!historyResult.value.error?historyResult.value.data||[]:[],!mnetStorageReady);
+ const resultError=result=>result.status==="rejected"?result.reason:(result.value?.error||null);
+ const rankingError=resultError(rankingResult),historyError=resultError(historyResult);
+ const errors=[rankingError,historyError].filter(Boolean);
+ mnetStorageReady=!isMnetStorageMissing(historyError);
+ if(errors.some(error=>!isMnetStorageMissing(error)))console.warn("No se pudo cargar todo Mnet Plus:",errors);
+ renderMnetCountryRanking(rankingResult.status==="fulfilled"&&!rankingResult.value.error?rankingResult.value.data||[]:[],isMnetStorageMissing(rankingError));
+ renderMnetHistory(historyResult.status==="fulfilled"&&!historyResult.value.error?historyResult.value.data||[]:[],isMnetStorageMissing(historyError));
 }
 $("armyEditProfileToggle").addEventListener("click",()=>{
  const form=$("armyEditProfileForm"),open=form.hidden;
@@ -445,7 +420,6 @@ $("armyEditProfileForm").addEventListener("submit",async(event)=>{
   if(profileError)throw profileError;
   await loadArmyProfileImages(profile);
   message("armyCountryMessage","Cambios guardados correctamente.","ok");
-  await loadCountryMap();
  }catch(error){message("armyCountryMessage",error.message||"No se pudieron guardar los cambios.");}
  finally{saveButton.disabled=false;}
 });
@@ -521,10 +495,8 @@ async function loadProfile(){
  try{await loadArmyProfileImages(profile||{});}catch(imageError){console.warn("No se pudieron cargar las imágenes del perfil:",imageError);}
  try{await loadHistory();}catch(historyError){
   console.error("No se pudo cargar el historial ARMY:",historyError);
-  $("armyBtsVotesStat").textContent="—";
   dashboardNotice().textContent="Tu sesión está activa. No pudimos cargar el historial de votos; puedes volver a intentarlo actualizando la página.";
  }
- try{await loadCountryMap();}catch(mapError){console.warn("No se pudo cargar el mapa de países:",mapError);}
  try{await loadMnetPlus();}catch(mnetError){console.warn("No se pudo cargar Mnet Plus:",mnetError);}
 }
 async function loadHistory(){
@@ -534,14 +506,10 @@ async function loadHistory(){
  ]);
  if(pErr)throw pErr;if(lErr)throw lErr;
 
- $("armyBtsVotesStat").textContent=(logs||[]).filter(x=>!x.target_member||x.target_member==="BTS").reduce((n,x)=>n+(x.voted_hearts||0),0).toLocaleString("es-MX");
- const memberTotals=["Jin","SUGA","j-hope","RM","Jimin","V","Jungkook"].map(name=>({name,total:(logs||[]).filter(x=>x.target_member===name).reduce((n,x)=>n+(x.voted_hearts||0),0)}));
- const memberBox=$("armyMemberVotes");memberBox.innerHTML="<strong>Recuento de votos por miembro</strong>";
- for(const item of memberTotals){const card=document.createElement("div");card.className="army-member-vote";const name=document.createElement("span");name.textContent=item.name;const total=document.createElement("b");total.textContent=item.total.toLocaleString("es-MX");card.append(name,total);memberBox.append(card);}
  const today=kstDate();
  const historyBox=$("armyHistory");historyBox.innerHTML="";
  if(!(logs||[]).length){
-  historyBox.innerHTML='<p class="army-muted">Aún no hay certificados en tu historial.</p>';
+  historyBox.innerHTML='<p class="army-muted">Aún no hay registros de Choeaedol en tu historial.</p>';
  }else{
   const totalVotes=(logs||[]).reduce((n,x)=>n+Number(x.voted_hearts||0),0);
   const dates=(logs||[]).map(x=>x.log_date).filter(Boolean).sort();
@@ -565,27 +533,17 @@ async function loadHistory(){
   day.append(value,bar,label);chart.append(day);
  });
 }
-function updateArmyDailyResetCountdown(){
- const output=$("armyDailyResetCountdown");if(!output)return;
- const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
- const get=type=>Number(parts.find(part=>part.type===type)?.value||0);
- const remaining=Math.max(0,86400-(get("hour")*3600+get("minute")*60+get("second")+((Date.now()%1000)/1000)));
- const total=Math.ceil(remaining),hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),seconds=total%60;
- output.textContent=[hours,minutes,seconds].map(value=>String(value).padStart(2,"0")).join(":");
-}
 let lastArmyKstDate=kstDate();
 window.__btsRegisterSecondTick?.(()=>{
- updateArmyDailyResetCountdown();
  const currentDate=kstDate();
  if(currentDate===lastArmyKstDate)return;
  lastArmyKstDate=currentDate;
  approvedMnetCertificate=null;
  $("armyWeeklyChart").innerHTML="";if($("armyMnetDailyBlock"))$("armyMnetDailyBlock").hidden=true;if($("armyMnetCertificate"))$("armyMnetCertificate").value="";
  if(currentUser){
-  Promise.allSettled([loadHistory(),loadCountryMap(),loadMnetPlus()]).then(results=>results.forEach(result=>{if(result.status==="rejected")console.warn("No se pudo actualizar el resumen diario KST:",result.reason);}));
+  Promise.allSettled([loadHistory(),loadMnetPlus()]).then(results=>results.forEach(result=>{if(result.status==="rejected")console.warn("No se pudo actualizar el resumen diario KST:",result.reason);}));
  }
 });
-updateArmyDailyResetCountdown();
 async function showSession(session){
  currentUser=session.user;
  await loadProfile();

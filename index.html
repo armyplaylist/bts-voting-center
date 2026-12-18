@@ -1148,18 +1148,12 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
     <button class="btn" type="submit" id="armySaveCountry">Guardar</button>
    </form>
   </div>
-   <section class="army-history-panel" id="armyHistoryPanel" hidden aria-labelledby="armyHistoryTitle"><div class="army-friends-heading"><div><h3 id="armyHistoryTitle">Historial de votos</h3><p>Registros de certificados y actividad de los últimos 7 días, según el horario de Corea del Sur (KST).</p></div><button type="button" class="army-edit-close" id="armyHistoryClose" aria-label="Cerrar historial" title="Cerrar">×</button></div><div class="army-block army-history-section"><h4>Registro de certificados</h4><p>Se permite un registro por día; cada certificado solo puede utilizarse una vez.</p><div id="armyHistory" class="army-history"><p class="army-muted">Aún no hay registros.</p></div><h4 class="army-chart-title">Actividad de los últimos 7 días</h4><div id="armyWeeklyChart" class="army-weekly-chart" aria-label="Gráfica de corazones registrados en los últimos siete días"></div></div></section>
+   <section class="army-history-panel" id="armyHistoryPanel" hidden aria-labelledby="armyHistoryTitle"><div class="army-friends-heading"><div><h3 id="armyHistoryTitle">Historial de votos</h3><p>Resumen de Choeaedol y actividad de los últimos 7 días, según el horario de Corea del Sur (KST).</p></div><button type="button" class="army-edit-close" id="armyHistoryClose" aria-label="Cerrar historial" title="Cerrar">×</button></div><div class="army-block army-history-section"><h4>Resumen de Choeaedol</h4><p class="army-muted">La votación de Choeaedol sigue vigente; esta página ya no admite certificados de Choeaedol.</p><div id="armyHistory" class="army-history"><p class="army-muted">Aún no hay registros.</p></div><h4 class="army-chart-title">Actividad de los últimos 7 días</h4><div id="armyWeeklyChart" class="army-weekly-chart" aria-label="Gráfica de corazones registrados en los últimos siete días"></div></div></section>
    <div id="armyHomePanel">
-   <div class="army-stats"><div><span>Votos para BTS registrados</span><strong id="armyBtsVotesStat">0</strong></div></div>
-  <div id="armyMemberVotes" class="army-member-votes" aria-live="polite"></div>
-  <section class="army-block army-world-map" aria-labelledby="armyWorldMapTitle">
+  <section class="army-block army-global-ranking" aria-labelledby="armyWorldMapTitle">
    <h3 id="armyWorldMapTitle">ARMYS VOTANTES</h3>
-   <div class="army-daily-reset" role="timer" aria-live="off"><span>⏳ PRÓXIMO REINICIO · 00:00 KST</span><strong id="armyDailyResetCountdown">--:--:--</strong><small>El ranking comienza un nuevo día. Tu historial se conserva.</small></div>
-   <div id="armyMapUnlocked" hidden>
-    <p class="army-map-description">Participación por país según los votos registrados en certificados ARMY.</p>
-    <h4 class="army-chart-title">Ranking mundial por votos</h4>
-    <ol id="armyCountryRanking" class="army-country-ranking"></ol>
-   </div>
+   <p class="army-muted">Ranking global por país según los certificados de Mnet Plus registrados.</p>
+   <ol id="armyMnetCountryRanking" class="army-global-country-ranking"><li class="army-muted">Aún no hay registros.</li></ol>
   </section>
   <section class="army-block army-mnet-block" id="armyMnetBlock" aria-labelledby="armyMnetTitle">
    <h3 id="armyMnetTitle">Certificados de Mnet Plus</h3>
@@ -1185,11 +1179,6 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
    <div class="army-mnet-own">
     <h4>Mis certificados de Mnet Plus</h4>
     <div id="armyMnetHistory" class="army-history"><p class="army-muted">Aún no has registrado certificados de Mnet Plus.</p></div>
-   </div>
-   <div class="army-mnet-rankings">
-    <h4>Ranking mundial</h4>
-    <p class="army-muted">Top 10 de ARMY por certificados de Mnet Plus registrados en todas las categorías.</p>
-    <ol id="armyMnetWorldRanking" class="army-mnet-world-ranking"><li class="army-muted">Aún no hay registros.</li></ol>
    </div>
   </section>
    </div>
@@ -2636,12 +2625,17 @@ window.addEventListener("popstate", function(){ setTimeout(armVisiblePanel, 30);
 #army .army-mnet-notice[hidden]{display:none}
 #army .army-mnet-notice-box{width:min(100%,340px);padding:26px 22px;border:2px solid #2b1152;border-radius:16px;background:#fff;box-shadow:4px 4px 0 #2b1152;text-align:center}
 #army .army-mnet-notice-box p{margin:0 0 18px;color:#3b1178;font-size:1.15rem;font-weight:900;line-height:1.4}
-#army .army-mnet-own,#army .army-mnet-rankings{margin-top:18px}
-#army .army-mnet-world-ranking{margin:10px 0 0;padding:0;list-style:none;border:2px solid #ddd6fe;border-radius:12px;background:#fbf9ff;box-shadow:2px 2px 0 #ede9fe}
-#army .army-mnet-world-ranking li{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-top:1px solid #ede9fe;font-size:.86rem}
-#army .army-mnet-world-ranking li:first-child{border-top:0}
-#army .army-mnet-ranking-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
-#army .army-mnet-ranking-count{flex:none;font-weight:900;color:#5b21b6}
+#army .army-mnet-own{margin-top:18px}
+#army .army-global-ranking{margin-top:18px}
+#army .army-global-country-ranking{margin:12px 0 0;padding:0;list-style:none;border:2px solid #ddd6fe;border-radius:12px;background:#fbf9ff;box-shadow:2px 2px 0 #ede9fe}
+#army .army-global-country-ranking li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #ede9fe;font-size:.9rem}
+#army .army-global-country-ranking li:first-child{border-top:0}
+#army .army-global-country-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:850;color:#3b1178}
+#army .army-country-bomb{--bomb-glow:.35;display:inline-flex;flex:none;margin-left:auto;opacity:calc(.62 + var(--bomb-glow)*.38);filter:drop-shadow(0 0 calc(3px + var(--bomb-glow)*9px) rgba(124,58,237,calc(.28 + var(--bomb-glow)*.52))) drop-shadow(0 0 calc(7px + var(--bomb-glow)*17px) rgba(59,130,246,calc(.16 + var(--bomb-glow)*.38)));animation:army-country-bomb-glow 2.8s ease-in-out infinite}
+#army .army-country-bomb svg{display:block}
+#army .army-global-country-count{flex:none;font-weight:900;color:#5b21b6}
+@keyframes army-country-bomb-glow{0%,100%{filter:drop-shadow(0 0 calc(3px + var(--bomb-glow)*8px) rgba(124,58,237,calc(.24 + var(--bomb-glow)*.46))) drop-shadow(0 0 calc(6px + var(--bomb-glow)*14px) rgba(59,130,246,calc(.13 + var(--bomb-glow)*.32)))}50%{filter:drop-shadow(0 0 calc(5px + var(--bomb-glow)*12px) rgba(147,197,253,calc(.38 + var(--bomb-glow)*.52))) drop-shadow(0 0 calc(9px + var(--bomb-glow)*22px) rgba(59,130,246,calc(.2 + var(--bomb-glow)*.45)))}}
+@media(prefers-reduced-motion:reduce){#army .army-country-bomb{animation:none}}
 body.dark-mode #army.arcade-screen{background:linear-gradient(#ffffff,#fbf8ff)!important;color:#2b1152!important}
 @media(max-width:760px){#army .army-mnet-categories{grid-template-columns:1fr}}
 </style>
