@@ -1163,7 +1163,6 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
   </section>
   <section class="army-block army-mnet-block" id="armyMnetBlock" aria-labelledby="armyMnetTitle">
    <h3 id="armyMnetTitle">Certificados de Mnet Plus</h3>
-   <p>Elige la categoría y sube tu certificado. Solo se lee el número de abajo; la foto no sale de tu navegador.</p>
    <fieldset class="army-mnet-categories">
     <legend>Categoría del certificado</legend>
     <label><input type="radio" name="armyMnetCategory" value="global_popular_artist"><span>GLOBAL POPULAR ARTIST</span></label>
@@ -1171,19 +1170,18 @@ body:not(.dark-mode) .actions .btn, body.dark-mode .actions .btn {
     <label><input type="radio" name="armyMnetCategory" value="forbes_korea_best_kpop_artist"><span>Forbes Korea Best K-POP Artist</span></label>
    </fieldset>
    <label class="army-upload" for="armyMnetCertificate"><span>＋</span><strong>Seleccionar certificado de Mnet Plus</strong><small>JPG, PNG o WEBP · No se almacena</small><input id="armyMnetCertificate" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Subir certificado de Mnet Plus"></label>
-   <section class="army-mnet-reading" id="armyMnetReadingFields" role="status" aria-live="polite" hidden>
-    <p><strong>Datos del certificado</strong></p>
-    <p><span>Número del certificado</span><strong id="armyMnetReadingNumber">Identificando…</strong></p>
-   </section>
+   <p class="army-mnet-uploading" id="armyMnetUploading" role="status" aria-live="polite" hidden>Subiendo certificado…</p>
    <div class="army-block army-mnet-confirm" id="armyMnetDailyBlock" hidden>
-    <p><span>Categoría</span><strong id="armyMnetApprovedCategory">—</strong></p>
-    <p><span>Número reconocido</span><output id="armyMnetApprovedNumber" aria-live="polite">—</output></p>
     <form id="armyMnetForm">
-     <button class="btn" type="submit" id="armyMnetSubmit">Confirmar registro de Mnet Plus</button>
-     <p class="army-message" id="armyMnetMessage" role="status" aria-live="polite"></p>
+     <button class="btn" type="submit" id="armyMnetSubmit">Confirmar registro</button>
     </form>
    </div>
-   <div class="army-verify-status" id="armyMnetVerifyStatus" role="status" aria-live="polite">Elige una categoría y sube tu certificado para leer solo el número inferior.</div>
+   <div class="army-mnet-notice" id="armyMnetNotice" hidden>
+    <div class="army-mnet-notice-box" role="dialog" aria-modal="true" aria-labelledby="armyMnetNoticeText">
+     <p id="armyMnetNoticeText">Gracias por votar</p>
+     <button type="button" class="btn" id="armyMnetNoticeClose">Cerrar</button>
+    </div>
+   </div>
    <div class="army-mnet-own">
     <h4>Mis certificados de Mnet Plus</h4>
     <div id="armyMnetHistory" class="army-history"><p class="army-muted">Aún no has registrado certificados de Mnet Plus.</p></div>
@@ -2632,11 +2630,12 @@ window.addEventListener("popstate", function(){ setTimeout(armVisiblePanel, 30);
 #army .army-mnet-categories label:has(input:checked){background:#7c3aed;border-color:#2b1152;color:#fff;box-shadow:3px 3px 0 #2b1152}
 #army .army-mnet-categories label:has(input:checked) span{color:#fff}
 #army .army-mnet-categories input{flex:none;width:18px;height:18px;accent-color:#5b21b6;box-shadow:none}
-#army .army-mnet-reading{margin:12px 0;padding:12px 14px;border:2px solid #ddd6fe;border-radius:12px;background:#fbf9fe;color:#2b1152}
-#army .army-mnet-reading p{display:flex;justify-content:space-between;gap:12px;margin:6px 0}
-#army .army-mnet-confirm{margin:12px 0;padding:14px;background:#f5f3ff}
-#army .army-mnet-confirm p{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:7px 0}
-#army .army-mnet-confirm output{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1rem;font-weight:900;letter-spacing:.04em;word-break:break-all;text-align:right}
+#army .army-mnet-uploading{margin:12px 0;padding:12px 14px;border:2px solid #ddd6fe;border-radius:12px;background:#f5f3ff;color:#3b1178;font-weight:900;text-align:center}
+#army .army-mnet-confirm{margin:12px 0;padding:14px;background:#f5f3ff;text-align:center}
+#army .army-mnet-notice{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(43,17,82,.45)}
+#army .army-mnet-notice[hidden]{display:none}
+#army .army-mnet-notice-box{width:min(100%,340px);padding:26px 22px;border:2px solid #2b1152;border-radius:16px;background:#fff;box-shadow:4px 4px 0 #2b1152;text-align:center}
+#army .army-mnet-notice-box p{margin:0 0 18px;color:#3b1178;font-size:1.15rem;font-weight:900;line-height:1.4}
 #army .army-mnet-own,#army .army-mnet-rankings{margin-top:18px}
 #army .army-mnet-world-ranking{margin:10px 0 0;padding:0;list-style:none;border:2px solid #ddd6fe;border-radius:12px;background:#fbf9ff;box-shadow:2px 2px 0 #ede9fe}
 #army .army-mnet-world-ranking li{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-top:1px solid #ede9fe;font-size:.86rem}

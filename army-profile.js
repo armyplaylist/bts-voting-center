@@ -9,7 +9,7 @@ const armyCountries=[["AF","Afganistán"],["AL","Albania"],["DZ","Argelia"],["AD
 const usernameEmail = (name) => "army_"+name.trim().toLowerCase()+"@accounts.invalid";
 function kstDate(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=type=>parts.find(x=>x.type===type)?.value||"";return part("year")+"-"+part("month")+"-"+part("day");}
 function prettyKstDate(date){return new Intl.DateTimeFormat("es-MX",{timeZone:"Asia/Seoul",day:"numeric",month:"long",year:"numeric"}).format(new Date(date+"T12:00:00+09:00"));}
-function message(id,text,type=""){const el=$(id);el.textContent=text;el.className=(el.id==="armyMnetVerifyStatus"?"army-verify-status":"army-message")+(type?" "+type:"");}
+function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="army-message"+(type?" "+type:"");}
 function setAuthMode(loading){$("armyLoginButton").disabled=loading;$("armySignupButton").disabled=loading;}
 
 const MNET_CATEGORIES=[
@@ -681,46 +681,46 @@ function extractMnetCertificateCandidates(read){
  }
  return candidates;
 }
+const showMnetNotice=text=>{const notice=$("armyMnetNotice");if(!notice)return;$("armyMnetNoticeText").textContent=text;notice.hidden=false;$("armyMnetNoticeClose")?.focus();};
+const hideMnetNotice=()=>{const notice=$("armyMnetNotice");if(notice)notice.hidden=true;};
+$("armyMnetNoticeClose")?.addEventListener("click",hideMnetNotice);
+$("armyMnetNotice")?.addEventListener("click",event=>{if(event.target===event.currentTarget)hideMnetNotice();});
+const setMnetUploading=uploading=>{const el=$("armyMnetUploading");if(el)el.hidden=!uploading;};
 document.querySelectorAll('input[name="armyMnetCategory"]').forEach(input=>{
  input.addEventListener("change",()=>{
   if(!approvedMnetCertificate||!input.checked)return;
   approvedMnetCertificate.category=input.value;
-  $("armyMnetApprovedCategory").textContent=mnetCategoryLabel(input.value);
-  message("armyMnetMessage","Categoría actualizada. Revisa el número antes de confirmar.");
  });
 });
 $("armyMnetCertificate")?.addEventListener("change",async(event)=>{
  const input=event.target,file=input.files?.[0];if(!file)return;
  approvedMnetCertificate=null;$("armyMnetDailyBlock").hidden=true;
  const clear=()=>{input.value="";};
- const readingPanel=$("armyMnetReadingFields"),readingNumber=$("armyMnetReadingNumber");
- if(certificateOcrRunActive){message("armyMnetVerifyStatus","Ya hay una lectura en curso. Espera a que termine.","error");clear();return;}
+ if(certificateOcrRunActive){showMnetNotice("Espera a que termine la subida anterior.");clear();return;}
  const category=document.querySelector('input[name="armyMnetCategory"]:checked')?.value||"";
- if(!category){message("armyMnetVerifyStatus","Elige primero la categoría del certificado de Mnet Plus.","error");clear();return;}
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){message("armyMnetVerifyStatus","Formato no admitido. Usa JPG, PNG o WEBP de máximo 8 MB.","error");clear();return;}
+ if(!category){showMnetNotice("Elige la categoría de tu certificado.");clear();return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){showMnetNotice("Usa una imagen JPG, PNG o WEBP de máximo 8 MB.");clear();return;}
  let countryCode="";
  try{
   countryCode=await getArmyCountryForMnet();
   if(!countryCode){
    $("armyEditProfileForm").hidden=false;$("armyEditProfilePanel").hidden=false;$("armyHomePanel").hidden=true;
    $("armyEditProfileToggle").setAttribute("aria-expanded","true");
-   message("armyMnetVerifyStatus","Antes de registrar tu certificado, selecciona tu país en Editar perfil > País. Guarda los cambios y vuelve a subir tu certificado.","error");
+   showMnetNotice("Selecciona tu país en Editar perfil para registrar tu certificado.");
    $("armyCountrySelect").focus({preventScroll:true});clear();return;
   }
  }catch(countryError){
-  message("armyMnetVerifyStatus",countryError.message||"No se pudo comprobar el país de tu perfil. Intenta de nuevo.","error");clear();return;
+  showMnetNotice("No pudimos comprobar tu país. Intenta de nuevo.");clear();return;
  }
  certificateOcrRunActive=true;input.disabled=true;
- if(readingPanel)readingPanel.hidden=false;
- if(readingNumber)readingNumber.textContent="Identificando…";
- message("armyMnetVerifyStatus","Leyendo solo el número inferior del certificado…");
+ setMnetUploading(true);
  try{
   const digest=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
   const certificateHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
   let bitmap=null,bitmapUrl=null;
   try{if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file);}catch(_){}
   if(!bitmap){bitmapUrl=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve({width:image.naturalWidth,height:image.naturalHeight,image,close(){URL.revokeObjectURL(bitmapUrl);}});image.onerror=()=>reject(new Error("El navegador no pudo abrir esta imagen. Prueba guardarla como JPG o PNG."));image.src=bitmapUrl;});}
-  if(Math.min(bitmap.width,bitmap.height)<250||Math.max(bitmap.width,bitmap.height)<350){bitmap.close?.();throw new Error("La imagen es demasiado pequeña para leer el certificado con fiabilidad. Usa una imagen completa y nítida.");}
+  if(Math.min(bitmap.width,bitmap.height)<250||Math.max(bitmap.width,bitmap.height)<350){bitmap.close?.();throw new Error("La imagen es demasiado pequeña. Sube el certificado completo y nítido.");}
   const source=bitmap.image||bitmap,sourceWidth=bitmap.width,sourceHeight=bitmap.height;
   const rotateForPortrait=sourceWidth>sourceHeight;
   const scale=Math.min(2,2200/Math.max(sourceWidth,sourceHeight));
@@ -728,7 +728,7 @@ $("armyMnetCertificate")?.addEventListener("change",async(event)=>{
   canvas.width=Math.max(1,Math.round((rotateForPortrait?sourceHeight:sourceWidth)*scale));
   canvas.height=Math.max(1,Math.round((rotateForPortrait?sourceWidth:sourceHeight)*scale));
   const ctx=canvas.getContext("2d",{willReadFrequently:true});
-  if(!ctx)throw new Error("Tu navegador no pudo preparar la fotografía. Intenta con otro navegador.");
+  if(!ctx)throw new Error("No pudimos procesar tu certificado.");
   if(rotateForPortrait){ctx.translate(canvas.width,0);ctx.rotate(Math.PI/2);ctx.drawImage(source,0,0,canvas.height,canvas.width);}
   else ctx.drawImage(source,0,0,canvas.width,canvas.height);
   bitmap.close?.();
@@ -746,7 +746,7 @@ $("armyMnetCertificate")?.addEventListener("change",async(event)=>{
    const crop=document.createElement("canvas");
    crop.width=targetWidth+padding*2;crop.height=targetHeight+padding*2;
    const cropCtx=crop.getContext("2d",{willReadFrequently:true});
-   if(!cropCtx)throw new Error("No se pudo preparar el número del certificado.");
+   if(!cropCtx)throw new Error("No pudimos procesar tu certificado.");
    cropCtx.fillStyle="#fff";cropCtx.fillRect(0,0,crop.width,crop.height);
    cropCtx.imageSmoothingEnabled=true;cropCtx.imageSmoothingQuality="high";
    cropCtx.filter="grayscale(1) contrast(1.55) brightness(1.08)";
@@ -768,30 +768,24 @@ $("armyMnetCertificate")?.addEventListener("change",async(event)=>{
    best=[...candidateTotals.values()].sort((a,b)=>(b.count*35+b.score)-(a.count*35+a.score))[0]||null;
    if(best?.count>=2&&best.candidate.length===16)break;
   }
-  if(!best)throw new Error("No pudimos leer el número inferior del certificado de Mnet Plus. Sube la imagen completa y nítida, donde se vea “No. …”.");
+  if(!best)throw new Error("No pudimos leer el número de tu certificado. Sube la imagen completa y nítida.");
   approvedMnetCertificate={category,certificateNumber:best.candidate,certificateHash,countryCode};
-  if(readingNumber)readingNumber.textContent="Completado";
-  $("armyMnetApprovedCategory").textContent=mnetCategoryLabel(category);
-  $("armyMnetApprovedNumber").textContent=best.candidate;
   $("armyMnetDailyBlock").hidden=false;
-  message("armyMnetMessage","");
-  message("armyMnetVerifyStatus","Número reconocido. Revisa la categoría y confirma el registro.","ok");
  }catch(error){
   approvedMnetCertificate=null;$("armyMnetDailyBlock").hidden=true;
-  if(readingNumber)readingNumber.textContent="No se pudo identificar";
-  message("armyMnetVerifyStatus",error.message||"No pudimos leer el certificado de Mnet Plus.","error");
+  showMnetNotice(error.message||"No pudimos procesar tu certificado.");
  }finally{
-  clear();input.disabled=false;certificateOcrRunActive=false;
+  clear();input.disabled=false;certificateOcrRunActive=false;setMnetUploading(false);
  }
 });
 $("armyMnetForm")?.addEventListener("submit",async(event)=>{
  event.preventDefault();
- if(!currentUser||!approvedMnetCertificate){message("armyMnetMessage","Primero sube tu certificado de Mnet Plus.");return;}
+ if(!currentUser||!approvedMnetCertificate){showMnetNotice("Primero sube tu certificado.");return;}
  const approved=approvedMnetCertificate;
- $("armyMnetSubmit").disabled=true;message("armyMnetMessage","Guardando registro…");
+ $("armyMnetSubmit").disabled=true;setMnetUploading(true);
  try{
   const countryCode=await getArmyCountryForMnet();
-  if(!countryCode)throw new Error("Selecciona tu país en Editar perfil > País antes de registrar el certificado.");
+  if(!countryCode)throw new Error("Selecciona tu país en Editar perfil para registrar tu certificado.");
   const {error}=await supabase.from("army_mnet_plus_certificates").insert({
    user_id:currentUser.id,
    category:approved.category,
@@ -801,18 +795,18 @@ $("armyMnetForm")?.addEventListener("submit",async(event)=>{
    log_date:kstDate()
   });
   if(error){
-   if(error.code==="23505")throw new Error("Este certificado de Mnet Plus ya fue registrado. No se puede reutilizar, aunque se cambie el nombre del archivo.");
-   if(isMnetStorageMissing(error))throw new Error("El registro de Mnet Plus aún no está activado en la base de datos. El número se leyó correctamente, pero todavía no se guardó.");
+   if(error.code==="23505")throw new Error("Este certificado ya fue registrado.");
+   if(isMnetStorageMissing(error))throw new Error("El registro aún no está activado.");
    throw error;
   }
   approvedMnetCertificate=null;
   $("armyMnetDailyBlock").hidden=true;$("armyMnetCertificate").value="";
-  message("armyMnetVerifyStatus","¡Certificado de Mnet Plus registrado correctamente!","ok");
+  showMnetNotice("Gracias por votar");
   await loadMnetPlus();
  }catch(error){
-  message("armyMnetMessage",error.message||"No pudimos guardar el registro de Mnet Plus.");
+  showMnetNotice(error.message||"No pudimos guardar tu registro.");
  }finally{
-  $("armyMnetSubmit").disabled=false;
+  $("armyMnetSubmit").disabled=false;setMnetUploading(false);
  }
 });
 
